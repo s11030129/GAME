@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>桌遊對戰大廳 — 跳棋 & 暗棋</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 大廳 -->
+  <main id="lobby-view" class="lobby-view active">
+    <div class="lobby-card">
+      <h1 class="lobby-title">桌遊對戰大廳</h1>
+      <p class="lobby-subtitle">選擇想遊玩的棋類，設定規則後即可開始對局</p>
+      <div id="lobby-game-list" class="lobby-game-grid">
+        <button type="button" class="game-entry-btn" data-game="checkers">
+          <span class="game-entry-name">六芒星跳棋</span>
+          <span class="game-entry-desc">支援 2 人紅黃對戰、3 人對戰與名次爭奪</span>
+        </button>
+        <button type="button" class="game-entry-btn" data-game="banqi">
+          <span class="game-entry-name">中國象棋暗棋</span>
+          <span class="game-entry-desc">支援連吃、暗吃、砲隔子盲狙與吃子顯示</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 跳棋對局畫面 -->
+  <section id="checkers-view" class="game-view">
+    <div id="cc-boardWrapper" class="cc-board-wrapper" data-turn="red">
+      <div class="top-bar">
+        <button type="button" class="ghost-btn cc-back-lobby-btn">回主畫面</button>
+        <h2 class="section-title">重疊正三角形六芒星跳棋</h2>
+        <button type="button" class="ghost-btn cc-reopen-setup-btn">規則設定</button>
+      </div>
+
+      <div id="cc-statusBar" class="cc-status">目前回合：紅棋</div>
+
+      <div id="cc-board" class="cc-board-disc"></div>
+
+      <div class="cc-controls">
+        <button type="button" id="cc-toggle-coords-btn" class="cc-action-btn">顯示／隱藏座標</button>
+        <button type="button" class="cc-action-btn cc-btn-reset cc-rematch-btn">再來一局</button>
+        <button type="button" class="cc-action-btn cc-btn-secondary cc-back-lobby-btn">回主畫面</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 暗棋對局畫面 -->
+  <section id="banqi-view" class="game-view">
+    <div class="bq-panel">
+      <div class="top-bar">
+        <button type="button" class="ghost-btn bq-back-lobby-btn">回主畫面</button>
+        <h2 class="section-title">中國象棋暗棋（同機對戰）</h2>
+        <button type="button" class="ghost-btn bq-reopen-setup-btn">規則設定</button>
+      </div>
+
+      <div id="bq-active-rules" class="bq-active-rules"></div>
+      <div id="bq-status-bar" class="bq-status"></div>
+
+      <div id="bq-graveyard-row" class="bq-graveyard-row">
+        <div class="bq-graveyard" id="bq-black-captured">
+          <span class="bq-graveyard-title">黑方吃掉</span>
+          <div class="bq-captured-pieces"></div>
+        </div>
+        <div class="bq-graveyard" id="bq-red-captured">
+          <span class="bq-graveyard-title">紅方吃掉</span>
+          <div class="bq-captured-pieces"></div>
+        </div>
+      </div>
+
+      <div id="bq-board" class="bq-board"></div>
+
+      <div class="bq-actions">
+        <button type="button" class="bq-btn bq-rematch-btn">再來一局</button>
+        <button type="button" class="bq-btn bq-btn-secondary bq-back-lobby-btn">回主畫面</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 跳棋開局設定視窗 -->
+  <div id="cc-setup-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-box">
+      <h3>六芒星跳棋 — 開局設定</h3>
+      <div class="modal-form-group">
+        <span class="form-label">遊玩人數</span>
+        <label class="radio-row">
+          <input type="radio" name="cc-player-count" value="2" checked />
+          <span>兩人遊玩（紅棋 vs 黃棋）</span>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="cc-player-count" value="3" />
+          <span>三人遊玩（紅棋、黃棋、藍棋）</span>
+        </label>
+      </div>
+
+      <div id="cc-rank-option-wrap" class="modal-form-group hidden">
+        <label class="check-row">
+          <input type="checkbox" id="cc-continue-ranks-input" />
+          <span>玩到排出第二、三名</span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="cc-setup-cancel" class="modal-btn modal-btn-muted">取消</button>
+        <button type="button" id="cc-setup-confirm" class="modal-btn modal-btn-primary">開始對局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暗棋開局設定視窗 -->
+  <div id="bq-setup-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-box">
+      <h3>中國象棋暗棋 — 開局設定</h3>
+      <div class="modal-form-group">
+        <label class="check-row">
+          <input type="checkbox" id="bq-rule-consecutive-input" />
+          <span>開啟連吃（成功吃子後可繼續吃）</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="bq-rule-dark-capture-input" />
+          <span>開啟暗吃（可盲狙未翻開的棋子／砲隔子盲狙）</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="bq-rule-show-captured-input" checked />
+          <span>開啟顯示吃了什麼（顯示雙方吃子區）</span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="bq-setup-cancel" class="modal-btn modal-btn-muted">取消</button>
+        <button type="button" id="bq-setup-confirm" class="modal-btn modal-btn-primary">開始對局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結束對局結算視窗 -->
+  <div id="game-over-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-box">
+      <h3 id="game-over-title">對局結束</h3>
+      <p id="game-over-summary" class="modal-desc"></p>
+      <div class="modal-actions modal-actions-stack">
+        <button type="button" id="gameover-rematch-btn" class="modal-btn modal-btn-primary">再來一局</button>
+        <button type="button" id="gameover-watch-btn" class="modal-btn modal-btn-secondary">繼續觀看殘局</button>
+        <button type="button" id="gameover-lobby-btn" class="modal-btn modal-btn-muted">回主畫面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 再來一局：是否更改規則視窗 -->
+  <div id="rematch-rule-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-box">
+      <h3>是否更改規則？</h3>
+      <p class="modal-desc">要沿用目前的規則再來一局，還是重新設定規則？</p>
+      <div class="modal-form-group">
+        <label class="check-row">
+          <input type="checkbox" id="rematch-skip-ask-input" />
+          <span>之後不再詢問，直接以目前規則再來一局</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="rematch-change-rule-btn" class="modal-btn modal-btn-secondary">要改規則</button>
+        <button type="button" id="rematch-keep-rule-btn" class="modal-btn modal-btn-primary">否（直接開局）</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/checkers.js"></script>
+  <script src="js/banqi.js"></script>
+  <script src="js/lobby.js"></script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+(() => {
+  const CC_HALF_SIZE = 4;
+  const CC_DIRECTIONS = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, -1],
+    [-1, 1],
+  ];
+
+  const PLAYER_NAMES = {
+    1: '紅棋',
+    2: '黃棋',
+    3: '藍棋',
+  };
+
+  const TURN_COLOR_NAMES = {
+    1: 'red',
+    2: 'yellow',
+    3: 'blue',
+  };
+
+  function isUprightTriangle(q, r) {
+    const s = -q - r;
+    return q <= CC_HALF_SIZE && r <= CC_HALF_SIZE && s <= CC_HALF_SIZE;
+  }
+
+  function isInvertedTriangle(q, r) {
+    const s = -q - r;
+    return q >= -CC_HALF_SIZE && r >= -CC_HALF_SIZE && s >= -CC_HALF_SIZE;
+  }
+
+  function isStarCell(q, r) {
+    return isUprightTriangle(q, r) || isInvertedTriangle(q, r);
+  }
+
+  function isHexBoundary(q, r) {
+    const s = -q - r;
+    return Math.max(Math.abs(q), Math.abs(r), Math.abs(s)) === CC_HALF_SIZE;
+  }
+
+  function buildCornerColors() {
+    const map = {};
+
+    for (let row = 0; row < 4; row++) {
+      const r = -8 + row;
+      for (let i = 0; i <= row; i++) {
+        map[`${4 - i},${r}`] = 1;
+      }
+    }
+
+    for (let col = 0; col < 4; col++) {
+      const q = 8 - col;
+      for (let i = 0; i <= col; i++) {
+        map[`${q},${-4 + i}`] = 2;
+      }
+    }
+
+    for (let row = 0; row < 4; row++) {
+      const r = 4 - row;
+      const count = 4 - row;
+      for (let i = 0; i < count; i++) {
+        map[`${4 - i},${r}`] = 3;
+      }
+    }
+
+    for (let row = 0; row < 4; row++) {
+      const r = 8 - row;
+      for (let i = 0; i <= row; i++) {
+        map[`${-4 + i},${r}`] = 1;
+      }
+    }
+
+    for (let col = 0; col < 4; col++) {
+      const q = -8 + col;
+      for (let i = 0; i <= col; i++) {
+        map[`${q},${4 - i}`] = 2;
+      }
+    }
+
+    for (let row = 0; row < 4; row++) {
+      const r = -4 + row;
+      const count = 4 - row;
+      for (let i = 0; i < count; i++) {
+        map[`${-4 + i},${r}`] = 3;
+      }
+    }
+
+    return map;
+  }
+
+  function buildRedPieces() {
+    const pieces = {};
+    for (let row = 0; row < 4; row++) {
+      const r = -8 + row;
+      for (let i = 0; i <= row; i++) {
+        pieces[`${4 - i},${r}`] = 1;
+      }
+    }
+    for (let q = 0; q <= 4; q++) {
+      pieces[`${q},-4`] = 1;
+    }
+    return pieces;
+  }
+
+  function buildYellowPieces() {
+    const pieces = {};
+    for (let col = 0; col < 4; col++) {
+      const q = -8 + col;
+      for (let i = 0; i <= col; i++) {
+        pieces[`${q},${4 - i}`] = 2;
+      }
+    }
+    for (let r = 0; r <= 4; r++) {
+      pieces[`-4,${r}`] = 2;
+    }
+    return pieces;
+  }
+
+  function buildBluePieces() {
+    const pieces = {};
+    for (let row = 0; row < 4; row++) {
+      const r = 4 - row;
+      const count = 4 - row;
+      for (let i = 0; i < count; i++) {
+        pieces[`${4 - i},${r}`] = 3;
+      }
+    }
+    for (let q = 0; q <= 4; q++) {
+      pieces[`${q},${4 - q}`] = 3;
+    }
+    return pieces;
+  }
+
+  function buildGoalZones() {
+    const goals = { 1: {}, 2: {}, 3: {} };
+
+    for (let row = 0; row < 4; row++) {
+      const r = 8 - row;
+      for (let i = 0; i <= row; i++) {
+        goals[1][`${-4 + i},${r}`] = true;
+      }
+    }
+    for (let q = -4; q <= 0; q++) {
+      goals[1][`${q},4`] = true;
+    }
+
+    for (let col = 0; col < 4; col++) {
+      const q = 8 - col;
+      for (let i = 0; i <= col; i++) {
+        goals[2][`${q},${-4 + i}`] = true;
+      }
+    }
+    for (let r = -4; r <= 0; r++) {
+      goals[2][`4,${r}`] = true;
+    }
+
+    for (let row = 0; row < 4; row++) {
+      const r = -4 + row;
+      const count = 4 - row;
+      for (let i = 0; i < count; i++) {
+        goals[3][`${-4 + i},${r}`] = true;
+      }
+    }
+    for (let i = 0; i <= 4; i++) {
+      goals[3][`${-4 + i},${-i}`] = true;
+    }
+
+    return goals;
+  }
+
+  const CORNER_COLORS = buildCornerColors();
+  const RED_PIECES = buildRedPieces();
+  const YELLOW_PIECES = buildYellowPieces();
+  const BLUE_PIECES = buildBluePieces();
+  const GOAL_ZONES = buildGoalZones();
+
+  const CELLS = [];
+  const CELL_META = {};
+  const bound = CC_HALF_SIZE * 2;
+  for (let r = -bound; r <= bound; r++) {
+    for (let q = -bound; q <= bound; q++) {
+      if (!isStarCell(q, r)) continue;
+      const key = `${q},${r}`;
+      CELLS.push([q, r]);
+      const isWhite = isHexBoundary(q, r);
+      const cType = CORNER_COLORS[key] || 0;
+      CELL_META[key] = {
+        q,
+        r,
+        white: isWhite ? 1 : 0,
+        color: isWhite ? 0 : cType,
+      };
+    }
+  }
+
+  function getCellZoneName(key, q, r) {
+    if (isHexBoundary(q, r)) return 'white';
+    if (RED_PIECES[key]) return 'start-pink';
+    if (YELLOW_PIECES[key]) return 'start-yellow';
+    if (BLUE_PIECES[key]) return 'start-blue';
+
+    if (GOAL_ZONES[1][key]) return 'goal-pink';
+    if (GOAL_ZONES[2][key]) return 'goal-yellow';
+    if (GOAL_ZONES[3][key]) return 'goal-blue';
+
+    const cType = CORNER_COLORS[key] || 0;
+    if (cType === 1) return 'start-pink';
+    if (cType === 2) return 'start-yellow';
+    if (cType === 3) return 'start-blue';
+
+    return 'normal';
+  }
+
+  function createInitialBoard(playerCount) {
+    const board = {};
+    for (const [q, r] of CELLS) {
+      const key = `${q},${r}`;
+      if (RED_PIECES[key]) {
+        board[key] = 1;
+      } else if (YELLOW_PIECES[key]) {
+        board[key] = 2;
+      } else if (playerCount === 3 && BLUE_PIECES[key]) {
+        board[key] = 3;
+      } else {
+        board[key] = 0;
+      }
+    }
+    return board;
+  }
+
+  function renderBoardDOM() {
+    const boardEl = document.getElementById('cc-board');
+    if (!boardEl) return;
+
+    const discSize = 680;
+    const centerX = discSize / 2;
+    const centerY = discSize / 2;
+    const spacing = 24;
+
+    const holesFrag = document.createDocumentFragment();
+    const piecesFrag = document.createDocumentFragment();
+
+    for (const [q, r] of CELLS) {
+      const x = ((centerX + spacing * Math.sqrt(3) * (q + r / 2)) / discSize) * 100;
+      const y = ((centerY + spacing * 1.5 * r) / discSize) * 100;
+      const key = `${q},${r}`;
+      const zone = getCellZoneName(key, q, r);
+
+      const hole = document.createElement('button');
+      hole.type = 'button';
+      hole.className = 'cc-hole';
+      hole.style.left = `${x.toFixed(2)}%`;
+      hole.style.top = `${y.toFixed(2)}%`;
+      hole.dataset.key = key;
+      hole.dataset.zone = zone;
+      hole.setAttribute('data-origin', 'false');
+      hole.setAttribute('data-valid-move', 'false');
+      hole.title = key;
+
+      const label = document.createElement('span');
+      label.className = 'cc-coord-label';
+      label.textContent = key;
+      hole.appendChild(label);
+      hole.addEventListener('click', () => onCellInteract(key));
+      holesFrag.appendChild(hole);
+
+      const piece = document.createElement('button');
+      piece.type = 'button';
+      piece.className = 'cc-piece';
+      piece.style.left = `${x.toFixed(2)}%`;
+      piece.style.top = `${y.toFixed(2)}%`;
+      piece.dataset.key = key;
+      piece.setAttribute('data-piece', 'none');
+      piece.setAttribute('data-selected', 'false');
+      piece.title = key;
+      piece.addEventListener('click', () => onCellInteract(key));
+      piecesFrag.appendChild(piece);
+    }
+
+    boardEl.innerHTML = '';
+    boardEl.appendChild(holesFrag);
+    boardEl.appendChild(piecesFrag);
+  }
+
+  let currentConfig = { playerCount: 2, continueForRanks: false };
+  let onGameEndCallback = null;
+
+  let boardState = {};
+  let activePlayers = [1, 2];
+  let currentTurn = 1;
+  let rankings = [];
+  let continueForRanks = false;
+  let gameEnded = false;
+  let awaitingSecondRoundModal = false;
+  let selectedKey = null;
+  let originKey = null;
+  let chainPos = null;
+  let chainVisited = {};
+
+  function parseKey(key) {
+    const [q, r] = key.split(',').map(Number);
+    return { q, r };
+  }
+
+  function makeKey(q, r) {
+    return `${q},${r}`;
+  }
+
+  function canEnterCell(player, key) {
+    const meta = CELL_META[key];
+    if (!meta) return false;
+    if (meta.white === 1) return true;
+    return meta.color === 0 || meta.color === player;
+  }
+
+  function getStepMoves(key, player) {
+    if (boardState[key] !== player) return [];
+    const { q, r } = parseKey(key);
+    const moves = [];
+    for (const [dq, dr] of CC_DIRECTIONS) {
+      const nKey = makeKey(q + dq, r + dr);
+      if (Object.prototype.hasOwnProperty.call(boardState, nKey) && boardState[nKey] === 0 && canEnterCell(player, nKey)) {
+        moves.push(nKey);
+      }
+    }
+    return moves;
+  }
+
+  function getJumpMoves(key, player, visited = {}) {
+    if (boardState[key] !== player) return [];
+    const { q, r } = parseKey(key);
+    const jumps = [];
+    for (const [dq, dr] of CC_DIRECTIONS) {
+      const midKey = makeKey(q + dq, r + dr);
+      const landKey = makeKey(q + dq * 2, r + dr * 2);
+      if (
+        Object.prototype.hasOwnProperty.call(boardState, midKey) &&
+        boardState[midKey] > 0 &&
+        Object.prototype.hasOwnProperty.call(boardState, landKey) &&
+        boardState[landKey] === 0 &&
+        !visited[landKey] &&
+        canEnterCell(player, landKey)
+      ) {
+        jumps.push(landKey);
+      }
+    }
+    return jumps;
+  }
+
+  function getInitialMoves(key, player) {
+    const steps = getStepMoves(key, player);
+    const jumps = getJumpMoves(key, player, { [key]: true });
+    return Array.from(new Set([...steps, ...jumps]));
+  }
+
+  function getPlayerAllMoves(player) {
+    const map = {};
+    for (const key of Object.keys(boardState)) {
+      if (boardState[key] === player) {
+        const moves = getInitialMoves(key, player);
+        if (moves.length > 0) {
+          map[key] = moves;
+        }
+      }
+    }
+    return map;
+  }
+
+  function checkWinner(player) {
+    const goalMap = GOAL_ZONES[player] || {};
+    let total = 0;
+    let reached = 0;
+    for (const [key, owner] of Object.entries(boardState)) {
+      if (owner === player) {
+        total++;
+        if (goalMap[key]) reached++;
+      }
+    }
+    return total > 0 && reached === total;
+  }
+
+  function countReached(player) {
+    const goalMap = GOAL_ZONES[player] || {};
+    let reached = 0;
+    for (const [key, owner] of Object.entries(boardState)) {
+      if (owner === player && goalMap[key]) reached++;
+    }
+    return reached;
+  }
+
+  function getNextActivePlayer(fromTurn) {
+    const idx = activePlayers.indexOf(fromTurn);
+    for (let offset = 1; offset <= activePlayers.length; offset++) {
+      const candidate = activePlayers[(idx + offset) % activePlayers.length];
+      if (!rankings.includes(candidate) && Object.keys(getPlayerAllMoves(candidate)).length > 0) {
+        return candidate;
+      }
+    }
+    return 0;
+  }
+
+  function formatRankingsText() {
+    const labels = ['第 1 名', '第 2 名', '第 3 名'];
+    return rankings
+      .map((p, idx) => `${labels[idx] || `第 ${idx + 1} 名`}：${PLAYER_NAMES[p]}`)
+      .join('｜');
+  }
+
+  function finalizeGame(winnerList) {
+    gameEnded = true;
+    awaitingSecondRoundModal = false;
+    currentTurn = 0;
+    selectedKey = null;
+    originKey = null;
+    chainPos = null;
+    chainVisited = {};
+    renderBoard();
+
+    const ordered = [...winnerList];
+    for (const p of activePlayers) {
+      if (!ordered.includes(p)) ordered.push(p);
+    }
+
+    const isRankingMode = activePlayers.length === 3 && currentConfig.continueForRanks;
+    const title = isRankingMode
+      ? '六芒星跳棋 — 名次結算'
+      : `${PLAYER_NAMES[ordered[0]]} 獲勝！`;
+
+    const summary = isRankingMode
+      ? ordered.map((p, i) => `第 ${i + 1} 名：${PLAYER_NAMES[p]}`).join('、')
+      : `${PLAYER_NAMES[ordered[0]]}率先將所有棋子送達對角目標區！`;
+
+    if (typeof onGameEndCallback === 'function') {
+      onGameEndCallback({ game: 'checkers', title, summary });
+    }
+  }
+
+  function handlePlayerGoalReached(player) {
+    if (!rankings.includes(player)) {
+      rankings.push(player);
+    }
+
+    if (activePlayers.length === 2) {
+      finalizeGame(rankings);
+      return;
+    }
+
+    if (!currentConfig.continueForRanks) {
+      finalizeGame(rankings);
+      return;
+    }
+
+    const remaining = activePlayers.filter(p => !rankings.includes(p));
+    if (remaining.length <= 1) {
+      if (remaining.length === 1) rankings.push(remaining[0]);
+      finalizeGame(rankings);
+      return;
+    }
+
+    const nextPlayer = getNextActivePlayer(player);
+    if (nextPlayer === 0) {
+      remaining.sort((a, b) => countReached(b) - countReached(a));
+      rankings.push(...remaining);
+      finalizeGame(rankings);
+      return;
+    }
+
+    selectedKey = null;
+    originKey = null;
+    chainPos = null;
+    chainVisited = {};
+    currentTurn = nextPlayer;
+    renderBoard();
+  }
+
+  function renderBoard() {
+    const wrapper = document.getElementById('cc-boardWrapper');
+    if (wrapper) {
+      wrapper.setAttribute('data-turn', TURN_COLOR_NAMES[currentTurn] || 'none');
+    }
+
+    const statusBar = document.getElementById('cc-statusBar');
+    if (statusBar) {
+      statusBar.classList.remove('winner');
+      if (gameEnded) {
+        statusBar.classList.add('winner');
+        const prefix = rankings.length > 0 ? `［${formatRankingsText()}］ ` : '';
+        statusBar.textContent = `${prefix}對局結束`;
+      } else if (currentTurn === 0) {
+        statusBar.textContent = '目前無玩家有合法步數可走';
+      } else if (chainPos) {
+        const prefix = rankings.length > 0 ? `［${formatRankingsText()}］ ` : '';
+        statusBar.textContent = `${prefix}目前回合：${PLAYER_NAMES[currentTurn]}（連跳中：點綠點續跳，或再點一次該棋子結束回合）`;
+      } else {
+        const prefix = rankings.length > 0 ? `［${formatRankingsText()}］ ` : '';
+        statusBar.textContent = `${prefix}目前回合：${PLAYER_NAMES[currentTurn]}`;
+      }
+    }
+
+    const canOperate = !gameEnded && !awaitingSecondRoundModal && currentTurn > 0;
+    let targets = [];
+    if (canOperate) {
+      if (chainPos) {
+        targets = getJumpMoves(chainPos, currentTurn, chainVisited);
+      } else if (selectedKey) {
+        targets = getInitialMoves(selectedKey, currentTurn);
+      }
+    }
+    const targetSet = new Set(targets);
+
+    document.querySelectorAll('#cc-board .cc-hole').forEach(el => {
+      const key = el.dataset.key;
+      const owner = boardState[key] || 0;
+      el.setAttribute('data-origin', originKey === key && owner === 0 ? 'true' : 'false');
+      el.setAttribute('data-valid-move', owner === 0 && targetSet.has(key) ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('#cc-board .cc-piece').forEach(el => {
+      const key = el.dataset.key;
+      const owner = boardState[key] || 0;
+      const pieceName = owner === 1 ? 'red' : owner === 2 ? 'yellow' : owner === 3 ? 'blue' : 'none';
+      el.setAttribute('data-piece', pieceName);
+      el.setAttribute('data-selected', selectedKey === key && owner > 0 ? 'true' : 'false');
+    });
+  }
+
+  function finishTurn() {
+    if (currentTurn > 0 && checkWinner(currentTurn)) {
+      handlePlayerGoalReached(currentTurn);
+      return;
+    }
+    chainPos = null;
+    chainVisited = {};
+    selectedKey = null;
+    originKey = null;
+    currentTurn = getNextActivePlayer(currentTurn);
+
+    if (currentTurn === 0) {
+      const remaining = activePlayers.filter(p => !rankings.includes(p));
+      remaining.sort((a, b) => countReached(b) - countReached(a));
+      rankings.push(...remaining);
+      finalizeGame(rankings);
+      return;
+    }
+    renderBoard();
+  }
+
+  function onCellInteract(key) {
+    if (gameEnded || awaitingSecondRoundModal || currentTurn === 0) return;
+
+    const owner = boardState[key] || 0;
+    const holeEl = document.querySelector(`#cc-board .cc-hole[data-key="${key}"]`);
+    const isValidTarget = holeEl && holeEl.getAttribute('data-valid-move') === 'true';
+
+    if (chainPos) {
+      if (key === chainPos) {
+        finishTurn();
+        return;
+      }
+      if (isValidTarget) {
+        const from = chainPos;
+        boardState[key] = currentTurn;
+        boardState[from] = 0;
+
+        if (checkWinner(currentTurn)) {
+          handlePlayerGoalReached(currentTurn);
+          return;
+        }
+
+        chainPos = key;
+        chainVisited[key] = true;
+
+        const moreJumps = getJumpMoves(key, currentTurn, chainVisited);
+        if (moreJumps.length === 0) {
+          finishTurn();
+        } else {
+          selectedKey = key;
+          renderBoard();
+        }
+      }
+      return;
+    }
+
+    if (owner === currentTurn) {
+      if (selectedKey === key) {
+        selectedKey = null;
+        originKey = null;
+      } else {
+        selectedKey = key;
+        originKey = key;
+      }
+      renderBoard();
+      return;
+    }
+
+    if (selectedKey && isValidTarget) {
+      const from = selectedKey;
+      const { q: fq, r: fr } = parseKey(from);
+      const { q: tq, r: tr } = parseKey(key);
+      const dist = Math.max(
+        Math.abs(fq - tq),
+        Math.abs(fr - tr),
+        Math.abs(-fq - fr - (-tq - tr))
+      );
+
+      boardState[key] = currentTurn;
+      boardState[from] = 0;
+
+      if (checkWinner(currentTurn)) {
+        handlePlayerGoalReached(currentTurn);
+        return;
+      }
+
+      if (dist === 1) {
+        finishTurn();
+      } else {
+        chainPos = key;
+        chainVisited = { [from]: true, [key]: true };
+        const moreJumps = getJumpMoves(key, currentTurn, chainVisited);
+        if (moreJumps.length === 0) {
+          finishTurn();
+        } else {
+          selectedKey = key;
+          renderBoard();
+        }
+      }
+    }
+  }
+
+  function startNewGame(config) {
+    currentConfig = {
+      playerCount: config.playerCount === 3 ? 3 : 2,
+      continueForRanks: Boolean(config.continueForRanks),
+    };
+    activePlayers = currentConfig.playerCount === 3 ? [1, 2, 3] : [1, 2];
+    boardState = createInitialBoard(currentConfig.playerCount);
+    currentTurn = 1;
+    rankings = [];
+    continueForRanks = currentConfig.continueForRanks;
+    gameEnded = false;
+    awaitingSecondRoundModal = false;
+    selectedKey = null;
+    originKey = null;
+    chainPos = null;
+    chainVisited = {};
+
+    if (Object.keys(getPlayerAllMoves(currentTurn)).length === 0) {
+      currentTurn = getNextActivePlayer(currentTurn);
+    }
+    renderBoard();
+  }
+
+  renderBoardDOM();
+
+  const toggleBtn = document.getElementById('cc-toggle-coords-btn');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const wrapper = document.getElementById('cc-boardWrapper');
+      if (!wrapper) return;
+      wrapper.classList.toggle('show-coords');
+      localStorage.setItem('cc_show_coords', wrapper.classList.contains('show-coords') ? '1' : '0');
+    });
+  }
+
+  if (localStorage.getItem('cc_show_coords') === '1') {
+    const wrapper = document.getElementById('cc-boardWrapper');
+    if (wrapper) wrapper.classList.add('show-coords');
+  }
+
+  window.CheckersGame = {
+    startNewGame,
+    setOnGameEnd(fn) {
+      onGameEndCallback = fn;
+    },
+    setAwaitingModal(flag) {
+      awaitingSecondRoundModal = Boolean(flag);
+    },
+  };
+})();
