@@ -2,15 +2,12 @@
   --bg-page: #181E29;
   --bg-board: #232C3B;
 
-  /* 石墨灰/炭黑空洞，降低密集內陰影帶來的視覺震動 */
   --hole-normal: #2B3444;
   --hole-normal-ring: rgba(148, 163, 184, 0.16);
 
-  /* 柔白格位（維持白系明暗變化，避免刺眼純白點陣與高光混淆） */
   --hole-white: #F3F5F8;
   --hole-white-ring: rgba(100, 116, 139, 0.45);
 
-  /* 棋盤分區色（低～中飽和度背景底層，讓前景棋子跳出來） */
   --start-pink: #7B4F5E;
   --start-pink-ring: rgba(244, 143, 177, 0.34);
   --start-yellow: #7A683B;
@@ -18,7 +15,6 @@
   --start-blue: #466182;
   --start-blue-ring: rgba(125, 179, 237, 0.34);
 
-  /* 對角目標區（拉開深淺與框線差異，避免與開局起點混淆） */
   --goal-pink: #B4788B;
   --goal-pink-ring: rgba(251, 113, 133, 0.62);
   --goal-yellow: #B59B5A;
@@ -26,9 +22,8 @@
   --goal-blue: #6D91B8;
   --goal-blue-ring: rgba(96, 165, 250, 0.62);
 
-  /* 操作回饋色 */
-  --origin-color: #38BDF8;   /* 起點：冰川青 */
-  --valid-color: #34D399;    /* 終點（可走/可跳）：螢光青綠 */
+  --origin-color: #38BDF8;
+  --valid-color: #34D399;
 }
 
 * {
@@ -303,8 +298,8 @@ body {
   box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
 }
 
-/* 外圍圓盤精準置中，加粗當前回合外框（顏色與各玩家終點棋盤一致） */
-.cc-board-disc {
+/* 外圍圓盤回合外框（與各玩家終點棋盤顏色一致） */
+.game-view.active .cc-board-disc {
   position: relative;
   width: 680px;
   height: 680px;
@@ -313,24 +308,24 @@ body {
   margin: 0 auto;
   background: var(--bg-board);
   border-radius: 50%;
-  border: 7px solid rgba(148, 163, 184, 0.25);
+  border: 6px solid rgba(148, 163, 184, 0.25);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
   transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.cc-board-wrapper[data-turn="red"] .cc-board-disc {
-  border-color: #C48297;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(196, 130, 151, 0.45);
+.game-view.active .cc-board-wrapper[data-turn="red"] .cc-board-disc {
+  border-color: #B4788B;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(180, 120, 139, 0.28);
 }
 
-.cc-board-wrapper[data-turn="yellow"] .cc-board-disc {
-  border-color: #C6A85E;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(198, 168, 94, 0.45);
+.game-view.active .cc-board-wrapper[data-turn="yellow"] .cc-board-disc {
+  border-color: #B59B5A;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(181, 155, 90, 0.28);
 }
 
-.cc-board-wrapper[data-turn="blue"] .cc-board-disc {
-  border-color: #779EC7;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(119, 158, 199, 0.45);
+.game-view.active .cc-board-wrapper[data-turn="blue"] .cc-board-disc {
+  border-color: #6D91B8;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(109, 145, 184, 0.28);
 }
 
 .cc-hole {
