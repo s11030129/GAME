@@ -195,6 +195,36 @@
     }
   }
 
+  // 將 (q, r) 旋轉到紅棋視角軸向（玩家 1 不轉，玩家 2 轉 +120 度，玩家 3 轉 -120 度）
+  function rotateAxialToRedFrame(q, r, player) {
+    const s = -q - r;
+    if (player === 1) return { q, r, s };
+    if (player === 2) {
+      // 順時針 120 度在 axial 座標：(q, r, s) -> (s, q, r)
+      return { q: s, r: q, s: r };
+    }
+    if (player === 3) {
+      // 逆時針 120 度在 axial 座標：(q, r, s) -> (r, s, q)
+      return { q: r, r: s, s: q };
+    }
+    return { q, r, s };
+  }
+
+  // 綠線框起來的狹長上下走廊（以紅棋起點上尖角到終點下尖角為軸）
+  function isCellInGreenCorridor(player, key) {
+    if (!player || player <= 0) return true;
+    const meta = CELL_META[key];
+    if (!meta) return false;
+
+    const { q, r, s } = rotateAxialToRedFrame(meta.q, meta.r, player);
+    // 紅棋上下軸方向中，橫向偏移量與 q、s 相關：
+    // 頂點 (q=4, r=-8, s=4) 與底點 (q=-4, r=8, s=-4) 的中心線滿足 q - s = 0
+    // 綠線在中間六邊形最寬約涵蓋 |q - s| <= 4，且上下尖角處收斂
+    const lateral = Math.abs(q - s);
+    const maxLateralByR = 8 - Math.floor(Math.abs(r) / 2);
+    return lateral <= Math.min(4, maxLateralByR);
+  }
+
   function getCellZoneName(key, q, r) {
     if (isHexBoundary(q, r)) return 'white';
     if (RED_PIECES[key]) return 'start-pink';
@@ -211,16 +241,6 @@
     if (cType === 3) return 'start-blue';
 
     return 'normal';
-  }
-
-  // 某陣營的長型走廊區域：該陣營起點區 + 終點區 + 白色六邊形外框 + 無色中央區
-  function isCellInPlayerCorridor(player, key) {
-    if (!player || player <= 0) return true;
-    const meta = CELL_META[key];
-    if (!meta) return false;
-    if (meta.white === 1) return true;
-    if (meta.color === 0) return true;
-    return meta.color === player;
   }
 
   function createInitialBoard(playerCount) {
@@ -563,7 +583,7 @@
       el.setAttribute('data-origin', originKey === key && owner === 0 ? 'true' : 'false');
       el.setAttribute('data-valid-move', owner === 0 && targetSet.has(key) ? 'true' : 'false');
 
-      const visible = !corridorActive || isCellInPlayerCorridor(currentTurn, key);
+      const visible = !corridorActive || isCellInGreenCorridor(currentTurn, key);
       el.setAttribute('data-mobile-visible', visible ? 'true' : 'false');
     });
 
@@ -574,7 +594,7 @@
       el.setAttribute('data-piece', pieceName);
       el.setAttribute('data-selected', selectedKey === key && owner > 0 ? 'true' : 'false');
 
-      const visible = !corridorActive || isCellInPlayerCorridor(currentTurn, key);
+      const visible = !corridorActive || isCellInGreenCorridor(currentTurn, key);
       el.setAttribute('data-mobile-visible', visible ? 'true' : 'false');
     });
   }
