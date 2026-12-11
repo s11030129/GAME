@@ -195,21 +195,18 @@
     }
   }
 
-  // 把 (q, r) 轉成「下起點、上終點」的標準軸向座標（r > 0 在下方起點、r < 0 在上方終點）
   function toUprightPlayerAxial(q, r, player) {
     const s = -q - r;
     if (player === 2) {
-      // 黃棋起點在 (-8..-4, 4..0) -> 反轉上下讓起點在下、終點在上
       return { q: -s, r: -q, s: -r };
     }
     if (player === 3) {
-      // 藍棋起點在 (4..0, 4..8) -> 反轉上下讓起點在下、終點在上
       return { q: -r, r: -s, s: -q };
     }
-    // 紅棋預設起點在 r = -8（上方），直接上下反轉讓起點在下、終點在上
     return { q: -q, r: -r, s: -s };
   }
 
+  // 菱形範圍判定：完整涵蓋上下尖角與中央左右張開的菱形洞位
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
@@ -218,7 +215,7 @@
     const { q, r } = toUprightPlayerAxial(meta.q, meta.r, player);
     const horiz = Math.abs(q + r / 2);
     const vert = Math.abs(r);
-    const maxHoriz = Math.max(0.5, 4.4 - vert * 0.45);
+    const maxHoriz = Math.max(2.2, 4.6 - vert * 0.35);
     return horiz <= maxHoriz;
   }
 
@@ -264,9 +261,9 @@
 
     if (modeActive && turn > 0) {
       const aligned = toUprightPlayerAxial(q, r, turn);
-      const spacing = 36;
+      const spacing = 34;
       const xPx = centerX + spacing * Math.sqrt(3) * (aligned.q + aligned.r / 2);
-      const yPx = centerY + spacing * 1.45 * aligned.r;
+      const yPx = centerY + spacing * 1.18 * aligned.r;
       return {
         x: (xPx / discSize) * 100,
         y: (yPx / discSize) * 100,
