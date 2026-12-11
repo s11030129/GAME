@@ -311,7 +311,7 @@ body {
   border: 6px solid rgba(148, 163, 184, 0.25);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
   transform: rotate(var(--cc-rotate, 0deg));
-  transition: transform 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease, border-radius 0.25s ease, width 0.25s ease, height 0.25s ease;
 }
 
 .game-view.active .cc-board-wrapper[data-turn="red"] .cc-board-disc {
@@ -544,18 +544,30 @@ body {
   display: block;
 }
 
-/* 綠線狹長走廊聚焦＋轉向 */
+/* 手機長方形版面（去除圓形外框）＋菱形聚焦＋轉向 */
 .cc-board-wrapper[data-view-mode="mobile"] {
   --cc-rotate: 0deg;
+  max-width: 440px;
 }
 .cc-board-wrapper[data-view-mode="mobile"][data-turn="red"] {
   --cc-rotate: 180deg;
 }
 .cc-board-wrapper[data-view-mode="mobile"][data-turn="yellow"] {
-  --cc-rotate: -120deg;
+  --cc-rotate: 60deg;
 }
 .cc-board-wrapper[data-view-mode="mobile"][data-turn="blue"] {
-  --cc-rotate: 120deg;
+  --cc-rotate: -60deg;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
+  width: 92vw;
+  max-width: 400px;
+  height: 540px;
+  max-height: 72vh;
+  border-radius: 18px;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  background: rgba(35, 44, 59, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 .cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
@@ -565,14 +577,28 @@ body {
 }
 
 @media (max-width: 640px) {
+  .cc-board-wrapper[data-view-mode="auto"] {
+    max-width: 440px;
+  }
   .cc-board-wrapper[data-view-mode="auto"][data-turn="red"] {
     --cc-rotate: 180deg;
   }
   .cc-board-wrapper[data-view-mode="auto"][data-turn="yellow"] {
-    --cc-rotate: -120deg;
+    --cc-rotate: 60deg;
   }
   .cc-board-wrapper[data-view-mode="auto"][data-turn="blue"] {
-    --cc-rotate: 120deg;
+    --cc-rotate: -60deg;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
+    width: 92vw;
+    max-width: 400px;
+    height: 540px;
+    max-height: 72vh;
+    border-radius: 18px;
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    background: rgba(35, 44, 59, 0.55);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
   }
 
   .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
