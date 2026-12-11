@@ -213,6 +213,16 @@
     return 'normal';
   }
 
+  // 某陣營的長型走廊區域：該陣營起點區 + 終點區 + 白色六邊形外框 + 無色中央區
+  function isCellInPlayerCorridor(player, key) {
+    if (!player || player <= 0) return true;
+    const meta = CELL_META[key];
+    if (!meta) return false;
+    if (meta.white === 1) return true;
+    if (meta.color === 0) return true;
+    return meta.color === player;
+  }
+
   function createInitialBoard(playerCount) {
     const board = {};
     for (const [q, r] of CELLS) {
@@ -257,6 +267,7 @@
       hole.dataset.zone = zone;
       hole.setAttribute('data-origin', 'false');
       hole.setAttribute('data-valid-move', 'false');
+      hole.setAttribute('data-mobile-visible', 'true');
       hole.title = key;
 
       const label = document.createElement('span');
@@ -274,6 +285,7 @@
       piece.dataset.key = key;
       piece.setAttribute('data-piece', 'none');
       piece.setAttribute('data-selected', 'false');
+      piece.setAttribute('data-mobile-visible', 'true');
       piece.title = key;
       piece.addEventListener('click', () => onCellInteract(key));
       piecesFrag.appendChild(piece);
@@ -286,6 +298,12 @@
 
   let currentConfig = { playerCount: 2, continueForRanks: false };
   let onGameEndCallback = null;
+
+  // 'auto' | 'mobile' | 'desktop'
+  let viewMode = localStorage.getItem('cc_view_mode') || 'auto';
+  if (!['auto', 'mobile', 'desktop'].includes(viewMode)) {
+    viewMode = 'auto';
+  }
 
   let boardState = {};
   let activePlayers = [1, 2];
@@ -368,6 +386,37 @@
     return map;
   }
 
+  function isMobileFocusActive() {
+    if (viewMode === 'mobile') return true;
+    if (viewMode === 'desktop') return false;
+    return window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+  }
+
+  function updateViewModeButtonUI() {
+    const btn = document.getElementById('cc-toggle-view-mode-btn');
+    if (!btn) return;
+    if (viewMode === 'mobile') {
+      btn.textContent = '模式：手機版';
+      btn.classList.add('is-active-mode');
+    } else if (viewMode === 'desktop') {
+      btn.textContent = '模式：電腦版';
+      btn.classList.remove('is-active-mode');
+    } else {
+      btn.textContent = '模式：自動';
+      btn.classList.remove('is-active-mode');
+    }
+  }
+
+  function cycleViewMode() {
+    if (viewMode === 'auto') viewMode = 'mobile';
+    else if (viewMode === 'mobile') viewMode = 'desktop';
+    else viewMode = 'auto';
+
+    localStorage.setItem('cc_view_mode', viewMode);
+    updateViewModeButtonUI();
+    renderBoard();
+  }
+
   function checkWinner(player) {
     const goalMap = GOAL_ZONES[player] || {};
     let total = 0;
@@ -442,12 +491,7 @@
       rankings.push(player);
     }
 
-    if (activePlayers.length === 2) {
-      finalizeGame(rankings);
-      return;
-    }
-
-    if (!currentConfig.continueForRanks) {
+    if (activePlayers.length === 2 || !currentConfig.continueForRanks) {
       finalizeGame(rankings);
       return;
     }
@@ -479,6 +523,7 @@
     const wrapper = document.getElementById('cc-boardWrapper');
     if (wrapper) {
       wrapper.setAttribute('data-turn', TURN_COLOR_NAMES[currentTurn] || 'none');
+      wrapper.setAttribute('data-view-mode', viewMode);
     }
 
     const statusBar = document.getElementById('cc-statusBar');
@@ -510,11 +555,16 @@
     }
     const targetSet = new Set(targets);
 
+    const corridorActive = isMobileFocusActive() && canOperate && currentTurn > 0;
+
     document.querySelectorAll('#cc-board .cc-hole').forEach(el => {
       const key = el.dataset.key;
       const owner = boardState[key] || 0;
       el.setAttribute('data-origin', originKey === key && owner === 0 ? 'true' : 'false');
       el.setAttribute('data-valid-move', owner === 0 && targetSet.has(key) ? 'true' : 'false');
+
+      const visible = !corridorActive || isCellInPlayerCorridor(currentTurn, key);
+      el.setAttribute('data-mobile-visible', visible ? 'true' : 'false');
     });
 
     document.querySelectorAll('#cc-board .cc-piece').forEach(el => {
@@ -523,6 +573,9 @@
       const pieceName = owner === 1 ? 'red' : owner === 2 ? 'yellow' : owner === 3 ? 'blue' : 'none';
       el.setAttribute('data-piece', pieceName);
       el.setAttribute('data-selected', selectedKey === key && owner > 0 ? 'true' : 'false');
+
+      const visible = !corridorActive || isCellInPlayerCorridor(currentTurn, key);
+      el.setAttribute('data-mobile-visible', visible ? 'true' : 'false');
     });
   }
 
@@ -649,10 +702,24 @@
     if (Object.keys(getPlayerAllMoves(currentTurn)).length === 0) {
       currentTurn = getNextActivePlayer(currentTurn);
     }
+    updateViewModeButtonUI();
     renderBoard();
   }
 
   renderBoardDOM();
+  updateViewModeButtonUI();
+
+  const viewModeBtn = document.getElementById('cc-toggle-view-mode-btn');
+  if (viewModeBtn) {
+    viewModeBtn.addEventListener('click', cycleViewMode);
+  }
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(max-width: 640px)');
+    mq.addEventListener('change', () => {
+      if (viewMode === 'auto') renderBoard();
+    });
+  }
 
   const toggleBtn = document.getElementById('cc-toggle-coords-btn');
   if (toggleBtn) {
