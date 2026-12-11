@@ -544,7 +544,7 @@ body {
   display: block;
 }
 
-/* 手機長方形版面（去除圓形外框）＋菱形聚焦＋轉向 */
+/* 手機長方形版面（去除圓形外框、外框不轉、只轉內部棋盤）＋菱形聚焦 */
 .cc-board-wrapper[data-view-mode="mobile"] {
   --cc-rotate: 0deg;
   max-width: 440px;
@@ -576,6 +576,37 @@ body {
   pointer-events: none !important;
 }
 
+@media (max-width: 640px) {
+  .cc-board-wrapper[data-view-mode="auto"] {
+    max-width: 440px;
+  }
+  .cc-board-wrapper[data-view-mode="auto"][data-turn="red"] {
+    --cc-rotate: 180deg;
+  }
+  .cc-board-wrapper[data-view-mode="auto"][data-turn="yellow"] {
+    --cc-rotate: 60deg;
+  }
+  .cc-board-wrapper[data-view-mode="auto"][data-turn="blue"] {
+    --cc-rotate: -60deg;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
+    width: 92vw;
+    max-width: 400px;
+    height: 540px;
+    max-height: 72vh;
+    border-radius: 18px;
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    background: rgba(35, 44, 59, 0.55);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
+  .cc-board-wrapper[data-view-mode="auto"] .cc-piece[data-mobile-visible="false"] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
 @media (max-width: 640px) {
   .cc-board-wrapper[data-view-mode="auto"] {
     max-width: 440px;
