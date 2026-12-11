@@ -278,6 +278,7 @@ body {
   align-items: center;
   width: 100%;
   max-width: 760px;
+  --cc-rotate: 0deg;
 }
 
 .cc-status {
@@ -298,7 +299,6 @@ body {
   box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
 }
 
-/* 外圍圓盤回合外框（與各玩家終點棋盤顏色一致） */
 .game-view.active .cc-board-disc {
   position: relative;
   width: 680px;
@@ -310,7 +310,8 @@ body {
   border-radius: 50%;
   border: 6px solid rgba(148, 163, 184, 0.25);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  transform: rotate(var(--cc-rotate, 0deg));
+  transition: transform 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .game-view.active .cc-board-wrapper[data-turn="red"] .cc-board-disc {
@@ -343,7 +344,7 @@ body {
   align-items: center;
   justify-content: center;
   z-index: 1;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, filter 0.2s ease;
+  transition: opacity 0.18s ease, transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, filter 0.2s ease;
 }
 
 .cc-hole:hover {
@@ -468,7 +469,7 @@ body {
   filter: none;
   mix-blend-mode: normal;
   isolation: isolate;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: opacity 0.18s ease, transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .cc-piece[data-piece="red"],
@@ -536,10 +537,49 @@ body {
   text-shadow: 0 0 2px #000, 0 0 3px #000;
   pointer-events: none;
   user-select: none;
+  transform: rotate(calc(-1 * var(--cc-rotate, 0deg)));
 }
 
 .cc-board-wrapper.show-coords .cc-coord-label {
   display: block;
+}
+
+/* 手機長型走廊聚焦＋轉向（當 view-mode 為 mobile，或 auto 且螢幕 <= 640px） */
+.cc-board-wrapper[data-view-mode="mobile"] {
+  --cc-rotate: 0deg;
+}
+.cc-board-wrapper[data-view-mode="mobile"][data-turn="red"] {
+  --cc-rotate: 180deg;
+}
+.cc-board-wrapper[data-view-mode="mobile"][data-turn="yellow"] {
+  --cc-rotate: -120deg;
+}
+.cc-board-wrapper[data-view-mode="mobile"][data-turn="blue"] {
+  --cc-rotate: 120deg;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
+.cc-board-wrapper[data-view-mode="mobile"] .cc-piece[data-mobile-visible="false"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 640px) {
+  .cc-board-wrapper[data-view-mode="auto"][data-turn="red"] {
+    --cc-rotate: 180deg;
+  }
+  .cc-board-wrapper[data-view-mode="auto"][data-turn="yellow"] {
+    --cc-rotate: -120deg;
+  }
+  .cc-board-wrapper[data-view-mode="auto"][data-turn="blue"] {
+    --cc-rotate: 120deg;
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
+  .cc-board-wrapper[data-view-mode="auto"] .cc-piece[data-mobile-visible="false"] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
 }
 
 .cc-controls {
@@ -564,6 +604,14 @@ body {
 
 .cc-action-btn:hover {
   background: #1D4ED8;
+}
+
+.cc-action-btn.is-active-mode {
+  background: #059669;
+}
+
+.cc-action-btn.is-active-mode:hover {
+  background: #047857;
 }
 
 .cc-btn-reset {
