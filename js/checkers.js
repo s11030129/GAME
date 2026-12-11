@@ -195,7 +195,7 @@
     }
   }
 
-  // 轉成「下起點、上終點」的軸向座標（r > 0 在下起點，r < 0 在上終點）
+  // 將目前回合玩家的起點轉到下方、終點轉到上方，同時維持正三角／正六邊形比例
   function toUprightPlayerAxial(q, r, player) {
     const s = -q - r;
     if (player === 2) {
@@ -207,7 +207,7 @@
     return { q: -q, r: -r, s: -s };
   }
 
-  // 只保留單一菱形範圍內的格子（上下尖角收斂、左右不凸出）
+  // 只顯示單一菱形帶內的格子（兩側多餘格子隱藏）
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
@@ -254,28 +254,40 @@
     return board;
   }
 
-  // 維持與電腦版相同的間距比例（spacing = 24, y * 1.5），只旋轉上下起終點方向
+  // 取得外框實際尺寸，用固定正六角格等距像素換算百分比，避免細長外框造成變形
+  function getDiscDimensions() {
+    const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
+    if (discEl && discEl.clientWidth > 0 && discEl.clientHeight > 0) {
+      return {
+        width: discEl.clientWidth,
+        height: discEl.clientHeight,
+      };
+    }
+    return { width: 680, height: 680 };
+  }
+
   function computeCellPercent(q, r, modeActive, turn) {
-    const discSize = 680;
-    const centerX = discSize / 2;
-    const centerY = discSize / 2;
-    const spacing = 24;
+    const { width, height } = getDiscDimensions();
+    const centerX = width / 2;
+    const centerY = height / 2;
 
     if (modeActive && turn > 0) {
       const aligned = toUprightPlayerAxial(q, r, turn);
+      const spacing = 22;
       const xPx = centerX + spacing * Math.sqrt(3) * (aligned.q + aligned.r / 2);
       const yPx = centerY + spacing * 1.5 * aligned.r;
       return {
-        x: (xPx / discSize) * 100,
-        y: (yPx / discSize) * 100,
+        x: (xPx / width) * 100,
+        y: (yPx / height) * 100,
       };
     }
 
+    const spacing = 24;
     const xPx = centerX + spacing * Math.sqrt(3) * (q + r / 2);
     const yPx = centerY + spacing * 1.5 * r;
     return {
-      x: (xPx / discSize) * 100,
-      y: (yPx / discSize) * 100,
+      x: (xPx / width) * 100,
+      y: (yPx / height) * 100,
     };
   }
 
