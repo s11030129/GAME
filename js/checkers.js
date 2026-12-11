@@ -195,32 +195,29 @@
     }
   }
 
-  // 把 (q, r) 轉成「下起點、上終點」的標準軸向座標（以紅棋為基準：起點 r = +8 在下，終點 r = -8 在上）
+  // 把 (q, r) 轉成「下起點、上終點」的標準軸向座標（r > 0 在下方起點、r < 0 在上方終點）
   function toUprightPlayerAxial(q, r, player) {
     const s = -q - r;
     if (player === 2) {
-      // 黃棋：起點 (-8.. -4, 4..0) -> 轉到紅棋起點位置
-      return { q: s, r: q, s: r };
+      // 黃棋起點在 (-8..-4, 4..0) -> 反轉上下讓起點在下、終點在上
+      return { q: -s, r: -q, s: -r };
     }
     if (player === 3) {
-      // 藍棋：起點 (4..0, 4..8) -> 轉到紅棋起點位置
-      return { q: r, r: s, s: q };
+      // 藍棋起點在 (4..0, 4..8) -> 反轉上下讓起點在下、終點在上
+      return { q: -r, r: -s, s: -q };
     }
-    // 紅棋（預設 1）：原本起點在 r = -8，需上下顛倒（-q, -r）讓起點在下、終點在上
+    // 紅棋預設起點在 r = -8（上方），直接上下反轉讓起點在下、終點在上
     return { q: -q, r: -r, s: -s };
   }
 
-  // 菱形範圍判定：以標準化後（下起點 r=+8、上終點 r=-8）的上下軸為中心張開成菱形
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
     if (!meta) return false;
 
     const { q, r } = toUprightPlayerAxial(meta.q, meta.r, player);
-    // 在 pointy-top 軸向 (q, r) 中，r 控制上下（-8 到 +8），q + r/2 控制左右
     const horiz = Math.abs(q + r / 2);
     const vert = Math.abs(r);
-    // 上下尖角（vert = 8）收斂為 0；往中央（vert = 0）張開形成左右對稱的菱形
     const maxHoriz = Math.max(0.5, 4.4 - vert * 0.45);
     return horiz <= maxHoriz;
   }
@@ -267,10 +264,8 @@
 
     if (modeActive && turn > 0) {
       const aligned = toUprightPlayerAxial(q, r, turn);
-      // 手機長方形菱形模式：放大並拉開間距，讓棋子間距清晰接近圖二
       const spacing = 36;
       const xPx = centerX + spacing * Math.sqrt(3) * (aligned.q + aligned.r / 2);
-      // r 越小越靠近上方終點，r 越大越靠近下方起點
       const yPx = centerY + spacing * 1.45 * aligned.r;
       return {
         x: (xPx / discSize) * 100,
