@@ -725,13 +725,13 @@ body {
   z-index: 20;
 }
 
-/* ========== 手機／窄版模式：對齊圖二位置（左上標題＋徽章、右上直排按鈕、中菱形卡片、左下／右下按鈕） ========== */
+/* ========== 手機／窄版模式：左上白色「跳棋」＋徽章、右上直排（回主畫面在最上）、中放大棋盤、左下／右下按鈕 ========== */
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] {
-  max-width: 420px;
+  max-width: 440px;
   height: 100%;
   min-height: 460px;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 6px;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-title-desktop,
@@ -748,7 +748,7 @@ body {
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar > div:last-child {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: flex-end;
   gap: 6px;
 }
@@ -757,25 +757,25 @@ body {
   display: block;
   font-size: 1.25rem;
   font-weight: bold;
-  color: #F87171;
+  color: #F8FAFC;
   text-align: left;
   line-height: 1.2;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-hud-stack {
   align-items: flex-start;
-  margin-top: 6px;
+  margin-top: 4px;
   gap: 5px;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
   width: 100%;
-  max-width: 390px;
+  max-width: 410px;
   flex: 1 1 auto;
   height: auto;
-  min-height: 250px;
+  min-height: 300px;
   max-height: none;
-  margin: 4px auto;
+  margin: 2px auto;
   border-radius: 18px;
   border: 1.5px solid rgba(148, 163, 184, 0.22);
   background: rgba(35, 44, 59, 0.72);
@@ -795,11 +795,11 @@ body {
 
 @media (max-width: 640px) {
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] {
-    max-width: 420px;
+    max-width: 440px;
     height: 100%;
     min-height: 460px;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 6px;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-title-desktop,
@@ -816,7 +816,7 @@ body {
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar > div:last-child {
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: flex-end;
     gap: 6px;
   }
@@ -825,25 +825,25 @@ body {
     display: block;
     font-size: 1.25rem;
     font-weight: bold;
-    color: #F87171;
+    color: #F8FAFC;
     text-align: left;
     line-height: 1.2;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-hud-stack {
     align-items: flex-start;
-    margin-top: 6px;
+    margin-top: 4px;
     gap: 5px;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
     width: 100%;
-    max-width: 390px;
+    max-width: 410px;
     flex: 1 1 auto;
     height: auto;
-    min-height: 250px;
+    min-height: 300px;
     max-height: none;
-    margin: 4px auto;
+    margin: 2px auto;
     border-radius: 18px;
     border: 1.5px solid rgba(148, 163, 184, 0.22);
     background: rgba(35, 44, 59, 0.72);
