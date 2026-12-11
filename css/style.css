@@ -556,9 +556,9 @@ body {
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
   width: 92vw;
-  max-width: 420px;
-  height: 540px;
-  max-height: 78vh;
+  max-width: 440px;
+  height: 680px;
+  max-height: 88vh;
   border-radius: 18px;
   border: 1.5px solid rgba(148, 163, 184, 0.22);
   background: rgba(35, 44, 59, 0.65);
@@ -607,16 +607,16 @@ body {
     max-width: 440px;
   }
 
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
-    width: 92vw;
-    max-width: 420px;
-    height: 540px;
-    max-height: 78vh;
-    border-radius: 18px;
-    border: 1.5px solid rgba(148, 163, 184, 0.22);
-    background: rgba(35, 44, 59, 0.65);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-  }
+  .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
+  width: 92vw;
+  max-width: 440px;
+  height: 680px;
+  max-height: 88vh;
+  border-radius: 18px;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  background: rgba(35, 44, 59, 0.65);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar,
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-status {
