@@ -544,7 +544,7 @@ body {
   display: block;
 }
 
-/* 手機長型走廊聚焦＋轉向（當 view-mode 為 mobile，或 auto 且螢幕 <= 640px） */
+/* 綠線狹長走廊聚焦＋轉向 */
 .cc-board-wrapper[data-view-mode="mobile"] {
   --cc-rotate: 0deg;
 }
