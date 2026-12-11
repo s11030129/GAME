@@ -208,14 +208,17 @@
     return { q, r, s };
   }
 
+  // 菱形範圍判定：上下尖角收斂，往中央六邊形張開成菱形
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
     if (!meta) return false;
 
     const { q, r, s } = rotateAxialToRedFrame(meta.q, meta.r, player);
-    const lateral = Math.abs(q - s);
-    const diamondMaxLateral = Math.max(0, 8 - Math.floor(Math.abs(r) * 0.85));
+    // 在紅棋軸向中，q + r = -s 為上下軸線偏移，|q - r| 為橫向左右距離
+    const lateral = Math.abs(q - r);
+    const verticalOffset = Math.abs(q + r);
+    const diamondMaxLateral = Math.max(0, 8 - Math.floor(verticalOffset * 0.75));
     return lateral <= diamondMaxLateral;
   }
 
@@ -263,6 +266,9 @@
     const centerY = discSize / 2;
     const spacing = 24;
 
+    const innerEl = document.createElement('div');
+    innerEl.className = 'cc-board-inner';
+
     const holesFrag = document.createDocumentFragment();
     const piecesFrag = document.createDocumentFragment();
 
@@ -305,9 +311,10 @@
       piecesFrag.appendChild(piece);
     }
 
+    innerEl.appendChild(holesFrag);
+    innerEl.appendChild(piecesFrag);
     boardEl.innerHTML = '';
-    boardEl.appendChild(holesFrag);
-    boardEl.appendChild(piecesFrag);
+    boardEl.appendChild(innerEl);
   }
 
   let currentConfig = { playerCount: 2, continueForRanks: false };
