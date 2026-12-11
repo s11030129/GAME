@@ -142,6 +142,10 @@ body {
   flex: 1;
 }
 
+.cc-title-mobile {
+  display: none;
+}
+
 .ghost-btn {
   padding: 6px 12px;
   font-size: 0.86rem;
@@ -296,6 +300,33 @@ body {
   padding: 6px 14px 14px;
 }
 
+.cc-hud-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* 當前回合圓形色塊徽章 */
+.cc-turn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 146, 43, 0.7);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+}
+
+.cc-turn-label {
+  font-size: 0.84rem;
+  font-weight: bold;
+  color: #F8FAFC;
+  white-space: nowrap;
+}
+
 /* 終點進度小格子列：每色一顆圓形棋子 + X/15 */
 .cc-goal-tracker {
   display: flex;
@@ -303,7 +334,6 @@ body {
   justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
 }
 
 .cc-goal-chip {
@@ -344,6 +374,11 @@ body {
 .cc-goal-dot.is-blue {
   background: radial-gradient(circle at 30% 28%, #73A7FF 0%, #2563EB 66%, #12337A 100%);
   border: 1.5px solid #0E275E;
+}
+
+.cc-goal-dot.is-none {
+  background: rgba(148, 163, 184, 0.35);
+  border: 1.5px solid rgba(148, 163, 184, 0.6);
 }
 
 .cc-goal-count {
@@ -625,7 +660,7 @@ body {
   display: block;
 }
 
-/* 桌機圓盤模式下，上方／下方資訊列浮動在圓盤外上下，不佔圓盤內部高度 */
+/* 桌機圓盤模式：上方／下方資訊列浮動在圓盤外上下 */
 .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-top {
   position: absolute;
   bottom: calc(100% + 10px);
@@ -640,7 +675,7 @@ body {
   padding: 0;
 }
 
-/* 手機模式長方形外框：文字與按鈕放在長方形上下兩端，不擋中間菱形 */
+/* 手機模式長方形外框：左上標題＋當前回合＋垂直計數器，右上回主畫面/規則設定，左下模式，右下再來一局 */
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] {
   max-width: 440px;
 }
@@ -656,14 +691,83 @@ body {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
-  margin-top: 0;
-  gap: 8px;
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-chrome-top,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-chrome-bottom {
+  position: static;
+  padding: 0;
 }
 
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-action-btn {
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-title-desktop,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-status,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-coords-btn,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls .cc-back-lobby-btn {
+  display: none;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-title-mobile {
+  display: block;
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  flex: none;
+  text-align: left;
+  font-size: 1.35rem;
+  font-weight: bold;
+  color: #F87171;
+  z-index: 6;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-hud-stack {
+  position: absolute;
+  top: 48px;
+  left: 16px;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 0;
+  z-index: 6;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-goal-tracker {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar .cc-back-lobby-btn {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 6;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar .cc-reopen-setup-btn {
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  z-index: 6;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
+  margin-top: 0;
+  display: block;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-view-mode-btn {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
   padding: 7px 12px;
   font-size: 0.84rem;
+  z-index: 6;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-rematch-btn {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  z-index: 6;
 }
 
 .cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
@@ -678,18 +782,58 @@ body {
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-top,
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-bottom {
-    position: relative;
-    top: auto;
-    bottom: auto;
-    left: auto;
+    position: static;
+    padding: 0;
   }
 
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-top {
-    padding: 12px 12px 4px;
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-title-desktop,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-status,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-coords-btn,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls .cc-back-lobby-btn {
+    display: none;
   }
 
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-bottom {
-    padding: 4px 10px 12px;
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-title-mobile {
+    display: block;
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    flex: none;
+    text-align: left;
+    font-size: 1.35rem;
+    font-weight: bold;
+    color: #F87171;
+    z-index: 6;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-hud-stack {
+    position: absolute;
+    top: 48px;
+    left: 16px;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 0;
+    z-index: 6;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-goal-tracker {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar .cc-back-lobby-btn {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 6;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar .cc-reopen-setup-btn {
+    position: absolute;
+    top: 48px;
+    right: 16px;
+    z-index: 6;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
@@ -705,12 +849,25 @@ body {
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
     margin-top: 0;
-    gap: 8px;
+    display: block;
   }
 
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-action-btn {
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-view-mode-btn {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
     padding: 7px 12px;
     font-size: 0.84rem;
+    z-index: 6;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-rematch-btn {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+    z-index: 6;
   }
 
   .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
