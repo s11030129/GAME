@@ -25,7 +25,7 @@
   const BASE_SPACING = 24;
   const BASE_HOLE_SIZE = 34;
   const BASE_PIECE_SIZE = 32;
-  const BASE_DISC_SIZE = 760;
+  const BASE_DISC_SIZE = 680;
 
   function isUprightTriangle(q, r) {
     const s = -q - r;
@@ -271,16 +271,16 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 720;
 
-    // 保留四角控制項與狀態列的避讓空間，讓圓形塞進螢幕最大尺寸
-    const sideReserve = vw >= 1024 ? 380 : 120;
-    const topBottomReserve = 128;
+    // 保留左右與上下邊界，取相同邊長確保永遠是正圓形
+    const sideMargin = vw >= 1024 ? 360 : 80;
+    const topBottomMargin = 148;
 
-    const availW = Math.max(240, vw - sideReserve);
-    const availH = Math.max(240, vh - topBottomReserve);
-    const size = Math.max(240, Math.min(availW, availH));
+    const availW = Math.max(240, vw - sideMargin);
+    const availH = Math.max(240, vh - topBottomMargin);
+    const size = Math.floor(Math.min(availW, availH, 760));
 
-    discEl.style.width = `${Math.floor(size)}px`;
-    discEl.style.height = `${Math.floor(size)}px`;
+    discEl.style.width = `${size}px`;
+    discEl.style.height = `${size}px`;
   }
 
   function getInnerBoardRect() {
@@ -310,13 +310,13 @@
     const maxHorizUnits = 4.35 * Math.sqrt(3);
     const maxVertUnits = 8 * 1.5;
 
-    const usableWidth = Math.max(width - 36, 150);
-    const usableHeight = Math.max(height - 36, 220);
+    const usableWidth = Math.max(width - 32, 150);
+    const usableHeight = Math.max(height - 32, 220);
 
     const scaleByWidth = usableWidth / (2 * BASE_SPACING * maxHorizUnits);
     const scaleByHeight = usableHeight / (2 * BASE_SPACING * maxVertUnits);
 
-    return Math.max(0.35, Math.min(scaleByWidth, scaleByHeight, 0.92));
+    return Math.max(0.35, Math.min(scaleByWidth, scaleByHeight, 0.88));
   }
 
   function computeCellLayout(q, r, modeActive, turn) {
