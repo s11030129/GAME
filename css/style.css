@@ -132,19 +132,19 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .section-title {
   margin: 0;
-  font-size: clamp(1.15rem, 3vw, 1.5rem);
+  font-size: clamp(1.1rem, 2.6vw, 1.45rem);
   text-align: center;
   flex: 1;
 }
 
 .ghost-btn {
-  padding: 7px 14px;
-  font-size: 0.9rem;
+  padding: 6px 12px;
+  font-size: 0.86rem;
   font-weight: bold;
   color: #E2E8F0;
   background: rgba(148, 163, 184, 0.16);
@@ -281,37 +281,52 @@ body {
   position: relative;
 }
 
+.cc-board-chrome {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  pointer-events: auto;
+}
+
+.cc-board-chrome-top {
+  padding: 14px 16px 6px;
+}
+
+.cc-board-chrome-bottom {
+  padding: 6px 14px 14px;
+}
+
 /* 終點進度小格子列：每色一顆圓形棋子 + X/15 */
 .cc-goal-tracker {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .cc-goal-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: var(--bg-board);
+  background: rgba(15, 23, 42, 0.55);
   border: 1px solid rgba(148, 163, 184, 0.24);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
   transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cc-goal-chip.is-current-turn {
   transform: translateY(-1px);
   border-color: rgba(255, 146, 43, 0.8);
-  box-shadow: 0 0 0 2px rgba(255, 146, 43, 0.25), 0 6px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 2px rgba(255, 146, 43, 0.25), 0 5px 12px rgba(0, 0, 0, 0.35);
 }
 
 .cc-goal-dot {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -332,19 +347,19 @@ body {
 }
 
 .cc-goal-count {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: bold;
   color: #F8FAFC;
   letter-spacing: 0.02em;
 }
 
 .cc-status {
-  font-size: 1.02rem;
+  font-size: 0.95rem;
   font-weight: bold;
-  margin-bottom: 14px;
-  padding: 8px 20px;
+  margin-bottom: 4px;
+  padding: 6px 16px;
   border-radius: 999px;
-  background: var(--bg-board);
+  background: rgba(15, 23, 42, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.12);
   text-align: center;
 }
@@ -357,6 +372,9 @@ body {
 }
 
 .game-view.active .cc-board-disc {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   position: relative;
   width: 680px;
   height: 680px;
@@ -373,8 +391,9 @@ body {
 
 .cc-board-inner {
   position: relative;
+  flex: 1 1 auto;
   width: 100%;
-  height: 100%;
+  min-height: 220px;
 }
 
 .game-view.active .cc-board-wrapper[data-turn="red"] .cc-board-disc {
@@ -606,7 +625,22 @@ body {
   display: block;
 }
 
-/* 手機模式樣式共用（保完整棋盤，文字與按鈕暫挪到左右兩側） */
+/* 桌機圓盤模式下，上方／下方資訊列浮動在圓盤外上下，不佔圓盤內部高度 */
+.game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-top {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  padding: 0;
+}
+
+.game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-bottom {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  padding: 0;
+}
+
+/* 手機模式長方形外框：文字與按鈕放在長方形上下兩端，不擋中間菱形 */
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] {
   max-width: 440px;
 }
@@ -622,27 +656,14 @@ body {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar,
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-goal-tracker,
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-status {
-  position: absolute;
-  top: 24px;
-  left: -140vw;
-  width: auto;
-  margin: 0;
-  pointer-events: none;
-  opacity: 0.25;
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
+  margin-top: 0;
+  gap: 8px;
 }
 
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
-  position: fixed;
-  top: 50%;
-  right: -140vw;
-  transform: translateY(-50%);
-  margin: 0;
-  flex-direction: column;
-  pointer-events: none;
-  opacity: 0.25;
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-action-btn {
+  padding: 7px 12px;
+  font-size: 0.84rem;
 }
 
 .cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
@@ -653,6 +674,22 @@ body {
 @media (max-width: 640px) {
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] {
     max-width: 440px;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-top,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-bottom {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-top {
+    padding: 12px 12px 4px;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-bottom {
+    padding: 4px 10px 12px;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
@@ -666,27 +703,14 @@ body {
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
   }
 
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar,
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-goal-tracker,
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-status {
-    position: absolute;
-    top: 24px;
-    left: -140vw;
-    width: auto;
-    margin: 0;
-    pointer-events: none;
-    opacity: 0.25;
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
+    margin-top: 0;
+    gap: 8px;
   }
 
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
-    position: fixed;
-    top: 50%;
-    right: -140vw;
-    transform: translateY(-50%);
-    margin: 0;
-    flex-direction: column;
-    pointer-events: none;
-    opacity: 0.25;
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-action-btn {
+    padding: 7px 12px;
+    font-size: 0.84rem;
   }
 
   .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
