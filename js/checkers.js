@@ -206,7 +206,7 @@
     return { q: -q, r: -r, s: -s };
   }
 
-  // 菱形範圍判定：完整涵蓋上下尖角與中央左右張開的菱形洞位
+  // 嚴格菱形範圍：排除左右側凸出的 8 格，保留完整上下尖角與中央菱形走廊
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
@@ -215,7 +215,7 @@
     const { q, r } = toUprightPlayerAxial(meta.q, meta.r, player);
     const horiz = Math.abs(q + r / 2);
     const vert = Math.abs(r);
-    const maxHoriz = Math.max(2.2, 4.6 - vert * 0.35);
+    const maxHoriz = Math.max(0.4, 3.85 - vert * 0.42);
     return horiz <= maxHoriz;
   }
 
@@ -263,7 +263,8 @@
       const aligned = toUprightPlayerAxial(q, r, turn);
       const spacing = 34;
       const xPx = centerX + spacing * Math.sqrt(3) * (aligned.q + aligned.r / 2);
-      const yPx = centerY + spacing * 1.18 * aligned.r;
+      // 略微收緊上下垂直倍率，讓上下尖角在長方形框框內有更寬裕的上下留白
+      const yPx = centerY + spacing * 1.06 * aligned.r;
       return {
         x: (xPx / discSize) * 100,
         y: (yPx / discSize) * 100,
