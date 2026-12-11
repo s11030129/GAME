@@ -271,7 +271,6 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 720;
 
-    // 保留左右與上下邊界，取相同邊長確保永遠是正圓形
     const sideMargin = vw >= 1024 ? 360 : 80;
     const topBottomMargin = 148;
 
@@ -299,6 +298,7 @@
     return { width, height };
   }
 
+  // 讓菱形長軸（r 從 -8 到 +8，共 16 個 spacing*1.5 單位）撐滿可用高度，同時不超過左右可用寬度
   function getUniformScale(modeActive) {
     const { width, height } = getInnerBoardRect();
     const minSide = Math.min(width, height);
@@ -307,17 +307,18 @@
       return minSide / BASE_DISC_SIZE;
     }
 
-    const maxHorizUnits = 4.35 * Math.sqrt(3);
-    const maxVertUnits = 8 * 1.5;
+    const maxHorizHalfUnits = 4.35 * Math.sqrt(3);
+    const maxVertHalfUnits = 8 * 1.5;
 
-    const usableWidth = Math.max(width - 16, 150);
-    const usableHeight = Math.max(height - 16, 200);
+    const usableHalfW = Math.max(width / 2 - 14, 70);
+    const usableHalfH = Math.max(height / 2 - 14, 90);
 
-    const scaleByWidth = usableWidth / (2 * BASE_SPACING * maxHorizUnits);
-    const scaleByHeight = usableHeight / (2 * BASE_SPACING * maxVertUnits);
+    const scaleByWidth = usableHalfW / (BASE_SPACING * maxHorizHalfUnits);
+    const scaleByHeight = usableHalfH / (BASE_SPACING * maxVertHalfUnits);
 
-    return Math.max(0.32, Math.min(scaleByWidth, scaleByHeight, 1.35));
+    return Math.max(0.32, Math.min(scaleByWidth, scaleByHeight, 2.2));
   }
+
   function computeCellLayout(q, r, modeActive, turn) {
     const { width, height } = getInnerBoardRect();
     const centerX = width / 2;
@@ -330,11 +331,16 @@
     const xPx = centerX + spacing * Math.sqrt(3) * (coord.q + coord.r / 2);
     const yPx = centerY + spacing * 1.5 * coord.r;
 
+    const maxPieceByAxis = Math.min(
+      spacing * Math.sqrt(3) * 0.92,
+      spacing * 1.5 * 0.92
+    );
+
     return {
       x: (xPx / width) * 100,
       y: (yPx / height) * 100,
-      holeSize: Math.max(15, BASE_HOLE_SIZE * scale),
-      pieceSize: Math.max(14, BASE_PIECE_SIZE * scale),
+      holeSize: Math.max(15, Math.min(BASE_HOLE_SIZE * scale, maxPieceByAxis * 1.06)),
+      pieceSize: Math.max(14, Math.min(BASE_PIECE_SIZE * scale, maxPieceByAxis)),
     };
   }
 
