@@ -21,6 +21,11 @@
     3: 'blue',
   };
 
+  const BASE_SPACING = 24;
+  const BASE_HOLE_SIZE = 34;
+  const BASE_PIECE_SIZE = 32;
+  const BASE_DISC_SIZE = 680;
+
   function isUprightTriangle(q, r) {
     const s = -q - r;
     return q <= CC_HALF_SIZE && r <= CC_HALF_SIZE && s <= CC_HALF_SIZE;
@@ -195,7 +200,7 @@
     }
   }
 
-  // 將目前回合玩家的起點轉到下方、終點轉到上方，同時維持正三角／正六邊形比例
+  // 將目前回合玩家轉為「下起點、上終點」的軸向座標
   function toUprightPlayerAxial(q, r, player) {
     const s = -q - r;
     if (player === 2) {
@@ -254,40 +259,42 @@
     return board;
   }
 
-  // 取得外框實際尺寸，用固定正六角格等距像素換算百分比，避免細長外框造成變形
-  function getDiscDimensions() {
+  // 計算單一等比縮放比例（scale），確保從自動手機版到最小手機寬度都維持正三角與正六邊形
+  function getUniformScale(modeActive) {
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
-    if (discEl && discEl.clientWidth > 0 && discEl.clientHeight > 0) {
-      return {
-        width: discEl.clientWidth,
-        height: discEl.clientHeight,
-      };
+    const currentWidth = discEl && discEl.clientWidth > 0 ? discEl.clientWidth : BASE_DISC_SIZE;
+
+    if (!modeActive) {
+      return Math.min(currentWidth / BASE_DISC_SIZE, 1);
     }
-    return { width: 680, height: 680 };
+
+    // 手機／菱形模式：以目前外框寬度等比縮放，讓左右兩側留出足夠邊界，上下隨外框長方形擴張
+    const maxHorizUnits = 4.35 * Math.sqrt(3);
+    const usableWidth = Math.max(currentWidth - 36, 180);
+    const scaleByWidth = usableWidth / (2 * BASE_SPACING * maxHorizUnits);
+    return Math.max(0.45, Math.min(scaleByWidth, 1.15));
   }
 
-  function computeCellPercent(q, r, modeActive, turn) {
-    const { width, height } = getDiscDimensions();
+  // 回傳以像素為主、再轉百分比的座標與等比尺寸，保證 x/y 比例永遠一致不變形
+  function computeCellLayout(q, r, modeActive, turn) {
+    const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
+    const width = discEl && discEl.clientWidth > 0 ? discEl.clientWidth : BASE_DISC_SIZE;
+    const height = discEl && discEl.clientHeight > 0 ? discEl.clientHeight : BASE_DISC_SIZE;
     const centerX = width / 2;
     const centerY = height / 2;
 
-    if (modeActive && turn > 0) {
-      const aligned = toUprightPlayerAxial(q, r, turn);
-      const spacing = 22;
-      const xPx = centerX + spacing * Math.sqrt(3) * (aligned.q + aligned.r / 2);
-      const yPx = centerY + spacing * 1.5 * aligned.r;
-      return {
-        x: (xPx / width) * 100,
-        y: (yPx / height) * 100,
-      };
-    }
+    const scale = getUniformScale(modeActive);
+    const spacing = BASE_SPACING * scale;
 
-    const spacing = 24;
-    const xPx = centerX + spacing * Math.sqrt(3) * (q + r / 2);
-    const yPx = centerY + spacing * 1.5 * r;
+    const coord = modeActive && turn > 0 ? toUprightPlayerAxial(q, r, turn) : { q, r };
+    const xPx = centerX + spacing * Math.sqrt(3) * (coord.q + coord.r / 2);
+    const yPx = centerY + spacing * 1.5 * coord.r;
+
     return {
       x: (xPx / width) * 100,
       y: (yPx / height) * 100,
+      holeSize: Math.max(16, BASE_HOLE_SIZE * scale),
+      pieceSize: Math.max(15, BASE_PIECE_SIZE * scale),
     };
   }
 
@@ -299,7 +306,7 @@
     const piecesFrag = document.createDocumentFragment();
 
     for (const [q, r] of CELLS) {
-      const { x, y } = computeCellPercent(q, r, false, 0);
+      const { x, y, holeSize, pieceSize } = computeCellLayout(q, r, false, 0);
       const key = `${q},${r}`;
       const zone = getCellZoneName(key, q, r);
 
@@ -308,6 +315,8 @@
       hole.className = 'cc-hole';
       hole.style.left = `${x.toFixed(2)}%`;
       hole.style.top = `${y.toFixed(2)}%`;
+      hole.style.width = `${holeSize.toFixed(1)}px`;
+      hole.style.height = `${holeSize.toFixed(1)}px`;
       hole.dataset.key = key;
       hole.dataset.zone = zone;
       hole.setAttribute('data-origin', 'false');
@@ -327,6 +336,8 @@
       piece.className = 'cc-piece';
       piece.style.left = `${x.toFixed(2)}%`;
       piece.style.top = `${y.toFixed(2)}%`;
+      piece.style.width = `${pieceSize.toFixed(1)}px`;
+      piece.style.height = `${pieceSize.toFixed(1)}px`;
       piece.dataset.key = key;
       piece.setAttribute('data-piece', 'none');
       piece.setAttribute('data-selected', 'false');
@@ -607,9 +618,11 @@
       const owner = boardState[key] || 0;
 
       if (meta) {
-        const { x, y } = computeCellPercent(meta.q, meta.r, corridorActive, currentTurn);
+        const { x, y, holeSize } = computeCellLayout(meta.q, meta.r, corridorActive, currentTurn);
         el.style.left = `${x.toFixed(2)}%`;
         el.style.top = `${y.toFixed(2)}%`;
+        el.style.width = `${holeSize.toFixed(1)}px`;
+        el.style.height = `${holeSize.toFixed(1)}px`;
       }
 
       el.setAttribute('data-origin', originKey === key && owner === 0 ? 'true' : 'false');
@@ -626,9 +639,11 @@
       const pieceName = owner === 1 ? 'red' : owner === 2 ? 'yellow' : owner === 3 ? 'blue' : 'none';
 
       if (meta) {
-        const { x, y } = computeCellPercent(meta.q, meta.r, corridorActive, currentTurn);
+        const { x, y, pieceSize } = computeCellLayout(meta.q, meta.r, corridorActive, currentTurn);
         el.style.left = `${x.toFixed(2)}%`;
         el.style.top = `${y.toFixed(2)}%`;
+        el.style.width = `${pieceSize.toFixed(1)}px`;
+        el.style.height = `${pieceSize.toFixed(1)}px`;
       }
 
       el.setAttribute('data-piece', pieceName);
@@ -773,6 +788,10 @@
   if (viewModeBtn) {
     viewModeBtn.addEventListener('click', cycleViewMode);
   }
+
+  window.addEventListener('resize', () => {
+    renderBoard();
+  });
 
   if (window.matchMedia) {
     const mq = window.matchMedia('(max-width: 640px)');
