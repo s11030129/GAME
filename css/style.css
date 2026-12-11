@@ -278,7 +278,6 @@ body {
   align-items: center;
   width: 100%;
   max-width: 760px;
-  --cc-rotate: 0deg;
 }
 
 .cc-status {
@@ -310,8 +309,14 @@ body {
   border-radius: 50%;
   border: 6px solid rgba(148, 163, 184, 0.25);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-  transform: rotate(var(--cc-rotate, 0deg));
-  transition: transform 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease, border-radius 0.25s ease, width 0.25s ease, height 0.25s ease;
+  overflow: hidden;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, border-radius 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+.cc-board-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .game-view.active .cc-board-wrapper[data-turn="red"] .cc-board-disc {
@@ -537,105 +542,64 @@ body {
   text-shadow: 0 0 2px #000, 0 0 3px #000;
   pointer-events: none;
   user-select: none;
-  transform: rotate(calc(-1 * var(--cc-rotate, 0deg)));
 }
 
 .cc-board-wrapper.show-coords .cc-coord-label {
   display: block;
 }
 
-/* 手機長方形版面（去除圓形外框、外框不轉、只轉內部棋盤）＋菱形聚焦 */
-.cc-board-wrapper[data-view-mode="mobile"] {
-  --cc-rotate: 0deg;
-  max-width: 440px;
-}
-.cc-board-wrapper[data-view-mode="mobile"][data-turn="red"] {
-  --cc-rotate: 180deg;
-}
-.cc-board-wrapper[data-view-mode="mobile"][data-turn="yellow"] {
-  --cc-rotate: 60deg;
-}
-.cc-board-wrapper[data-view-mode="mobile"][data-turn="blue"] {
-  --cc-rotate: -60deg;
-}
-
+/* 手機長方形版面（無圓形外框、菱形聚焦、清楚間距） */
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
   width: 92vw;
-  max-width: 400px;
+  max-width: 420px;
   height: 540px;
-  max-height: 72vh;
+  max-height: 74vh;
   border-radius: 18px;
   border: 1.5px solid rgba(148, 163, 184, 0.22);
-  background: rgba(35, 44, 59, 0.55);
+  background: rgba(35, 44, 59, 0.65);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] .cc-hole {
+  width: 30px;
+  height: 30px;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] .cc-piece {
+  width: 28px;
+  height: 28px;
 }
 
 .cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
 .cc-board-wrapper[data-view-mode="mobile"] .cc-piece[data-mobile-visible="false"] {
-  opacity: 0 !important;
-  pointer-events: none !important;
+  display: none !important;
 }
 
 @media (max-width: 640px) {
-  .cc-board-wrapper[data-view-mode="auto"] {
-    max-width: 440px;
-  }
-  .cc-board-wrapper[data-view-mode="auto"][data-turn="red"] {
-    --cc-rotate: 180deg;
-  }
-  .cc-board-wrapper[data-view-mode="auto"][data-turn="yellow"] {
-    --cc-rotate: 60deg;
-  }
-  .cc-board-wrapper[data-view-mode="auto"][data-turn="blue"] {
-    --cc-rotate: -60deg;
-  }
-
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
     width: 92vw;
-    max-width: 400px;
+    max-width: 420px;
     height: 540px;
-    max-height: 72vh;
+    max-height: 74vh;
     border-radius: 18px;
     border: 1.5px solid rgba(148, 163, 184, 0.22);
-    background: rgba(35, 44, 59, 0.55);
+    background: rgba(35, 44, 59, 0.65);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] .cc-hole {
+    width: 30px;
+    height: 30px;
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] .cc-piece {
+    width: 28px;
+    height: 28px;
   }
 
   .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
   .cc-board-wrapper[data-view-mode="auto"] .cc-piece[data-mobile-visible="false"] {
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-}
-@media (max-width: 640px) {
-  .cc-board-wrapper[data-view-mode="auto"] {
-    max-width: 440px;
-  }
-  .cc-board-wrapper[data-view-mode="auto"][data-turn="red"] {
-    --cc-rotate: 180deg;
-  }
-  .cc-board-wrapper[data-view-mode="auto"][data-turn="yellow"] {
-    --cc-rotate: 60deg;
-  }
-  .cc-board-wrapper[data-view-mode="auto"][data-turn="blue"] {
-    --cc-rotate: -60deg;
-  }
-
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
-    width: 92vw;
-    max-width: 400px;
-    height: 540px;
-    max-height: 72vh;
-    border-radius: 18px;
-    border: 1.5px solid rgba(148, 163, 184, 0.22);
-    background: rgba(35, 44, 59, 0.55);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-  }
-
-  .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
-  .cc-board-wrapper[data-view-mode="auto"] .cc-piece[data-mobile-visible="false"] {
-    opacity: 0 !important;
-    pointer-events: none !important;
+    display: none !important;
   }
 }
 
