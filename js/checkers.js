@@ -284,8 +284,8 @@
     const maxHorizUnits = 4.35 * Math.sqrt(3);
     const maxVertUnits = 8 * 1.5;
 
-    const usableWidth = Math.max(width - 36, 160);
-    const usableHeight = Math.max(height - 32, 220);
+    const usableWidth = Math.max(width - 44, 150);
+    const usableHeight = Math.max(height - 48, 220);
 
     const scaleByWidth = usableWidth / (2 * BASE_SPACING * maxHorizUnits);
     const scaleByHeight = usableHeight / (2 * BASE_SPACING * maxVertUnits);
@@ -509,20 +509,37 @@
     return reached;
   }
 
-  function renderGoalTracker() {
+  function renderTurnAndGoalHUD() {
+    const badgeEl = document.getElementById('cc-turn-badge');
+    const dotEl = document.getElementById('cc-turn-dot');
+    const labelEl = document.getElementById('cc-turn-label');
+
+    const colorName = TURN_COLOR_NAMES[currentTurn] || 'none';
+    const playerText = PLAYER_NAMES[currentTurn] ? `${PLAYER_NAMES[currentTurn]}行動` : '對局結束';
+
+    if (badgeEl) {
+      badgeEl.className = `cc-turn-badge is-${colorName}`;
+    }
+    if (dotEl) {
+      dotEl.className = `cc-goal-dot is-${colorName}`;
+    }
+    if (labelEl) {
+      labelEl.textContent = playerText;
+    }
+
     const trackerEl = document.getElementById('cc-goal-tracker');
     if (!trackerEl) return;
 
     trackerEl.innerHTML = '';
     for (const player of activePlayers) {
-      const colorName = TURN_COLOR_NAMES[player];
+      const pColor = TURN_COLOR_NAMES[player];
       const reached = countReached(player);
 
       const chip = document.createElement('div');
-      chip.className = `cc-goal-chip is-${colorName}${currentTurn === player ? ' is-current-turn' : ''}`;
+      chip.className = `cc-goal-chip is-${pColor}${currentTurn === player ? ' is-current-turn' : ''}`;
 
       const dot = document.createElement('span');
-      dot.className = `cc-goal-dot is-${colorName}`;
+      dot.className = `cc-goal-dot is-${pColor}`;
 
       const text = document.createElement('span');
       text.className = 'cc-goal-count';
@@ -621,7 +638,7 @@
       wrapper.setAttribute('data-view-mode', viewMode);
     }
 
-    renderGoalTracker();
+    renderTurnAndGoalHUD();
 
     const statusBar = document.getElementById('cc-statusBar');
     if (statusBar) {
@@ -825,7 +842,7 @@
 
   renderBoardDOM();
   updateViewModeButtonUI();
-  renderGoalTracker();
+  renderTurnAndGoalHUD();
 
   const viewModeBtn = document.getElementById('cc-toggle-view-mode-btn');
   if (viewModeBtn) {
