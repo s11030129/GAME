@@ -310,13 +310,13 @@
     const maxHorizUnits = 4.35 * Math.sqrt(3);
     const maxVertUnits = 8 * 1.5;
 
-    const usableWidth = Math.max(width - 28, 140);
-    const usableHeight = Math.max(height - 28, 180);
+    const usableWidth = Math.max(width - 16, 150);
+    const usableHeight = Math.max(height - 16, 200);
 
     const scaleByWidth = usableWidth / (2 * BASE_SPACING * maxHorizUnits);
     const scaleByHeight = usableHeight / (2 * BASE_SPACING * maxVertUnits);
 
-    return Math.max(0.32, Math.min(scaleByWidth, scaleByHeight, 0.88));
+    return Math.max(0.32, Math.min(scaleByWidth, scaleByHeight, 1.35));
   }
   function computeCellLayout(q, r, modeActive, turn) {
     const { width, height } = getInnerBoardRect();
