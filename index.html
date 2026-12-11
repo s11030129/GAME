@@ -28,35 +28,35 @@
   <!-- 跳棋對局畫面 -->
   <section id="checkers-view" class="game-view">
     <div id="cc-boardWrapper" class="cc-board-wrapper" data-turn="red">
-      <div id="cc-board" class="cc-board-disc">
-        <div class="cc-board-chrome cc-board-chrome-top">
-          <div class="top-bar">
-            <button type="button" class="ghost-btn cc-back-lobby-btn">回主畫面</button>
-            <h2 class="section-title cc-title-desktop">重疊正三角形六芒星跳棋</h2>
-            <h2 class="section-title cc-title-mobile">跳棋</h2>
-            <button type="button" class="ghost-btn cc-reopen-setup-btn">規則設定</button>
-          </div>
-
-          <div class="cc-hud-stack">
-            <div id="cc-turn-badge" class="cc-turn-badge is-red">
-              <span id="cc-turn-dot" class="cc-goal-dot is-red"></span>
-              <span id="cc-turn-label" class="cc-turn-label">紅棋行動</span>
-            </div>
-            <div id="cc-goal-tracker" class="cc-goal-tracker"></div>
-          </div>
-
-          <div id="cc-statusBar" class="cc-status">目前回合：紅棋</div>
+      <div class="cc-board-chrome cc-board-chrome-top">
+        <div class="top-bar">
+          <button type="button" class="ghost-btn cc-back-lobby-btn">回主畫面</button>
+          <h2 class="section-title cc-title-desktop">重疊正三角形六芒星跳棋</h2>
+          <h2 class="section-title cc-title-mobile">跳棋</h2>
+          <button type="button" class="ghost-btn cc-reopen-setup-btn">規則設定</button>
         </div>
 
-        <div id="cc-board-inner" class="cc-board-inner"></div>
-
-        <div class="cc-board-chrome cc-board-chrome-bottom">
-          <div class="cc-controls">
-            <button type="button" id="cc-toggle-view-mode-btn" class="cc-action-btn">模式：自動</button>
-            <button type="button" id="cc-toggle-coords-btn" class="cc-action-btn">顯示／隱藏座標</button>
-            <button type="button" class="cc-action-btn cc-btn-reset cc-rematch-btn">再來一局</button>
-            <button type="button" class="cc-action-btn cc-btn-secondary cc-back-lobby-btn">回主畫面</button>
+        <div class="cc-hud-stack">
+          <div id="cc-turn-badge" class="cc-turn-badge is-red">
+            <span id="cc-turn-dot" class="cc-goal-dot is-red"></span>
+            <span id="cc-turn-label" class="cc-turn-label">紅棋行動</span>
           </div>
+          <div id="cc-goal-tracker" class="cc-goal-tracker"></div>
+        </div>
+
+        <div id="cc-statusBar" class="cc-status">目前回合：紅棋</div>
+      </div>
+
+      <div id="cc-board" class="cc-board-disc">
+        <div id="cc-board-inner" class="cc-board-inner"></div>
+      </div>
+
+      <div class="cc-board-chrome cc-board-chrome-bottom">
+        <div class="cc-controls">
+          <button type="button" id="cc-toggle-view-mode-btn" class="cc-action-btn">模式：自動</button>
+          <button type="button" id="cc-toggle-coords-btn" class="cc-action-btn">顯示／隱藏座標</button>
+          <button type="button" class="cc-action-btn cc-btn-reset cc-rematch-btn">再來一局</button>
+          <button type="button" class="cc-action-btn cc-btn-secondary cc-back-lobby-btn">回主畫面</button>
         </div>
       </div>
     </div>
