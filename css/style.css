@@ -281,6 +281,63 @@ body {
   position: relative;
 }
 
+/* 終點進度小格子列：每色一顆圓形棋子 + X/15 */
+.cc-goal-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cc-goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-board);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cc-goal-chip.is-current-turn {
+  transform: translateY(-1px);
+  border-color: rgba(255, 146, 43, 0.8);
+  box-shadow: 0 0 0 2px rgba(255, 146, 43, 0.25), 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.cc-goal-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cc-goal-dot.is-red {
+  background: radial-gradient(circle at 30% 28%, #FF787A 0%, #DF2E32 66%, #7D1417 100%);
+  border: 1.5px solid #680E10;
+}
+
+.cc-goal-dot.is-yellow {
+  background: radial-gradient(circle at 28% 26%, #FFF875 0%, #FFF200 62%, #B5A300 100%);
+  border: 1.5px solid #756700;
+}
+
+.cc-goal-dot.is-blue {
+  background: radial-gradient(circle at 30% 28%, #73A7FF 0%, #2563EB 66%, #12337A 100%);
+  border: 1.5px solid #0E275E;
+}
+
+.cc-goal-count {
+  font-size: 0.92rem;
+  font-weight: bold;
+  color: #F8FAFC;
+  letter-spacing: 0.02em;
+}
+
 .cc-status {
   font-size: 1.02rem;
   font-weight: bold;
@@ -557,8 +614,8 @@ body {
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
   width: 92vw;
   max-width: 460px;
-  height: 760px;
-  max-height: 94vh;
+  height: 820px;
+  max-height: 95vh;
   border-radius: 18px;
   border: 1.5px solid rgba(148, 163, 184, 0.22);
   background: rgba(35, 44, 59, 0.65);
@@ -566,6 +623,7 @@ body {
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-goal-tracker,
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-status {
   position: absolute;
   top: 24px;
@@ -587,16 +645,6 @@ body {
   opacity: 0.25;
 }
 
-.cc-board-wrapper[data-view-mode="mobile"] .cc-hole {
-  width: 30px;
-  height: 30px;
-}
-
-.cc-board-wrapper[data-view-mode="mobile"] .cc-piece {
-  width: 28px;
-  height: 28px;
-}
-
 .cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
 .cc-board-wrapper[data-view-mode="mobile"] .cc-piece[data-mobile-visible="false"] {
   display: none !important;
@@ -610,8 +658,8 @@ body {
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
     width: 92vw;
     max-width: 460px;
-    height: 760px;
-    max-height: 94vh;
+    height: 820px;
+    max-height: 95vh;
     border-radius: 18px;
     border: 1.5px solid rgba(148, 163, 184, 0.22);
     background: rgba(35, 44, 59, 0.65);
@@ -619,6 +667,7 @@ body {
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-goal-tracker,
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-status {
     position: absolute;
     top: 24px;
@@ -638,16 +687,6 @@ body {
     flex-direction: column;
     pointer-events: none;
     opacity: 0.25;
-  }
-
-  .cc-board-wrapper[data-view-mode="auto"] .cc-hole {
-    width: 30px;
-    height: 30px;
-  }
-
-  .cc-board-wrapper[data-view-mode="auto"] .cc-piece {
-    width: 28px;
-    height: 28px;
   }
 
   .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
