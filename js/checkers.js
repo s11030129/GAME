@@ -195,31 +195,34 @@
     }
   }
 
-  // 對齊各回合「下起點、上終點」的軸向（黃棋轉 60°、藍棋轉 -60°）
-  function rotateAxialToRedFrame(q, r, player) {
+  // 把 (q, r) 轉成「下起點、上終點」的標準軸向座標（以紅棋為基準：起點 r = +8 在下，終點 r = -8 在上）
+  function toUprightPlayerAxial(q, r, player) {
     const s = -q - r;
-    if (player === 1) return { q, r, s };
     if (player === 2) {
+      // 黃棋：起點 (-8.. -4, 4..0) -> 轉到紅棋起點位置
       return { q: s, r: q, s: r };
     }
     if (player === 3) {
+      // 藍棋：起點 (4..0, 4..8) -> 轉到紅棋起點位置
       return { q: r, r: s, s: q };
     }
-    return { q, r, s };
+    // 紅棋（預設 1）：原本起點在 r = -8，需上下顛倒（-q, -r）讓起點在下、終點在上
+    return { q: -q, r: -r, s: -s };
   }
 
-  // 菱形範圍判定：上下尖角收斂，往中央六邊形張開成菱形
+  // 菱形範圍判定：以標準化後（下起點 r=+8、上終點 r=-8）的上下軸為中心張開成菱形
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
     if (!meta) return false;
 
-    const { q, r, s } = rotateAxialToRedFrame(meta.q, meta.r, player);
-    // 在紅棋軸向中，q + r = -s 為上下軸線偏移，|q - r| 為橫向左右距離
-    const lateral = Math.abs(q - r);
-    const verticalOffset = Math.abs(q + r);
-    const diamondMaxLateral = Math.max(0, 8 - Math.floor(verticalOffset * 0.75));
-    return lateral <= diamondMaxLateral;
+    const { q, r } = toUprightPlayerAxial(meta.q, meta.r, player);
+    // 在 pointy-top 軸向 (q, r) 中，r 控制上下（-8 到 +8），q + r/2 控制左右
+    const horiz = Math.abs(q + r / 2);
+    const vert = Math.abs(r);
+    // 上下尖角（vert = 8）收斂為 0；往中央（vert = 0）張開形成左右對稱的菱形
+    const maxHoriz = Math.max(0.5, 4.4 - vert * 0.45);
+    return horiz <= maxHoriz;
   }
 
   function getCellZoneName(key, q, r) {
@@ -257,24 +260,42 @@
     return board;
   }
 
-  function renderBoardDOM() {
-    const boardEl = document.getElementById('cc-board');
-    if (!boardEl) return;
-
+  function computeCellPercent(q, r, modeActive, turn) {
     const discSize = 680;
     const centerX = discSize / 2;
     const centerY = discSize / 2;
-    const spacing = 24;
 
-    const innerEl = document.createElement('div');
-    innerEl.className = 'cc-board-inner';
+    if (modeActive && turn > 0) {
+      const aligned = toUprightPlayerAxial(q, r, turn);
+      // 手機長方形菱形模式：放大並拉開間距，讓棋子間距清晰接近圖二
+      const spacing = 36;
+      const xPx = centerX + spacing * Math.sqrt(3) * (aligned.q + aligned.r / 2);
+      // r 越小越靠近上方終點，r 越大越靠近下方起點
+      const yPx = centerY + spacing * 1.45 * aligned.r;
+      return {
+        x: (xPx / discSize) * 100,
+        y: (yPx / discSize) * 100,
+      };
+    }
+
+    const spacing = 24;
+    const xPx = centerX + spacing * Math.sqrt(3) * (q + r / 2);
+    const yPx = centerY + spacing * 1.5 * r;
+    return {
+      x: (xPx / discSize) * 100,
+      y: (yPx / discSize) * 100,
+    };
+  }
+
+  function renderBoardDOM() {
+    const boardEl = document.getElementById('cc-board');
+    if (!boardEl) return;
 
     const holesFrag = document.createDocumentFragment();
     const piecesFrag = document.createDocumentFragment();
 
     for (const [q, r] of CELLS) {
-      const x = ((centerX + spacing * Math.sqrt(3) * (q + r / 2)) / discSize) * 100;
-      const y = ((centerY + spacing * 1.5 * r) / discSize) * 100;
+      const { x, y } = computeCellPercent(q, r, false, 0);
       const key = `${q},${r}`;
       const zone = getCellZoneName(key, q, r);
 
@@ -311,10 +332,9 @@
       piecesFrag.appendChild(piece);
     }
 
-    innerEl.appendChild(holesFrag);
-    innerEl.appendChild(piecesFrag);
     boardEl.innerHTML = '';
-    boardEl.appendChild(innerEl);
+    boardEl.appendChild(holesFrag);
+    boardEl.appendChild(piecesFrag);
   }
 
   let currentConfig = { playerCount: 2, continueForRanks: false };
@@ -579,7 +599,15 @@
 
     document.querySelectorAll('#cc-board .cc-hole').forEach(el => {
       const key = el.dataset.key;
+      const meta = CELL_META[key];
       const owner = boardState[key] || 0;
+
+      if (meta) {
+        const { x, y } = computeCellPercent(meta.q, meta.r, corridorActive, currentTurn);
+        el.style.left = `${x.toFixed(2)}%`;
+        el.style.top = `${y.toFixed(2)}%`;
+      }
+
       el.setAttribute('data-origin', originKey === key && owner === 0 ? 'true' : 'false');
       el.setAttribute('data-valid-move', owner === 0 && targetSet.has(key) ? 'true' : 'false');
 
@@ -589,8 +617,16 @@
 
     document.querySelectorAll('#cc-board .cc-piece').forEach(el => {
       const key = el.dataset.key;
+      const meta = CELL_META[key];
       const owner = boardState[key] || 0;
       const pieceName = owner === 1 ? 'red' : owner === 2 ? 'yellow' : owner === 3 ? 'blue' : 'none';
+
+      if (meta) {
+        const { x, y } = computeCellPercent(meta.q, meta.r, corridorActive, currentTurn);
+        el.style.left = `${x.toFixed(2)}%`;
+        el.style.top = `${y.toFixed(2)}%`;
+      }
+
       el.setAttribute('data-piece', pieceName);
       el.setAttribute('data-selected', selectedKey === key && owner > 0 ? 'true' : 'false');
 
