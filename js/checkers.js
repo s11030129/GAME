@@ -195,15 +195,15 @@
     }
   }
 
-  // 將 (q, r) 旋轉到紅棋上下軸向（玩家 1 不轉，玩家 2 逆時針 120 度，玩家 3 順時針 120 度）
+  // 對齊各回合「下起點、上終點」的軸向（黃棋轉 60°、藍棋轉 -60°）
   function rotateAxialToRedFrame(q, r, player) {
     const s = -q - r;
     if (player === 1) return { q, r, s };
     if (player === 2) {
-      return { q: r, r: s, s: q };
+      return { q: s, r: q, s: r };
     }
     if (player === 3) {
-      return { q: s, r: q, s: r };
+      return { q: r, r: s, s: q };
     }
     return { q, r, s };
   }
