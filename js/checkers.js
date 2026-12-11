@@ -25,7 +25,7 @@
   const BASE_SPACING = 24;
   const BASE_HOLE_SIZE = 34;
   const BASE_PIECE_SIZE = 32;
-  const BASE_DISC_SIZE = 680;
+  const BASE_DISC_SIZE = 760;
 
   function isUprightTriangle(q, r) {
     const s = -q - r;
@@ -260,18 +260,24 @@
 
   function syncDesktopDiscSize(modeActive) {
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
-    if (!discEl || modeActive) return;
+    if (!discEl) return;
 
-    const topChrome = document.querySelector('#cc-boardWrapper .cc-board-chrome-top');
-    const bottomChrome = document.querySelector('#cc-boardWrapper .cc-board-chrome-bottom');
-    const topH = topChrome ? topChrome.getBoundingClientRect().height : 96;
-    const bottomH = bottomChrome ? bottomChrome.getBoundingClientRect().height : 52;
+    if (modeActive) {
+      discEl.style.width = '';
+      discEl.style.height = '';
+      return;
+    }
+
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 720;
 
-    const availW = Math.max(240, vw - 48);
-    const availH = Math.max(220, vh - topH - bottomH - 36);
-    const size = Math.max(240, Math.min(BASE_DISC_SIZE, availW, availH));
+    // 保留四角控制項與狀態列的避讓空間，讓圓形塞進螢幕最大尺寸
+    const sideReserve = vw >= 1024 ? 380 : 120;
+    const topBottomReserve = 128;
+
+    const availW = Math.max(240, vw - sideReserve);
+    const availH = Math.max(240, vh - topBottomReserve);
+    const size = Math.max(240, Math.min(availW, availH));
 
     discEl.style.width = `${Math.floor(size)}px`;
     discEl.style.height = `${Math.floor(size)}px`;
@@ -295,21 +301,22 @@
 
   function getUniformScale(modeActive) {
     const { width, height } = getInnerBoardRect();
+    const minSide = Math.min(width, height);
 
     if (!modeActive) {
-      return Math.min(width / BASE_DISC_SIZE, 1);
+      return minSide / BASE_DISC_SIZE;
     }
 
     const maxHorizUnits = 4.35 * Math.sqrt(3);
     const maxVertUnits = 8 * 1.5;
 
-    const usableWidth = Math.max(width - 44, 150);
-    const usableHeight = Math.max(height - 48, 220);
+    const usableWidth = Math.max(width - 36, 150);
+    const usableHeight = Math.max(height - 36, 220);
 
     const scaleByWidth = usableWidth / (2 * BASE_SPACING * maxHorizUnits);
     const scaleByHeight = usableHeight / (2 * BASE_SPACING * maxVertUnits);
 
-    return Math.max(0.35, Math.min(scaleByWidth, scaleByHeight, 0.88));
+    return Math.max(0.35, Math.min(scaleByWidth, scaleByHeight, 0.92));
   }
 
   function computeCellLayout(q, r, modeActive, turn) {
