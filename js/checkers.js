@@ -206,7 +206,7 @@
     return { q: -q, r: -r, s: -s };
   }
 
-  // 嚴格菱形範圍：排除左右側凸出的 8 格，保留完整上下尖角與中央菱形走廊
+  // 菱形輪廓判定：隨上下距離線性收斂，避免兩側凸出成圓弧或六邊形
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
@@ -215,8 +215,7 @@
     const { q, r } = toUprightPlayerAxial(meta.q, meta.r, player);
     const horiz = Math.abs(q + r / 2);
     const vert = Math.abs(r);
-    const maxHoriz = Math.max(0.4, 3.85 - vert * 0.42);
-    return horiz <= maxHoriz;
+    return horiz + vert * 0.45 <= 4.35;
   }
 
   function getCellZoneName(key, q, r) {
@@ -254,6 +253,7 @@
     return board;
   }
 
+  // 保持原本格子間距（spacing = 36, y 軸 * 1.45），不壓縮間距
   function computeCellPercent(q, r, modeActive, turn) {
     const discSize = 680;
     const centerX = discSize / 2;
@@ -261,10 +261,9 @@
 
     if (modeActive && turn > 0) {
       const aligned = toUprightPlayerAxial(q, r, turn);
-      const spacing = 34;
+      const spacing = 36;
       const xPx = centerX + spacing * Math.sqrt(3) * (aligned.q + aligned.r / 2);
-      // 略微收緊上下垂直倍率，讓上下尖角在長方形框框內有更寬裕的上下留白
-      const yPx = centerY + spacing * 1.06 * aligned.r;
+      const yPx = centerY + spacing * 1.45 * aligned.r;
       return {
         x: (xPx / discSize) * 100,
         y: (yPx / discSize) * 100,
