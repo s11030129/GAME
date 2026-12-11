@@ -258,34 +258,43 @@
     return board;
   }
 
-  function getUniformScale(modeActive) {
+  function getInnerBoardRect() {
+    const innerEl = document.getElementById('cc-board-inner');
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
-    const currentWidth = discEl && discEl.clientWidth > 0 ? discEl.clientWidth : BASE_DISC_SIZE;
-    const currentHeight = discEl && discEl.clientHeight > 0 ? discEl.clientHeight : BASE_DISC_SIZE;
 
-    if (!modeActive) {
-      return Math.min(currentWidth / BASE_DISC_SIZE, 1);
+    if (innerEl && innerEl.clientWidth > 0 && innerEl.clientHeight > 0) {
+      return {
+        width: innerEl.clientWidth,
+        height: innerEl.clientHeight,
+      };
     }
 
-    const viewportHeight = window.innerHeight > 0 ? window.innerHeight : currentHeight;
-    const effectiveHeight = Math.min(currentHeight, viewportHeight - 32);
+    const width = discEl && discEl.clientWidth > 0 ? discEl.clientWidth : BASE_DISC_SIZE;
+    const height = discEl && discEl.clientHeight > 0 ? discEl.clientHeight : BASE_DISC_SIZE;
+    return { width, height };
+  }
+
+  function getUniformScale(modeActive) {
+    const { width, height } = getInnerBoardRect();
+
+    if (!modeActive) {
+      return Math.min(width / BASE_DISC_SIZE, 1);
+    }
 
     const maxHorizUnits = 4.35 * Math.sqrt(3);
     const maxVertUnits = 8 * 1.5;
 
-    const usableWidth = Math.max(currentWidth - 40, 180);
-    const usableHeight = Math.max(effectiveHeight - 44, 300);
+    const usableWidth = Math.max(width - 36, 160);
+    const usableHeight = Math.max(height - 32, 220);
 
     const scaleByWidth = usableWidth / (2 * BASE_SPACING * maxHorizUnits);
     const scaleByHeight = usableHeight / (2 * BASE_SPACING * maxVertUnits);
 
-    return Math.max(0.42, Math.min(scaleByWidth, scaleByHeight, 0.88));
+    return Math.max(0.35, Math.min(scaleByWidth, scaleByHeight, 0.88));
   }
 
   function computeCellLayout(q, r, modeActive, turn) {
-    const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
-    const width = discEl && discEl.clientWidth > 0 ? discEl.clientWidth : BASE_DISC_SIZE;
-    const height = discEl && discEl.clientHeight > 0 ? discEl.clientHeight : BASE_DISC_SIZE;
+    const { width, height } = getInnerBoardRect();
     const centerX = width / 2;
     const centerY = height / 2;
 
@@ -305,7 +314,7 @@
   }
 
   function renderBoardDOM() {
-    const boardEl = document.getElementById('cc-board');
+    const boardEl = document.getElementById('cc-board-inner') || document.getElementById('cc-board');
     if (!boardEl) return;
 
     const holesFrag = document.createDocumentFragment();
@@ -500,23 +509,9 @@
     return reached;
   }
 
-  // 確保終點進度小格子容器存在，並更新每個顏色 X/15
   function renderGoalTracker() {
-    const wrapper = document.getElementById('cc-boardWrapper');
-    if (!wrapper) return;
-
-    let trackerEl = document.getElementById('cc-goal-tracker');
-    if (!trackerEl) {
-      trackerEl = document.createElement('div');
-      trackerEl.id = 'cc-goal-tracker';
-      trackerEl.className = 'cc-goal-tracker';
-      const statusBar = document.getElementById('cc-statusBar');
-      if (statusBar && statusBar.parentNode === wrapper) {
-        wrapper.insertBefore(trackerEl, statusBar);
-      } else {
-        wrapper.prepend(trackerEl);
-      }
-    }
+    const trackerEl = document.getElementById('cc-goal-tracker');
+    if (!trackerEl) return;
 
     trackerEl.innerHTML = '';
     for (const player of activePlayers) {
