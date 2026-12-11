@@ -259,23 +259,31 @@
     return board;
   }
 
-  // 計算單一等比縮放比例（scale），確保從自動手機版到最小手機寬度都維持正三角與正六邊形
+  // 同時受限於「外框寬度」與「外框／視窗高度」的最小值，並限制上限，確保電腦按手機模式或最小手機都看得到完整棋盤
   function getUniformScale(modeActive) {
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
     const currentWidth = discEl && discEl.clientWidth > 0 ? discEl.clientWidth : BASE_DISC_SIZE;
+    const currentHeight = discEl && discEl.clientHeight > 0 ? discEl.clientHeight : BASE_DISC_SIZE;
 
     if (!modeActive) {
       return Math.min(currentWidth / BASE_DISC_SIZE, 1);
     }
 
-    // 手機／菱形模式：以目前外框寬度等比縮放，讓左右兩側留出足夠邊界，上下隨外框長方形擴張
+    const viewportHeight = window.innerHeight > 0 ? window.innerHeight : currentHeight;
+    const effectiveHeight = Math.min(currentHeight, viewportHeight - 32);
+
     const maxHorizUnits = 4.35 * Math.sqrt(3);
-    const usableWidth = Math.max(currentWidth - 36, 180);
+    const maxVertUnits = 8 * 1.5;
+
+    const usableWidth = Math.max(currentWidth - 40, 180);
+    const usableHeight = Math.max(effectiveHeight - 44, 300);
+
     const scaleByWidth = usableWidth / (2 * BASE_SPACING * maxHorizUnits);
-    return Math.max(0.45, Math.min(scaleByWidth, 1.15));
+    const scaleByHeight = usableHeight / (2 * BASE_SPACING * maxVertUnits);
+
+    return Math.max(0.42, Math.min(scaleByWidth, scaleByHeight, 0.88));
   }
 
-  // 回傳以像素為主、再轉百分比的座標與等比尺寸，保證 x/y 比例永遠一致不變形
   function computeCellLayout(q, r, modeActive, turn) {
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
     const width = discEl && discEl.clientWidth > 0 ? discEl.clientWidth : BASE_DISC_SIZE;
@@ -293,8 +301,8 @@
     return {
       x: (xPx / width) * 100,
       y: (yPx / height) * 100,
-      holeSize: Math.max(16, BASE_HOLE_SIZE * scale),
-      pieceSize: Math.max(15, BASE_PIECE_SIZE * scale),
+      holeSize: Math.max(15, BASE_HOLE_SIZE * scale),
+      pieceSize: Math.max(14, BASE_PIECE_SIZE * scale),
     };
   }
 
