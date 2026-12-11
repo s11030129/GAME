@@ -725,13 +725,13 @@ body {
   z-index: 20;
 }
 
-/* ========== 手機／窄版模式：左上白色「跳棋」＋徽章、右上直排（回主畫面在最上）、中放大棋盤、左下／右下按鈕 ========== */
+/* ========== 手機／窄版模式：菱形長軸撐滿可容納高度 ========== */
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] {
-  max-width: 440px;
+  max-width: 520px;
   height: 100%;
   min-height: 460px;
-  justify-content: flex-start;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 4px;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-title-desktop,
@@ -770,12 +770,12 @@ body {
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
   width: 100%;
-  max-width: 410px;
+  max-width: 480px;
   flex: 1 1 auto;
   height: auto;
-  min-height: 300px;
+  min-height: 320px;
   max-height: none;
-  margin: 2px auto;
+  margin: 0 auto;
   border-radius: 18px;
   border: 1.5px solid rgba(148, 163, 184, 0.22);
   background: rgba(35, 44, 59, 0.72);
@@ -795,11 +795,11 @@ body {
 
 @media (max-width: 640px) {
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] {
-    max-width: 440px;
+    max-width: 100%;
     height: 100%;
     min-height: 460px;
-    justify-content: flex-start;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 4px;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-title-desktop,
@@ -838,12 +838,12 @@ body {
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
     width: 100%;
-    max-width: 410px;
+    max-width: none;
     flex: 1 1 auto;
     height: auto;
-    min-height: 300px;
+    min-height: 320px;
     max-height: none;
-    margin: 2px auto;
+    margin: 0 auto;
     border-radius: 18px;
     border: 1.5px solid rgba(148, 163, 184, 0.22);
     background: rgba(35, 44, 59, 0.72);
@@ -861,7 +861,6 @@ body {
     display: none !important;
   }
 }
-
 /* ========== 暗棋樣式（bq- 前綴） ========== */
 .bq-panel {
   background: #f5efe2;
