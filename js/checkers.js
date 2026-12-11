@@ -21,6 +21,7 @@
     3: 'blue',
   };
 
+  const PLAYER_GOAL_TOTAL = 15;
   const BASE_SPACING = 24;
   const BASE_HOLE_SIZE = 34;
   const BASE_PIECE_SIZE = 32;
@@ -200,7 +201,6 @@
     }
   }
 
-  // 將目前回合玩家轉為「下起點、上終點」的軸向座標
   function toUprightPlayerAxial(q, r, player) {
     const s = -q - r;
     if (player === 2) {
@@ -212,7 +212,6 @@
     return { q: -q, r: -r, s: -s };
   }
 
-  // 只顯示單一菱形帶內的格子（兩側多餘格子隱藏）
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
@@ -259,7 +258,6 @@
     return board;
   }
 
-  // 同時受限於「外框寬度」與「外框／視窗高度」的最小值，並限制上限，確保電腦按手機模式或最小手機都看得到完整棋盤
   function getUniformScale(modeActive) {
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
     const currentWidth = discEl && discEl.clientWidth > 0 ? discEl.clientWidth : BASE_DISC_SIZE;
@@ -502,6 +500,45 @@
     return reached;
   }
 
+  // 確保終點進度小格子容器存在，並更新每個顏色 X/15
+  function renderGoalTracker() {
+    const wrapper = document.getElementById('cc-boardWrapper');
+    if (!wrapper) return;
+
+    let trackerEl = document.getElementById('cc-goal-tracker');
+    if (!trackerEl) {
+      trackerEl = document.createElement('div');
+      trackerEl.id = 'cc-goal-tracker';
+      trackerEl.className = 'cc-goal-tracker';
+      const statusBar = document.getElementById('cc-statusBar');
+      if (statusBar && statusBar.parentNode === wrapper) {
+        wrapper.insertBefore(trackerEl, statusBar);
+      } else {
+        wrapper.prepend(trackerEl);
+      }
+    }
+
+    trackerEl.innerHTML = '';
+    for (const player of activePlayers) {
+      const colorName = TURN_COLOR_NAMES[player];
+      const reached = countReached(player);
+
+      const chip = document.createElement('div');
+      chip.className = `cc-goal-chip is-${colorName}${currentTurn === player ? ' is-current-turn' : ''}`;
+
+      const dot = document.createElement('span');
+      dot.className = `cc-goal-dot is-${colorName}`;
+
+      const text = document.createElement('span');
+      text.className = 'cc-goal-count';
+      text.textContent = `${reached}/${PLAYER_GOAL_TOTAL}`;
+
+      chip.appendChild(dot);
+      chip.appendChild(text);
+      trackerEl.appendChild(chip);
+    }
+  }
+
   function getNextActivePlayer(fromTurn) {
     const idx = activePlayers.indexOf(fromTurn);
     for (let offset = 1; offset <= activePlayers.length; offset++) {
@@ -588,6 +625,8 @@
       wrapper.setAttribute('data-turn', TURN_COLOR_NAMES[currentTurn] || 'none');
       wrapper.setAttribute('data-view-mode', viewMode);
     }
+
+    renderGoalTracker();
 
     const statusBar = document.getElementById('cc-statusBar');
     if (statusBar) {
@@ -791,6 +830,7 @@
 
   renderBoardDOM();
   updateViewModeButtonUI();
+  renderGoalTracker();
 
   const viewModeBtn = document.getElementById('cc-toggle-view-mode-btn');
   if (viewModeBtn) {
