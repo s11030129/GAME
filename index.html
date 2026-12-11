@@ -32,11 +32,19 @@
         <div class="cc-board-chrome cc-board-chrome-top">
           <div class="top-bar">
             <button type="button" class="ghost-btn cc-back-lobby-btn">回主畫面</button>
-            <h2 class="section-title">重疊正三角形六芒星跳棋</h2>
+            <h2 class="section-title cc-title-desktop">重疊正三角形六芒星跳棋</h2>
+            <h2 class="section-title cc-title-mobile">跳棋</h2>
             <button type="button" class="ghost-btn cc-reopen-setup-btn">規則設定</button>
           </div>
 
-          <div id="cc-goal-tracker" class="cc-goal-tracker"></div>
+          <div class="cc-hud-stack">
+            <div id="cc-turn-badge" class="cc-turn-badge is-red">
+              <span id="cc-turn-dot" class="cc-goal-dot is-red"></span>
+              <span id="cc-turn-label" class="cc-turn-label">紅棋行動</span>
+            </div>
+            <div id="cc-goal-tracker" class="cc-goal-tracker"></div>
+          </div>
+
           <div id="cc-statusBar" class="cc-status">目前回合：紅棋</div>
         </div>
 
