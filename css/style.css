@@ -278,6 +278,7 @@ body {
   align-items: center;
   width: 100%;
   max-width: 760px;
+  position: relative;
 }
 
 .cc-status {
@@ -548,16 +549,42 @@ body {
   display: block;
 }
 
-/* 手機長方形版面（無圓形外框、菱形聚焦、清楚間距） */
+/* 手機模式樣式共用（保完整棋盤，文字與按鈕暫挪到左右兩側） */
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] {
+  max-width: 440px;
+}
+
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
   width: 92vw;
   max-width: 420px;
   height: 540px;
-  max-height: 74vh;
+  max-height: 78vh;
   border-radius: 18px;
   border: 1.5px solid rgba(148, 163, 184, 0.22);
   background: rgba(35, 44, 59, 0.65);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-status {
+  position: absolute;
+  top: 24px;
+  left: -140vw;
+  width: auto;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0.25;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
+  position: fixed;
+  top: 50%;
+  right: -140vw;
+  transform: translateY(-50%);
+  margin: 0;
+  flex-direction: column;
+  pointer-events: none;
+  opacity: 0.25;
 }
 
 .cc-board-wrapper[data-view-mode="mobile"] .cc-hole {
@@ -576,15 +603,41 @@ body {
 }
 
 @media (max-width: 640px) {
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] {
+    max-width: 440px;
+  }
+
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
     width: 92vw;
     max-width: 420px;
     height: 540px;
-    max-height: 74vh;
+    max-height: 78vh;
     border-radius: 18px;
     border: 1.5px solid rgba(148, 163, 184, 0.22);
     background: rgba(35, 44, 59, 0.65);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-status {
+    position: absolute;
+    top: 24px;
+    left: -140vw;
+    width: auto;
+    margin: 0;
+    pointer-events: none;
+    opacity: 0.25;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
+    position: fixed;
+    top: 50%;
+    right: -140vw;
+    transform: translateY(-50%);
+    margin: 0;
+    flex-direction: column;
+    pointer-events: none;
+    opacity: 0.25;
   }
 
   .cc-board-wrapper[data-view-mode="auto"] .cc-hole {
