@@ -195,6 +195,7 @@
     }
   }
 
+  // 轉成「下起點、上終點」的軸向座標（r > 0 在下起點，r < 0 在上終點）
   function toUprightPlayerAxial(q, r, player) {
     const s = -q - r;
     if (player === 2) {
@@ -206,7 +207,7 @@
     return { q: -q, r: -r, s: -s };
   }
 
-  // 菱形輪廓判定：隨上下距離線性收斂，避免兩側凸出成圓弧或六邊形
+  // 只保留單一菱形範圍內的格子（上下尖角收斂、左右不凸出）
   function isCellInDiamondCorridor(player, key) {
     if (!player || player <= 0) return true;
     const meta = CELL_META[key];
@@ -253,24 +254,23 @@
     return board;
   }
 
-  // 保持原本格子間距（spacing = 36, y 軸 * 1.45），不壓縮間距
+  // 維持與電腦版相同的間距比例（spacing = 24, y * 1.5），只旋轉上下起終點方向
   function computeCellPercent(q, r, modeActive, turn) {
     const discSize = 680;
     const centerX = discSize / 2;
     const centerY = discSize / 2;
+    const spacing = 24;
 
     if (modeActive && turn > 0) {
       const aligned = toUprightPlayerAxial(q, r, turn);
-      const spacing = 36;
       const xPx = centerX + spacing * Math.sqrt(3) * (aligned.q + aligned.r / 2);
-      const yPx = centerY + spacing * 1.45 * aligned.r;
+      const yPx = centerY + spacing * 1.5 * aligned.r;
       return {
         x: (xPx / discSize) * 100,
         y: (yPx / discSize) * 100,
       };
     }
 
-    const spacing = 24;
     const xPx = centerX + spacing * Math.sqrt(3) * (q + r / 2);
     const yPx = centerY + spacing * 1.5 * r;
     return {
