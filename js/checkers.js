@@ -258,6 +258,25 @@
     return board;
   }
 
+  function syncDesktopDiscSize(modeActive) {
+    const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
+    if (!discEl || modeActive) return;
+
+    const topChrome = document.querySelector('#cc-boardWrapper .cc-board-chrome-top');
+    const bottomChrome = document.querySelector('#cc-boardWrapper .cc-board-chrome-bottom');
+    const topH = topChrome ? topChrome.getBoundingClientRect().height : 96;
+    const bottomH = bottomChrome ? bottomChrome.getBoundingClientRect().height : 52;
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+
+    const availW = Math.max(240, vw - 48);
+    const availH = Math.max(220, vh - topH - bottomH - 36);
+    const size = Math.max(240, Math.min(BASE_DISC_SIZE, availW, availH));
+
+    discEl.style.width = `${Math.floor(size)}px`;
+    discEl.style.height = `${Math.floor(size)}px`;
+  }
+
   function getInnerBoardRect() {
     const innerEl = document.getElementById('cc-board-inner');
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
@@ -670,6 +689,7 @@
     const targetSet = new Set(targets);
 
     const corridorActive = isMobileFocusActive() && canOperate && currentTurn > 0;
+    syncDesktopDiscSize(corridorActive);
 
     document.querySelectorAll('#cc-board .cc-hole').forEach(el => {
       const key = el.dataset.key;
@@ -843,6 +863,7 @@
   renderBoardDOM();
   updateViewModeButtonUI();
   renderTurnAndGoalHUD();
+  renderBoard();
 
   const viewModeBtn = document.getElementById('cc-toggle-view-mode-btn');
   if (viewModeBtn) {
