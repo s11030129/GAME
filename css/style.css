@@ -282,7 +282,7 @@ body {
   background: #334155;
 }
 
-/* ========== 跳棋：桌機版維持正圓形與外圍配置 ========== */
+/* ========== 跳棋：桌機版正圓形與外圍配置 ========== */
 .cc-board-wrapper {
   position: relative;
   width: 100%;
@@ -314,9 +314,9 @@ body {
   gap: 6px;
   padding: 4px 11px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.78);
+  background: rgba(15, 23, 42, 0.84);
   border: 1px solid rgba(255, 146, 43, 0.75);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
 }
 
 .cc-turn-label {
@@ -339,9 +339,9 @@ body {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(15, 23, 42, 0.78);
   border: 1px solid rgba(148, 163, 184, 0.25);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
   transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -725,13 +725,33 @@ body {
   z-index: 20;
 }
 
-/* ========== 手機／窄版模式：菱形長軸撐滿可容納高度 ========== */
+/* ========== 手機／窄版模式：棋盤外框等大滿版，上方列／徽章／底部按鈕疊放於外框上 ========== */
+#checkers-view.game-view.active:has(.cc-board-wrapper[data-view-mode="mobile"]) {
+  padding: 0;
+}
+
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] {
-  max-width: 520px;
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  min-height: 0;
+  display: block;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  min-height: 460px;
-  justify-content: space-between;
-  gap: 4px;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: var(--bg-board);
+  z-index: 1;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-title-desktop,
@@ -741,9 +761,25 @@ body {
   display: none;
 }
 
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-chrome-top {
+  position: static;
+  z-index: auto;
+}
+
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  width: auto;
+  z-index: 20;
   align-items: flex-start;
   justify-content: space-between;
+  pointer-events: none;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar button {
+  pointer-events: auto;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar > div:last-child {
@@ -760,32 +796,38 @@ body {
   color: #F8FAFC;
   text-align: left;
   line-height: 1.2;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-hud-stack {
+  position: absolute;
+  top: 48px;
+  left: 12px;
+  z-index: 20;
   align-items: flex-start;
-  margin-top: 4px;
   gap: 5px;
+  pointer-events: none;
 }
 
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
-  width: 100%;
-  max-width: 480px;
-  flex: 1 1 auto;
-  height: auto;
-  min-height: 320px;
-  max-height: none;
-  margin: 0 auto;
-  border-radius: 18px;
-  border: 1.5px solid rgba(148, 163, 184, 0.22);
-  background: rgba(35, 44, 59, 0.72);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-chrome-bottom {
+  position: static;
+  z-index: auto;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
-  width: 100%;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: auto;
+  z-index: 20;
   justify-content: space-between;
   align-items: center;
+  pointer-events: none;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls button {
+  pointer-events: auto;
 }
 
 .cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
@@ -794,12 +836,32 @@ body {
 }
 
 @media (max-width: 640px) {
+  #checkers-view.game-view.active:has(.cc-board-wrapper[data-view-mode="auto"]) {
+    padding: 0;
+  }
+
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] {
-    max-width: 100%;
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    min-height: 0;
+    display: block;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
-    min-height: 460px;
-    justify-content: space-between;
-    gap: 4px;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    background: var(--bg-board);
+    z-index: 1;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-title-desktop,
@@ -809,9 +871,25 @@ body {
     display: none;
   }
 
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-top {
+    position: static;
+    z-index: auto;
+  }
+
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    z-index: 20;
     align-items: flex-start;
     justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar button {
+    pointer-events: auto;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar > div:last-child {
@@ -828,32 +906,38 @@ body {
     color: #F8FAFC;
     text-align: left;
     line-height: 1.2;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-hud-stack {
+    position: absolute;
+    top: 48px;
+    left: 12px;
+    z-index: 20;
     align-items: flex-start;
-    margin-top: 4px;
     gap: 5px;
+    pointer-events: none;
   }
 
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
-    width: 100%;
-    max-width: none;
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 320px;
-    max-height: none;
-    margin: 0 auto;
-    border-radius: 18px;
-    border: 1.5px solid rgba(148, 163, 184, 0.22);
-    background: rgba(35, 44, 59, 0.72);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-bottom {
+    position: static;
+    z-index: auto;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
-    width: 100%;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    z-index: 20;
     justify-content: space-between;
     align-items: center;
+    pointer-events: none;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls button {
+    pointer-events: auto;
   }
 
   .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
@@ -861,6 +945,7 @@ body {
     display: none !important;
   }
 }
+
 /* ========== 暗棋樣式（bq- 前綴） ========== */
 .bq-panel {
   background: #f5efe2;
