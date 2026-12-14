@@ -422,6 +422,27 @@ body {
   overflow: hidden;
 }
 
+.cc-diamond-outline-svg {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] .cc-diamond-outline-svg {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .cc-board-wrapper[data-view-mode="auto"] .cc-diamond-outline-svg {
+    display: block;
+  }
+}
+
 .game-view.active .cc-board-wrapper[data-turn="red"] .cc-board-disc {
   border-color: #B4788B;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 5px rgba(180, 120, 139, 0.28);
