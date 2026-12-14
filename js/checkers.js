@@ -27,11 +27,11 @@
   const BASE_PIECE_SIZE = 32;
   const BASE_DISC_SIZE = 680;
 
-  // ========== 手機版菱形六色外框描邊設定 ==========
+  // ========== 手機版菱形外框描邊設定（每條邊 2 個等長色段，順時針共 8 段） ==========
   const DIAMOND_STROKE_WIDTH = 5;
   const DIAMOND_STROKE_OPACITY = 0.96;
 
-  // 若想手動微調某區段顏色，可在此覆蓋；留空或設為 null 則自動取對應洞孔的實際背景色
+  // 可手動指定色碼；留 null 則自動抓對應起點／終點洞孔的實際棋盤背景色
   const DIAMOND_COLOR_OVERRIDES = {
     redStart: null,
     redGoal: null,
@@ -39,8 +39,6 @@
     yellowGoal: null,
     blueStart: null,
     blueGoal: null,
-    normalSide: 'rgba(148, 163, 184, 0.42)',
-    whiteSide: '#CBD5E1',
   };
 
   function isUprightTriangle(q, r) {
@@ -373,7 +371,7 @@
     return fallbackColor;
   }
 
-  function resolveSixSegmentColors() {
+  function resolveRoleColors() {
     return {
       redStart: DIAMOND_COLOR_OVERRIDES.redStart || getZoneFillColor('start-pink', '#7B4F5E'),
       redGoal: DIAMOND_COLOR_OVERRIDES.redGoal || getZoneFillColor('goal-pink', '#B4788B'),
@@ -381,12 +379,10 @@
       yellowGoal: DIAMOND_COLOR_OVERRIDES.yellowGoal || getZoneFillColor('goal-yellow', '#B59B5A'),
       blueStart: DIAMOND_COLOR_OVERRIDES.blueStart || getZoneFillColor('start-blue', '#466182'),
       blueGoal: DIAMOND_COLOR_OVERRIDES.blueGoal || getZoneFillColor('goal-blue', '#6D91B8'),
-      normalSide: DIAMOND_COLOR_OVERRIDES.normalSide || getZoneFillColor('normal', '#2B3444'),
-      whiteSide: DIAMOND_COLOR_OVERRIDES.whiteSide || getZoneFillColor('white', '#F3F5F8'),
     };
   }
 
-  // 根據目前顯示在菱形走廊內的最外圍洞孔，繪製固定六色外框邊線
+  // 每條菱形外框邊分成 2 個等長色段，順時針共 8 段：紅終、黃起、藍終、紅起、紅起、黃終、藍起、紅終
   function renderDiamondOutline(corridorActive, turn) {
     const svgEl = document.getElementById('cc-diamond-outline-svg');
     if (!svgEl) return;
@@ -426,105 +422,62 @@
     const centerY = (minY + maxY) / 2;
 
     const topPt = { x: centerX, y: minY - pad };
+    const rightPt = { x: maxX + pad, y: centerY };
     const bottomPt = { x: centerX, y: maxY + pad };
     const leftPt = { x: minX - pad, y: centerY };
-    const rightPt = { x: maxX + pad, y: centerY };
 
-    const lerpAlong = (a, b, t) => ({
-      x: a.x + (b.x - a.x) * t,
-      y: a.y + (b.y - a.y) * t,
+    const midpoint = (a, b) => ({
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
     });
 
-    const pTopLeft1 = lerpAlong(topPt, leftPt, 0.35);
-    const pTopLeft2 = lerpAlong(topPt, leftPt, 0.68);
+    const mTopRight = midpoint(topPt, rightPt);
+    const mRightBottom = midpoint(rightPt, bottomPt);
+    const mBottomLeft = midpoint(bottomPt, leftPt);
+    const mLeftTop = midpoint(leftPt, topPt);
 
-    const pTopRight1 = lerpAlong(topPt, rightPt, 0.35);
-    const pTopRight2 = lerpAlong(topPt, rightPt, 0.68);
+    const c = resolveRoleColors();
 
-    const pBotLeft1 = lerpAlong(leftPt, bottomPt, 0.32);
-    const pBotLeft2 = lerpAlong(leftPt, bottomPt, 0.65);
+    // 以「紅棋視角（turn === 1）」為基準：
+    // 順時針 8 段 = [紅終, 黃起, 藍終, 紅起, 紅起, 黃終, 藍起, 紅終]
+    // 切換到黃棋（turn === 2）或藍棋（turn === 3）時，順時針輪轉對應視角
+    const baseClockwiseColors = [
+      c.redGoal,    // 1. 紅終（右上前半）
+      c.yellowStart,// 2. 黃起（右上後半）
+      c.blueGoal,   // 3. 藍終（右下前半）
+      c.redStart,   // 4. 紅起（右下後半）
+      c.redStart,   // 5. 紅起（左下前半）
+      c.yellowGoal, // 6. 黃終（左下後半）
+      c.blueStart,  // 7. 藍起（左上前半）
+      c.redGoal,    // 8. 紅終（左上後半）
+    ];
 
-    const pBotRight1 = lerpAlong(rightPt, bottomPt, 0.32);
-    const pBotRight2 = lerpAlong(rightPt, bottomPt, 0.65);
+    const shiftSteps = turn === 2 ? 2 : turn === 3 ? 4 : 0;
+    const clockwiseColors = baseClockwiseColors.map(
+      (_, idx) => baseClockwiseColors[(idx + shiftSteps) % baseClockwiseColors.length]
+    );
 
-    const c = resolveSixSegmentColors();
-
-    let segColors;
-    if (turn === 1) {
-      segColors = {
-        ulTop: c.redGoal,
-        ulMid: c.blueGoal,
-        ulBot: c.whiteSide,
-        urTop: c.redGoal,
-        urMid: c.yellowStart,
-        urBot: c.whiteSide,
-        blTop: c.blueStart,
-        blMid: c.whiteSide,
-        blBot: c.redStart,
-        brTop: c.yellowGoal,
-        brMid: c.whiteSide,
-        brBot: c.redStart,
-      };
-    } else if (turn === 2) {
-      segColors = {
-        ulTop: c.yellowGoal,
-        ulMid: c.redStart,
-        ulBot: c.whiteSide,
-        urTop: c.yellowGoal,
-        urMid: c.blueStart,
-        urBot: c.whiteSide,
-        blTop: c.redGoal,
-        blMid: c.whiteSide,
-        blBot: c.yellowStart,
-        brTop: c.blueGoal,
-        brMid: c.whiteSide,
-        brBot: c.yellowStart,
-      };
-    } else {
-      segColors = {
-        ulTop: c.blueGoal,
-        ulMid: c.yellowStart,
-        ulBot: c.whiteSide,
-        urTop: c.blueGoal,
-        urMid: c.redStart,
-        urBot: c.whiteSide,
-        blTop: c.yellowGoal,
-        blMid: c.whiteSide,
-        blBot: c.blueStart,
-        brTop: c.redGoal,
-        brMid: c.whiteSide,
-        brBot: c.blueStart,
-      };
-    }
-
-    const edges = [
-      { a: topPt, b: pTopLeft1, color: segColors.ulTop },
-      { a: pTopLeft1, b: pTopLeft2, color: segColors.ulMid },
-      { a: pTopLeft2, b: leftPt, color: segColors.ulBot },
-
-      { a: topPt, b: pTopRight1, color: segColors.urTop },
-      { a: pTopRight1, b: pTopRight2, color: segColors.urMid },
-      { a: pTopRight2, b: rightPt, color: segColors.urBot },
-
-      { a: leftPt, b: pBotLeft1, color: segColors.blTop },
-      { a: pBotLeft1, b: pBotLeft2, color: segColors.blMid },
-      { a: pBotLeft2, b: bottomPt, color: segColors.blBot },
-
-      { a: rightPt, b: pBotRight1, color: segColors.brTop },
-      { a: pBotRight1, b: pBotRight2, color: segColors.brMid },
-      { a: pBotRight2, b: bottomPt, color: segColors.brBot },
+    const segments = [
+      { a: topPt, b: mTopRight, color: clockwiseColors[0] },
+      { a: mTopRight, b: rightPt, color: clockwiseColors[1] },
+      { a: rightPt, b: mRightBottom, color: clockwiseColors[2] },
+      { a: mRightBottom, b: bottomPt, color: clockwiseColors[3] },
+      { a: bottomPt, b: mBottomLeft, color: clockwiseColors[4] },
+      { a: mBottomLeft, b: leftPt, color: clockwiseColors[5] },
+      { a: leftPt, b: mLeftTop, color: clockwiseColors[6] },
+      { a: mLeftTop, b: topPt, color: clockwiseColors[7] },
     ];
 
     const ns = 'http://www.w3.org/2000/svg';
     const frag = document.createDocumentFragment();
 
-    for (const edge of edges) {
+    for (const seg of segments) {
       const line = document.createElementNS(ns, 'line');
-      line.setAttribute('x1', edge.a.x.toFixed(1));
-      line.setAttribute('y1', edge.a.y.toFixed(1));
-      line.setAttribute('x2', edge.b.x.toFixed(1));
-      line.setAttribute('y2', edge.b.y.toFixed(1));
-      line.setAttribute('stroke', edge.color);
+      line.setAttribute('x1', seg.a.x.toFixed(1));
+      line.setAttribute('y1', seg.a.y.toFixed(1));
+      line.setAttribute('x2', seg.b.x.toFixed(1));
+      line.setAttribute('y2', seg.b.y.toFixed(1));
+      line.setAttribute('stroke', seg.color);
       line.setAttribute('stroke-width', String(DIAMOND_STROKE_WIDTH));
       line.setAttribute('stroke-opacity', String(DIAMOND_STROKE_OPACITY));
       line.setAttribute('stroke-linecap', 'round');
