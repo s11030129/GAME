@@ -980,7 +980,7 @@ body {
   display: grid;
   grid-template-columns: auto auto;
   grid-template-areas:
-    ". overview"
+    "overview ."
     "mode reset";
   gap: 8px;
   align-items: end;
@@ -988,7 +988,7 @@ body {
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
   grid-area: overview;
-  justify-self: end;
+  justify-self: start;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-view-mode-btn {
@@ -1015,6 +1015,22 @@ body {
   transform: translate(-50%, -50%);
 }
 
+/* 觀看全局時移除當前回合的橘色棋子提示框 */
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="red"] .cc-piece[data-piece="red"],
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="yellow"] .cc-piece[data-piece="yellow"],
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="blue"] .cc-piece[data-piece="blue"] {
+  border: 1.5px solid #680E10;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.55);
+}
+
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="yellow"] .cc-piece[data-piece="yellow"] {
+  border: 1.5px solid #756700;
+}
+
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="blue"] .cc-piece[data-piece="blue"] {
+  border: 1.5px solid #0E275E;
+}
+
 @media (max-width: 640px) {
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
     display: inline-block;
@@ -1024,7 +1040,7 @@ body {
     display: grid;
     grid-template-columns: auto auto;
     grid-template-areas:
-      ". overview"
+      "overview ."
       "mode reset";
     gap: 8px;
     align-items: end;
@@ -1032,7 +1048,7 @@ body {
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
     grid-area: overview;
-    justify-self: end;
+    justify-self: start;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-view-mode-btn {
