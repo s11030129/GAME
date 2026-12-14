@@ -312,9 +312,23 @@
     return { width, height };
   }
 
-  function getUniformScale(modeActive) {
+  function getUniformScale(modeActive, overviewActive = false) {
     const { width, height } = getInnerBoardRect();
     const minSide = Math.min(width, height);
+
+    if (overviewActive) {
+      const topSafe = Math.max(150, height * 0.25);
+      const bottomSafe = Math.max(115, height * 0.19);
+      const sideSafe = 24;
+
+      const availW = Math.max(140, width - sideSafe * 2);
+      const availH = Math.max(160, height - topSafe - bottomSafe);
+
+      const scaleByWidth = availW / (BASE_SPACING * 6 * Math.sqrt(3) + BASE_HOLE_SIZE);
+      const scaleByHeight = availH / (BASE_SPACING * 8 * 1.5 * 2 + BASE_HOLE_SIZE);
+
+      return Math.max(0.28, Math.min(scaleByWidth, scaleByHeight, minSide / BASE_DISC_SIZE));
+    }
 
     if (!modeActive) {
       return minSide / BASE_DISC_SIZE;
@@ -332,15 +346,18 @@
     return Math.max(0.32, Math.min(scaleByWidth, scaleByHeight, 2.5));
   }
 
-  function computeCellLayout(q, r, modeActive, turn) {
+  function computeCellLayout(q, r, modeActive, turn, overviewActive = false) {
     const { width, height } = getInnerBoardRect();
-    const centerX = width / 2;
-    const centerY = height / 2;
 
-    const scale = getUniformScale(modeActive);
+    const topSafe = overviewActive ? Math.max(150, height * 0.25) : 0;
+    const bottomSafe = overviewActive ? Math.max(115, height * 0.19) : 0;
+    const centerX = width / 2;
+    const centerY = overviewActive ? topSafe + (height - topSafe - bottomSafe) / 2 : height / 2;
+
+    const scale = getUniformScale(modeActive, overviewActive);
     const spacing = BASE_SPACING * scale;
 
-    const coord = modeActive && turn > 0 ? toUprightPlayerAxial(q, r, turn) : { q, r };
+    const coord = modeActive && turn > 0 && !overviewActive ? toUprightPlayerAxial(q, r, turn) : { q, r };
     const xPx = centerX + spacing * Math.sqrt(3) * (coord.q + coord.r / 2);
     const yPx = centerY + spacing * 1.5 * coord.r;
 
@@ -355,8 +372,8 @@
       xPx,
       yPx,
       spacing,
-      holeSize: Math.max(15, Math.min(BASE_HOLE_SIZE * scale, maxPieceByAxis * 1.06)),
-      pieceSize: Math.max(14, Math.min(BASE_PIECE_SIZE * scale, maxPieceByAxis)),
+      holeSize: Math.max(12, Math.min(BASE_HOLE_SIZE * scale, maxPieceByAxis * 1.06)),
+      pieceSize: Math.max(11, Math.min(BASE_PIECE_SIZE * scale, maxPieceByAxis)),
     };
   }
 
@@ -403,7 +420,7 @@
     for (const [q, r] of CELLS) {
       const key = `${q},${r}`;
       if (!isCellInDiamondCorridor(turn, key)) continue;
-      const layout = computeCellLayout(q, r, true, turn);
+      const layout = computeCellLayout(q, r, true, turn, false);
       if (layout.xPx < minX) minX = layout.xPx;
       if (layout.xPx > maxX) maxX = layout.xPx;
       if (layout.yPx < minY) minY = layout.yPx;
@@ -516,7 +533,7 @@
     const piecesFrag = document.createDocumentFragment();
 
     for (const [q, r] of CELLS) {
-      const { x, y, holeSize, pieceSize } = computeCellLayout(q, r, false, 0);
+      const { x, y, holeSize, pieceSize } = computeCellLayout(q, r, false, 0, false);
       const key = `${q},${r}`;
       const zone = getCellZoneName(key, q, r);
 
@@ -907,7 +924,7 @@
       const owner = boardState[key] || 0;
 
       if (meta) {
-        const { x, y, holeSize } = computeCellLayout(meta.q, meta.r, corridorActive, currentTurn);
+        const { x, y, holeSize } = computeCellLayout(meta.q, meta.r, corridorActive, currentTurn, overviewActive);
         el.style.left = `${x.toFixed(2)}%`;
         el.style.top = `${y.toFixed(2)}%`;
         el.style.width = `${holeSize.toFixed(1)}px`;
@@ -928,7 +945,7 @@
       const pieceName = owner === 1 ? 'red' : owner === 2 ? 'yellow' : owner === 3 ? 'blue' : 'none';
 
       if (meta) {
-        const { x, y, pieceSize } = computeCellLayout(meta.q, meta.r, corridorActive, currentTurn);
+        const { x, y, pieceSize } = computeCellLayout(meta.q, meta.r, corridorActive, currentTurn, overviewActive);
         el.style.left = `${x.toFixed(2)}%`;
         el.style.top = `${y.toFixed(2)}%`;
         el.style.width = `${pieceSize.toFixed(1)}px`;
