@@ -27,37 +27,20 @@
   const BASE_PIECE_SIZE = 32;
   const BASE_DISC_SIZE = 680;
 
-  // ========== 手機版菱形外框描邊設定（可自由調整粗細與各玩家起終點顏色） ==========
+  // ========== 手機版菱形六色外框描邊設定 ==========
   const DIAMOND_STROKE_WIDTH = 5;
   const DIAMOND_STROKE_OPACITY = 0.96;
-  const DIAMOND_TURN_PALETTE = {
-    1: {
-      // 紅棋回合：上方終點高亮、下方起點標示、左右側邊降彩度
-      topGoalLeft: '#FF5A5F',
-      topGoalRight: '#FF5A5F',
-      bottomStartLeft: '#F48FB1',
-      bottomStartRight: '#F48FB1',
-      sideUpper: 'rgba(148, 163, 184, 0.35)',
-      sideLower: 'rgba(148, 163, 184, 0.35)',
-    },
-    2: {
-      // 黃棋回合
-      topGoalLeft: '#FFE600',
-      topGoalRight: '#FFE600',
-      bottomStartLeft: '#FACC15',
-      bottomStartRight: '#FACC15',
-      sideUpper: 'rgba(148, 163, 184, 0.35)',
-      sideLower: 'rgba(148, 163, 184, 0.35)',
-    },
-    3: {
-      // 藍棋回合
-      topGoalLeft: '#60A5FA',
-      topGoalRight: '#60A5FA',
-      bottomStartLeft: '#93C5FD',
-      bottomStartRight: '#93C5FD',
-      sideUpper: 'rgba(148, 163, 184, 0.35)',
-      sideLower: 'rgba(148, 163, 184, 0.35)',
-    },
+
+  // 若想手動微調某區段顏色，可在此覆蓋；留空或設為 null 則自動取對應洞孔的實際背景色
+  const DIAMOND_COLOR_OVERRIDES = {
+    redStart: null,
+    redGoal: null,
+    yellowStart: null,
+    yellowGoal: null,
+    blueStart: null,
+    blueGoal: null,
+    normalSide: 'rgba(148, 163, 184, 0.42)',
+    whiteSide: '#CBD5E1',
   };
 
   function isUprightTriangle(q, r) {
@@ -379,7 +362,31 @@
     };
   }
 
-  // 根據目前顯示在菱形走廊內的最外圍洞孔，向外包圍出真正的菱形外框邊線
+  function getZoneFillColor(zoneName, fallbackColor) {
+    const sampleEl = document.querySelector(`#cc-board .cc-hole[data-zone="${zoneName}"]`);
+    if (sampleEl) {
+      const bg = window.getComputedStyle(sampleEl).backgroundColor;
+      if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+        return bg;
+      }
+    }
+    return fallbackColor;
+  }
+
+  function resolveSixSegmentColors() {
+    return {
+      redStart: DIAMOND_COLOR_OVERRIDES.redStart || getZoneFillColor('start-pink', '#7B4F5E'),
+      redGoal: DIAMOND_COLOR_OVERRIDES.redGoal || getZoneFillColor('goal-pink', '#B4788B'),
+      yellowStart: DIAMOND_COLOR_OVERRIDES.yellowStart || getZoneFillColor('start-yellow', '#7A683B'),
+      yellowGoal: DIAMOND_COLOR_OVERRIDES.yellowGoal || getZoneFillColor('goal-yellow', '#B59B5A'),
+      blueStart: DIAMOND_COLOR_OVERRIDES.blueStart || getZoneFillColor('start-blue', '#466182'),
+      blueGoal: DIAMOND_COLOR_OVERRIDES.blueGoal || getZoneFillColor('goal-blue', '#6D91B8'),
+      normalSide: DIAMOND_COLOR_OVERRIDES.normalSide || getZoneFillColor('normal', '#2B3444'),
+      whiteSide: DIAMOND_COLOR_OVERRIDES.whiteSide || getZoneFillColor('white', '#F3F5F8'),
+    };
+  }
+
+  // 根據目前顯示在菱形走廊內的最外圍洞孔，繪製固定六色外框邊線
   function renderDiamondOutline(corridorActive, turn) {
     const svgEl = document.getElementById('cc-diamond-outline-svg');
     if (!svgEl) return;
@@ -423,35 +430,89 @@
     const leftPt = { x: minX - pad, y: centerY };
     const rightPt = { x: maxX + pad, y: centerY };
 
-    const midUpperY = centerY - (centerY - topPt.y) * 0.45;
-    const midLowerY = centerY + (bottomPt.y - centerY) * 0.45;
+    const lerpAlong = (a, b, t) => ({
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+    });
 
-    const lerpPt = (a, b, targetY) => {
-      const denom = b.y - a.y;
-      const t = Math.abs(denom) < 1e-5 ? 0.5 : (targetY - a.y) / denom;
-      return {
-        x: a.x + (b.x - a.x) * t,
-        y: targetY,
+    const pTopLeft1 = lerpAlong(topPt, leftPt, 0.35);
+    const pTopLeft2 = lerpAlong(topPt, leftPt, 0.68);
+
+    const pTopRight1 = lerpAlong(topPt, rightPt, 0.35);
+    const pTopRight2 = lerpAlong(topPt, rightPt, 0.68);
+
+    const pBotLeft1 = lerpAlong(leftPt, bottomPt, 0.32);
+    const pBotLeft2 = lerpAlong(leftPt, bottomPt, 0.65);
+
+    const pBotRight1 = lerpAlong(rightPt, bottomPt, 0.32);
+    const pBotRight2 = lerpAlong(rightPt, bottomPt, 0.65);
+
+    const c = resolveSixSegmentColors();
+
+    let segColors;
+    if (turn === 1) {
+      segColors = {
+        ulTop: c.redGoal,
+        ulMid: c.blueGoal,
+        ulBot: c.whiteSide,
+        urTop: c.redGoal,
+        urMid: c.yellowStart,
+        urBot: c.whiteSide,
+        blTop: c.blueStart,
+        blMid: c.whiteSide,
+        blBot: c.redStart,
+        brTop: c.yellowGoal,
+        brMid: c.whiteSide,
+        brBot: c.redStart,
       };
-    };
+    } else if (turn === 2) {
+      segColors = {
+        ulTop: c.yellowGoal,
+        ulMid: c.redStart,
+        ulBot: c.whiteSide,
+        urTop: c.yellowGoal,
+        urMid: c.blueStart,
+        urBot: c.whiteSide,
+        blTop: c.redGoal,
+        blMid: c.whiteSide,
+        blBot: c.yellowStart,
+        brTop: c.blueGoal,
+        brMid: c.whiteSide,
+        brBot: c.yellowStart,
+      };
+    } else {
+      segColors = {
+        ulTop: c.blueGoal,
+        ulMid: c.yellowStart,
+        ulBot: c.whiteSide,
+        urTop: c.blueGoal,
+        urMid: c.redStart,
+        urBot: c.whiteSide,
+        blTop: c.yellowGoal,
+        blMid: c.whiteSide,
+        blBot: c.blueStart,
+        brTop: c.redGoal,
+        brMid: c.whiteSide,
+        brBot: c.blueStart,
+      };
+    }
 
-    const ulMid = lerpPt(topPt, leftPt, midUpperY);
-    const urMid = lerpPt(topPt, rightPt, midUpperY);
-    const llMid = lerpPt(leftPt, bottomPt, midLowerY);
-    const lrMid = lerpPt(rightPt, bottomPt, midLowerY);
-
-    const palette = DIAMOND_TURN_PALETTE[turn] || DIAMOND_TURN_PALETTE[1];
-
-    // 上半段為當前玩家目標區（終點），下半段為當前玩家起點區
     const edges = [
-      { a: topPt, b: ulMid, color: palette.topGoalLeft },
-      { a: topPt, b: urMid, color: palette.topGoalRight },
-      { a: ulMid, b: leftPt, color: palette.sideUpper },
-      { a: urMid, b: rightPt, color: palette.sideUpper },
-      { a: leftPt, b: llMid, color: palette.sideLower },
-      { a: rightPt, b: lrMid, color: palette.sideLower },
-      { a: llMid, b: bottomPt, color: palette.bottomStartLeft },
-      { a: lrMid, b: bottomPt, color: palette.bottomStartRight },
+      { a: topPt, b: pTopLeft1, color: segColors.ulTop },
+      { a: pTopLeft1, b: pTopLeft2, color: segColors.ulMid },
+      { a: pTopLeft2, b: leftPt, color: segColors.ulBot },
+
+      { a: topPt, b: pTopRight1, color: segColors.urTop },
+      { a: pTopRight1, b: pTopRight2, color: segColors.urMid },
+      { a: pTopRight2, b: rightPt, color: segColors.urBot },
+
+      { a: leftPt, b: pBotLeft1, color: segColors.blTop },
+      { a: pBotLeft1, b: pBotLeft2, color: segColors.blMid },
+      { a: pBotLeft2, b: bottomPt, color: segColors.blBot },
+
+      { a: rightPt, b: pBotRight1, color: segColors.brTop },
+      { a: pBotRight1, b: pBotRight2, color: segColors.brMid },
+      { a: pBotRight2, b: bottomPt, color: segColors.brBot },
     ];
 
     const ns = 'http://www.w3.org/2000/svg';
