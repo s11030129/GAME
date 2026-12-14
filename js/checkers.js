@@ -382,7 +382,8 @@
     };
   }
 
-  // 每條菱形外框邊分成 2 個等長色段，順時針共 8 段：紅終、黃起、藍終、紅起、紅起、黃終、藍起、紅終
+  // 每條菱形外框邊分成 2 個等長色段，順時針共 8 段
+  // 黃棋視角（turn === 2）：ye, bs, re, ys, ys, be, rs, ye
   function renderDiamondOutline(corridorActive, turn) {
     const svgEl = document.getElementById('cc-diamond-outline-svg');
     if (!svgEl) return;
@@ -438,24 +439,43 @@
 
     const c = resolveRoleColors();
 
-    // 以「紅棋視角（turn === 1）」為基準：
-    // 順時針 8 段 = [紅終, 黃起, 藍終, 紅起, 紅起, 黃終, 藍起, 紅終]
-    // 切換到黃棋（turn === 2）或藍棋（turn === 3）時，順時針輪轉對應視角
-    const baseClockwiseColors = [
-      c.redGoal,    // 1. 紅終（右上前半）
-      c.yellowStart,// 2. 黃起（右上後半）
-      c.blueGoal,   // 3. 藍終（右下前半）
-      c.redStart,   // 4. 紅起（右下後半）
-      c.redStart,   // 5. 紅起（左下前半）
-      c.yellowGoal, // 6. 黃終（左下後半）
-      c.blueStart,  // 7. 藍起（左上前半）
-      c.redGoal,    // 8. 紅終（左上後半）
+    // 以黃棋視角（turn === 2）為基準：ye, bs, re, ys, ys, be, rs, ye
+    const yellowViewClockwise = [
+      c.yellowGoal,  // ye（右上前半）
+      c.blueStart,   // bs（右上後半）
+      c.redGoal,     // re（右下前半）
+      c.yellowStart, // ys（右下後半）
+      c.yellowStart, // ys（左下前半）
+      c.blueGoal,    // be（左下後半）
+      c.redStart,    // rs（左上前半）
+      c.yellowGoal,  // ye（左上後半）
     ];
 
-    const shiftSteps = turn === 2 ? 2 : turn === 3 ? 4 : 0;
-    const clockwiseColors = baseClockwiseColors.map(
-      (_, idx) => baseClockwiseColors[(idx + shiftSteps) % baseClockwiseColors.length]
-    );
+    // 紅棋視角（turn === 1）與藍棋視角（turn === 3）對應各玩家起／終點方位
+    const redViewClockwise = [
+      c.redGoal,     // re（右上前半）
+      c.yellowStart, // ys（右上後半）
+      c.blueGoal,    // be（右下前半）
+      c.redStart,    // rs（右下後半）
+      c.redStart,    // rs（左下前半）
+      c.yellowGoal,  // ye（左下後半）
+      c.blueStart,   // bs（左上前半）
+      c.redGoal,     // re（左上後半）
+    ];
+
+    const blueViewClockwise = [
+      c.blueGoal,    // be（右上前半）
+      c.redStart,    // rs（右上後半）
+      c.yellowGoal,  // ye（右下前半）
+      c.blueStart,   // bs（右下後半）
+      c.blueStart,   // bs（左下前半）
+      c.redGoal,     // re（左下後半）
+      c.yellowStart, // ys（左上前半）
+      c.blueGoal,    // be（左上後半）
+    ];
+
+    const clockwiseColors =
+      turn === 2 ? yellowViewClockwise : turn === 3 ? blueViewClockwise : redViewClockwise;
 
     const segments = [
       { a: topPt, b: mTopRight, color: clockwiseColors[0] },
