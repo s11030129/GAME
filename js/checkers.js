@@ -310,6 +310,18 @@
     const maxHorizHalfUnits = 4.35 * Math.sqrt(3);
     const maxVertHalfUnits = 8 * 1.5;
 
+    const usableHalfW = Math.max(width / 2 - 20, 70);
+    const usableHalfH = Math.max(height / 2 - 58, 90);
+
+    const scaleByWidth = usableHalfW / (BASE_SPACING * maxHorizHalfUnits);
+    const scaleByHeight = usableHalfH / (BASE_SPACING * maxVertHalfUnits);
+
+    return Math.max(0.32, Math.min(scaleByWidth, scaleByHeight, 2.5));
+  }
+
+    const maxHorizHalfUnits = 4.35 * Math.sqrt(3);
+    const maxVertHalfUnits = 8 * 1.5;
+
     const usableHalfW = Math.max(width / 2 - 14, 70);
     const usableHalfH = Math.max(height / 2 - 14, 90);
 
