@@ -967,15 +967,16 @@ body {
   }
 }
 
+/* ========== 手機／窄版：觀看全局（全盤地圖）按鈕與純閱覽樣式 ========== */
 #cc-toggle-overview-btn {
   display: none;
 }
 
-.cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
   display: inline-block;
 }
 
-.cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
   display: grid;
   grid-template-columns: auto auto;
   grid-template-areas:
@@ -985,17 +986,17 @@ body {
   align-items: end;
 }
 
-.cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
   grid-area: overview;
   justify-self: end;
 }
 
-.cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-view-mode-btn {
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-view-mode-btn {
   grid-area: mode;
   justify-self: start;
 }
 
-.cc-board-wrapper[data-view-mode="mobile"] .cc-btn-reset {
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-btn-reset {
   grid-area: reset;
   justify-self: end;
 }
@@ -1009,16 +1010,17 @@ body {
   cursor: default;
 }
 
-.cc-board-wrapper.is-overview-map .cc-hole:hover {
+.cc-board-wrapper.is-overview-map .cc-hole:hover,
+.cc-board-wrapper.is-overview-map .cc-piece:hover {
   transform: translate(-50%, -50%);
 }
 
 @media (max-width: 640px) {
-  .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
     display: inline-block;
   }
 
-  .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
     display: grid;
     grid-template-columns: auto auto;
     grid-template-areas:
@@ -1028,17 +1030,17 @@ body {
     align-items: end;
   }
 
-  .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
     grid-area: overview;
     justify-self: end;
   }
 
-  .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-view-mode-btn {
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-view-mode-btn {
     grid-area: mode;
     justify-self: start;
   }
 
-  .cc-board-wrapper[data-view-mode="auto"] .cc-btn-reset {
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-btn-reset {
     grid-area: reset;
     justify-self: end;
   }
