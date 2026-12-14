@@ -967,6 +967,83 @@ body {
   }
 }
 
+#cc-toggle-overview-btn {
+  display: none;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
+  display: inline-block;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    ". overview"
+    "mode reset";
+  gap: 8px;
+  align-items: end;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
+  grid-area: overview;
+  justify-self: end;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-view-mode-btn {
+  grid-area: mode;
+  justify-self: start;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] .cc-btn-reset {
+  grid-area: reset;
+  justify-self: end;
+}
+
+.cc-board-wrapper.is-overview-map .cc-diamond-outline-svg {
+  display: none !important;
+}
+
+.cc-board-wrapper.is-overview-map .cc-hole,
+.cc-board-wrapper.is-overview-map .cc-piece {
+  cursor: default;
+}
+
+.cc-board-wrapper.is-overview-map .cc-hole:hover {
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 640px) {
+  .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
+    display: inline-block;
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      ". overview"
+      "mode reset";
+    gap: 8px;
+    align-items: end;
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
+    grid-area: overview;
+    justify-self: end;
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-view-mode-btn {
+    grid-area: mode;
+    justify-self: start;
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] .cc-btn-reset {
+    grid-area: reset;
+    justify-self: end;
+  }
+}
+
 /* ========== 暗棋樣式（bq- 前綴） ========== */
 .bq-panel {
   background: #f5efe2;
