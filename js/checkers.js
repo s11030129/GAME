@@ -27,16 +27,37 @@
   const BASE_PIECE_SIZE = 32;
   const BASE_DISC_SIZE = 680;
 
-  // ========== 手機版菱形描邊設定（可自由調整粗細與顏色） ==========
-  const DIAMOND_STROKE_WIDTH = 4.5;
-  const DIAMOND_STROKE_OPACITY = 0.92;
-  const DIAMOND_SEGMENT_COLORS = {
-    topTip: '#C49A45',      // 上尖端區段
-    bottomTip: '#8A7638',   // 下尖端區段
-    upperLeft: '#F3B6C6',   // 左上斜邊
-    lowerLeft: '#9EE2F5',   // 左下斜邊
-    upperRight: '#1DA1F2',  // 右上斜邊
-    lowerRight: '#E52521',  // 右下斜邊
+  // ========== 手機版菱形外框描邊設定（可自由調整粗細與各玩家起終點顏色） ==========
+  const DIAMOND_STROKE_WIDTH = 5;
+  const DIAMOND_STROKE_OPACITY = 0.96;
+  const DIAMOND_TURN_PALETTE = {
+    1: {
+      // 紅棋回合：上方終點高亮、下方起點標示、左右側邊降彩度
+      topGoalLeft: '#FF5A5F',
+      topGoalRight: '#FF5A5F',
+      bottomStartLeft: '#F48FB1',
+      bottomStartRight: '#F48FB1',
+      sideUpper: 'rgba(148, 163, 184, 0.35)',
+      sideLower: 'rgba(148, 163, 184, 0.35)',
+    },
+    2: {
+      // 黃棋回合
+      topGoalLeft: '#FFE600',
+      topGoalRight: '#FFE600',
+      bottomStartLeft: '#FACC15',
+      bottomStartRight: '#FACC15',
+      sideUpper: 'rgba(148, 163, 184, 0.35)',
+      sideLower: 'rgba(148, 163, 184, 0.35)',
+    },
+    3: {
+      // 藍棋回合
+      topGoalLeft: '#60A5FA',
+      topGoalRight: '#60A5FA',
+      bottomStartLeft: '#93C5FD',
+      bottomStartRight: '#93C5FD',
+      sideUpper: 'rgba(148, 163, 184, 0.35)',
+      sideLower: 'rgba(148, 163, 184, 0.35)',
+    },
   };
 
   function isUprightTriangle(q, r) {
@@ -358,20 +379,7 @@
     };
   }
 
-  function axialToLocalPx(q, r, modeActive, turn) {
-    const { width, height } = getInnerBoardRect();
-    const centerX = width / 2;
-    const centerY = height / 2;
-    const scale = getUniformScale(modeActive);
-    const spacing = BASE_SPACING * scale;
-    const coord = modeActive && turn > 0 ? toUprightPlayerAxial(q, r, turn) : { q, r };
-    return {
-      x: centerX + spacing * Math.sqrt(3) * (coord.q + coord.r / 2),
-      y: centerY + spacing * 1.5 * coord.r,
-      spacing,
-    };
-  }
-
+  // 根據目前顯示在菱形走廊內的最外圍洞孔，向外包圍出真正的菱形外框邊線
   function renderDiamondOutline(corridorActive, turn) {
     const svgEl = document.getElementById('cc-diamond-outline-svg');
     if (!svgEl) return;
@@ -384,51 +392,78 @@
     const { width, height } = getInnerBoardRect();
     svgEl.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
-    // 以菱形走廊四個頂點與左右邊線分段（貼近洞孔外側偏移）
-    const pTop = axialToLocalPx(4, -8, true, turn);
-    const pBottom = axialToLocalPx(-4, 8, true, turn);
-    const pLeft = axialToLocalPx(-4, 0, true, turn);
-    const pRight = axialToLocalPx(4, 0, true, turn);
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    let maxHole = 18;
 
-    const pUpperLeftStart = axialToLocalPx(0, -4, true, turn);
-    const pLowerLeftEnd = axialToLocalPx(0, 4, true, turn);
-    const pUpperRightStart = axialToLocalPx(4, -4, true, turn);
-    const pLowerRightEnd = axialToLocalPx(-4, 4, true, turn);
+    for (const [q, r] of CELLS) {
+      const key = `${q},${r}`;
+      if (!isCellInDiamondCorridor(turn, key)) continue;
+      const layout = computeCellLayout(q, r, true, turn);
+      if (layout.xPx < minX) minX = layout.xPx;
+      if (layout.xPx > maxX) maxX = layout.xPx;
+      if (layout.yPx < minY) minY = layout.yPx;
+      if (layout.yPx > maxY) maxY = layout.yPx;
+      if (layout.holeSize > maxHole) maxHole = layout.holeSize;
+    }
 
-    const pad = Math.max(12, pTop.spacing * 0.72);
-    const shiftPoint = (pt, dx, dy) => ({ x: pt.x + dx, y: pt.y + dy });
+    if (!Number.isFinite(minX)) {
+      svgEl.innerHTML = '';
+      return;
+    }
 
-    const topApex = shiftPoint(pTop, 0, -pad);
-    const bottomApex = shiftPoint(pBottom, 0, pad);
-    const leftApex = shiftPoint(pLeft, -pad * 1.1, 0);
-    const rightApex = shiftPoint(pRight, pad * 1.1, 0);
+    const pad = Math.max(12, maxHole * 0.78);
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
 
-    const ulStart = shiftPoint(pUpperLeftStart, -pad * 0.85, -pad * 0.25);
-    const llEnd = shiftPoint(pLowerLeftEnd, -pad * 0.85, pad * 0.25);
-    const urStart = shiftPoint(pUpperRightStart, pad * 0.85, -pad * 0.25);
-    const lrEnd = shiftPoint(pLowerRightEnd, pad * 0.85, pad * 0.25);
+    const topPt = { x: centerX, y: minY - pad };
+    const bottomPt = { x: centerX, y: maxY + pad };
+    const leftPt = { x: minX - pad, y: centerY };
+    const rightPt = { x: maxX + pad, y: centerY };
 
-    const segments = [
-      { a: topApex, b: ulStart, color: DIAMOND_SEGMENT_COLORS.topTip },
-      { a: topApex, b: urStart, color: DIAMOND_SEGMENT_COLORS.topTip },
-      { a: ulStart, b: leftApex, color: DIAMOND_SEGMENT_COLORS.upperLeft },
-      { a: leftApex, b: llEnd, color: DIAMOND_SEGMENT_COLORS.lowerLeft },
-      { a: urStart, b: rightApex, color: DIAMOND_SEGMENT_COLORS.upperRight },
-      { a: rightApex, b: lrEnd, color: DIAMOND_SEGMENT_COLORS.lowerRight },
-      { a: llEnd, b: bottomApex, color: DIAMOND_SEGMENT_COLORS.bottomTip },
-      { a: lrEnd, b: bottomApex, color: DIAMOND_SEGMENT_COLORS.bottomTip },
+    const midUpperY = centerY - (centerY - topPt.y) * 0.45;
+    const midLowerY = centerY + (bottomPt.y - centerY) * 0.45;
+
+    const lerpPt = (a, b, targetY) => {
+      const denom = b.y - a.y;
+      const t = Math.abs(denom) < 1e-5 ? 0.5 : (targetY - a.y) / denom;
+      return {
+        x: a.x + (b.x - a.x) * t,
+        y: targetY,
+      };
+    };
+
+    const ulMid = lerpPt(topPt, leftPt, midUpperY);
+    const urMid = lerpPt(topPt, rightPt, midUpperY);
+    const llMid = lerpPt(leftPt, bottomPt, midLowerY);
+    const lrMid = lerpPt(rightPt, bottomPt, midLowerY);
+
+    const palette = DIAMOND_TURN_PALETTE[turn] || DIAMOND_TURN_PALETTE[1];
+
+    // 上半段為當前玩家目標區（終點），下半段為當前玩家起點區
+    const edges = [
+      { a: topPt, b: ulMid, color: palette.topGoalLeft },
+      { a: topPt, b: urMid, color: palette.topGoalRight },
+      { a: ulMid, b: leftPt, color: palette.sideUpper },
+      { a: urMid, b: rightPt, color: palette.sideUpper },
+      { a: leftPt, b: llMid, color: palette.sideLower },
+      { a: rightPt, b: lrMid, color: palette.sideLower },
+      { a: llMid, b: bottomPt, color: palette.bottomStartLeft },
+      { a: lrMid, b: bottomPt, color: palette.bottomStartRight },
     ];
 
     const ns = 'http://www.w3.org/2000/svg';
     const frag = document.createDocumentFragment();
 
-    for (const seg of segments) {
+    for (const edge of edges) {
       const line = document.createElementNS(ns, 'line');
-      line.setAttribute('x1', seg.a.x.toFixed(1));
-      line.setAttribute('y1', seg.a.y.toFixed(1));
-      line.setAttribute('x2', seg.b.x.toFixed(1));
-      line.setAttribute('y2', seg.b.y.toFixed(1));
-      line.setAttribute('stroke', seg.color);
+      line.setAttribute('x1', edge.a.x.toFixed(1));
+      line.setAttribute('y1', edge.a.y.toFixed(1));
+      line.setAttribute('x2', edge.b.x.toFixed(1));
+      line.setAttribute('y2', edge.b.y.toFixed(1));
+      line.setAttribute('stroke', edge.color);
       line.setAttribute('stroke-width', String(DIAMOND_STROKE_WIDTH));
       line.setAttribute('stroke-opacity', String(DIAMOND_STROKE_OPACITY));
       line.setAttribute('stroke-linecap', 'round');
