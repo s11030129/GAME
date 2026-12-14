@@ -382,8 +382,6 @@
     };
   }
 
-  // 每條菱形外框邊分成 2 個等長色段，順時針共 8 段
-  // 黃棋視角（turn === 2）：ye, bs, re, ys, ys, be, rs, ye
   function renderDiamondOutline(corridorActive, turn) {
     const svgEl = document.getElementById('cc-diamond-outline-svg');
     if (!svgEl) return;
@@ -439,39 +437,37 @@
 
     const c = resolveRoleColors();
 
-    // 以黃棋視角（turn === 2）為基準：ye, bs, re, ys, ys, be, rs, ye
     const yellowViewClockwise = [
-      c.yellowGoal,  // ye（右上前半）
-      c.blueStart,   // bs（右上後半）
-      c.redGoal,     // re（右下前半）
-      c.yellowStart, // ys（右下後半）
-      c.yellowStart, // ys（左下前半）
-      c.blueGoal,    // be（左下後半）
-      c.redStart,    // rs（左上前半）
-      c.yellowGoal,  // ye（左上後半）
+      c.yellowGoal,
+      c.blueStart,
+      c.redGoal,
+      c.yellowStart,
+      c.yellowStart,
+      c.blueGoal,
+      c.redStart,
+      c.yellowGoal,
     ];
 
-    // 紅棋視角（turn === 1）與藍棋視角（turn === 3）對應各玩家起／終點方位
     const redViewClockwise = [
-      c.redGoal,     // re（右上前半）
-      c.yellowStart, // ys（右上後半）
-      c.blueGoal,    // be（右下前半）
-      c.redStart,    // rs（右下後半）
-      c.redStart,    // rs（左下前半）
-      c.yellowGoal,  // ye（左下後半）
-      c.blueStart,   // bs（左上前半）
-      c.redGoal,     // re（左上後半）
+      c.redGoal,
+      c.yellowStart,
+      c.blueGoal,
+      c.redStart,
+      c.redStart,
+      c.yellowGoal,
+      c.blueStart,
+      c.redGoal,
     ];
 
     const blueViewClockwise = [
-      c.blueGoal,    // be（右上前半）
-      c.redStart,    // rs（右上後半）
-      c.yellowGoal,  // ye（右下前半）
-      c.blueStart,   // bs（右下後半）
-      c.blueStart,   // bs（左下前半）
-      c.redGoal,     // re（左下後半）
-      c.yellowStart, // ys（左上前半）
-      c.blueGoal,    // be（左上後半）
+      c.blueGoal,
+      c.redStart,
+      c.yellowGoal,
+      c.blueStart,
+      c.blueStart,
+      c.redGoal,
+      c.yellowStart,
+      c.blueGoal,
     ];
 
     const clockwiseColors =
@@ -575,6 +571,9 @@
     viewMode = 'auto';
   }
 
+  // 手機版「觀看全局（全盤地圖）」狀態：true 時顯示完整六芒星且禁止操作／無操作提示
+  let overviewMapActive = false;
+
   let boardState = {};
   let activePlayers = [1, 2];
   let currentTurn = 1;
@@ -662,6 +661,28 @@
     return window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
   }
 
+  function isOverviewMapMode() {
+    return isMobileFocusActive() && overviewMapActive;
+  }
+
+  function updateOverviewButtonUI() {
+    const btn = document.getElementById('cc-toggle-overview-btn');
+    if (!btn) return;
+    if (overviewMapActive) {
+      btn.textContent = '返回菱形';
+      btn.classList.add('is-active-mode');
+    } else {
+      btn.textContent = '觀看全局';
+      btn.classList.remove('is-active-mode');
+    }
+  }
+
+  function toggleOverviewMap() {
+    overviewMapActive = !overviewMapActive;
+    updateOverviewButtonUI();
+    renderBoard();
+  }
+
   function updateViewModeButtonUI() {
     const btn = document.getElementById('cc-toggle-view-mode-btn');
     if (!btn) return;
@@ -681,6 +702,11 @@
     if (viewMode === 'auto') viewMode = 'mobile';
     else if (viewMode === 'mobile') viewMode = 'desktop';
     else viewMode = 'auto';
+
+    if (!isMobileFocusActive()) {
+      overviewMapActive = false;
+      updateOverviewButtonUI();
+    }
 
     localStorage.setItem('cc_view_mode', viewMode);
     updateViewModeButtonUI();
@@ -832,10 +858,12 @@
   }
 
   function renderBoard() {
+    const overviewActive = isOverviewMapMode();
     const wrapper = document.getElementById('cc-boardWrapper');
     if (wrapper) {
       wrapper.setAttribute('data-turn', TURN_COLOR_NAMES[currentTurn] || 'none');
       wrapper.setAttribute('data-view-mode', viewMode);
+      wrapper.classList.toggle('is-overview-map', overviewActive);
     }
 
     renderTurnAndGoalHUD();
@@ -858,7 +886,7 @@
       }
     }
 
-    const canOperate = !gameEnded && !awaitingSecondRoundModal && currentTurn > 0;
+    const canOperate = !gameEnded && !awaitingSecondRoundModal && currentTurn > 0 && !overviewActive;
     let targets = [];
     if (canOperate) {
       if (chainPos) {
@@ -869,7 +897,7 @@
     }
     const targetSet = new Set(targets);
 
-    const corridorActive = isMobileFocusActive() && canOperate && currentTurn > 0;
+    const corridorActive = isMobileFocusActive() && !overviewActive && !gameEnded && !awaitingSecondRoundModal && currentTurn > 0;
     syncDesktopDiscSize(corridorActive);
     renderDiamondOutline(corridorActive, currentTurn);
 
@@ -886,8 +914,8 @@
         el.style.height = `${holeSize.toFixed(1)}px`;
       }
 
-      el.setAttribute('data-origin', originKey === key && owner === 0 ? 'true' : 'false');
-      el.setAttribute('data-valid-move', owner === 0 && targetSet.has(key) ? 'true' : 'false');
+      el.setAttribute('data-origin', !overviewActive && originKey === key && owner === 0 ? 'true' : 'false');
+      el.setAttribute('data-valid-move', !overviewActive && owner === 0 && targetSet.has(key) ? 'true' : 'false');
 
       const visible = !corridorActive || isCellInDiamondCorridor(currentTurn, key);
       el.setAttribute('data-mobile-visible', visible ? 'true' : 'false');
@@ -908,7 +936,7 @@
       }
 
       el.setAttribute('data-piece', pieceName);
-      el.setAttribute('data-selected', selectedKey === key && owner > 0 ? 'true' : 'false');
+      el.setAttribute('data-selected', !overviewActive && selectedKey === key && owner > 0 ? 'true' : 'false');
 
       const visible = !corridorActive || isCellInDiamondCorridor(currentTurn, key);
       el.setAttribute('data-mobile-visible', visible ? 'true' : 'false');
@@ -937,6 +965,7 @@
   }
 
   function onCellInteract(key) {
+    if (isOverviewMapMode()) return;
     if (gameEnded || awaitingSecondRoundModal || currentTurn === 0) return;
 
     const owner = boardState[key] || 0;
@@ -1030,6 +1059,7 @@
     continueForRanks = currentConfig.continueForRanks;
     gameEnded = false;
     awaitingSecondRoundModal = false;
+    overviewMapActive = false;
     selectedKey = null;
     originKey = null;
     chainPos = null;
@@ -1038,14 +1068,21 @@
     if (Object.keys(getPlayerAllMoves(currentTurn)).length === 0) {
       currentTurn = getNextActivePlayer(currentTurn);
     }
+    updateOverviewButtonUI();
     updateViewModeButtonUI();
     renderBoard();
   }
 
   renderBoardDOM();
+  updateOverviewButtonUI();
   updateViewModeButtonUI();
   renderTurnAndGoalHUD();
   renderBoard();
+
+  const overviewBtn = document.getElementById('cc-toggle-overview-btn');
+  if (overviewBtn) {
+    overviewBtn.addEventListener('click', toggleOverviewMap);
+  }
 
   const viewModeBtn = document.getElementById('cc-toggle-view-mode-btn');
   if (viewModeBtn) {
@@ -1059,7 +1096,13 @@
   if (window.matchMedia) {
     const mq = window.matchMedia('(max-width: 640px)');
     mq.addEventListener('change', () => {
-      if (viewMode === 'auto') renderBoard();
+      if (viewMode === 'auto') {
+        if (!isMobileFocusActive()) {
+          overviewMapActive = false;
+          updateOverviewButtonUI();
+        }
+        renderBoard();
+      }
     });
   }
 
