@@ -27,6 +27,18 @@
   const BASE_PIECE_SIZE = 32;
   const BASE_DISC_SIZE = 680;
 
+  // ========== 手機版菱形描邊設定（可自由調整粗細與顏色） ==========
+  const DIAMOND_STROKE_WIDTH = 4.5;
+  const DIAMOND_STROKE_OPACITY = 0.92;
+  const DIAMOND_SEGMENT_COLORS = {
+    topTip: '#C49A45',      // 上尖端區段
+    bottomTip: '#8A7638',   // 下尖端區段
+    upperLeft: '#F3B6C6',   // 左上斜邊
+    lowerLeft: '#9EE2F5',   // 左下斜邊
+    upperRight: '#1DA1F2',  // 右上斜邊
+    lowerRight: '#E52521',  // 右下斜邊
+  };
+
   function isUprightTriangle(q, r) {
     const s = -q - r;
     return q <= CC_HALF_SIZE && r <= CC_HALF_SIZE && s <= CC_HALF_SIZE;
@@ -298,8 +310,6 @@
     return { width, height };
   }
 
-  // 讓菱形長軸（r 從 -8 到 +8，共 16 個 spacing*1.5 單位）撐滿可用高度，同時不超過左右可用寬度
-  // 讓菱形長軸（r 從 -8 到 +8，共 16 個 spacing*1.5 單位）撐滿可用高度，同時不超過左右可用寬度
   function getUniformScale(modeActive) {
     const { width, height } = getInnerBoardRect();
     const minSide = Math.min(width, height);
@@ -340,14 +350,102 @@
     return {
       x: (xPx / width) * 100,
       y: (yPx / height) * 100,
+      xPx,
+      yPx,
+      spacing,
       holeSize: Math.max(15, Math.min(BASE_HOLE_SIZE * scale, maxPieceByAxis * 1.06)),
       pieceSize: Math.max(14, Math.min(BASE_PIECE_SIZE * scale, maxPieceByAxis)),
     };
   }
 
+  function axialToLocalPx(q, r, modeActive, turn) {
+    const { width, height } = getInnerBoardRect();
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const scale = getUniformScale(modeActive);
+    const spacing = BASE_SPACING * scale;
+    const coord = modeActive && turn > 0 ? toUprightPlayerAxial(q, r, turn) : { q, r };
+    return {
+      x: centerX + spacing * Math.sqrt(3) * (coord.q + coord.r / 2),
+      y: centerY + spacing * 1.5 * coord.r,
+      spacing,
+    };
+  }
+
+  function renderDiamondOutline(corridorActive, turn) {
+    const svgEl = document.getElementById('cc-diamond-outline-svg');
+    if (!svgEl) return;
+
+    if (!corridorActive || !turn || turn <= 0) {
+      svgEl.innerHTML = '';
+      return;
+    }
+
+    const { width, height } = getInnerBoardRect();
+    svgEl.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+    // 以菱形走廊四個頂點與左右邊線分段（貼近洞孔外側偏移）
+    const pTop = axialToLocalPx(4, -8, true, turn);
+    const pBottom = axialToLocalPx(-4, 8, true, turn);
+    const pLeft = axialToLocalPx(-4, 0, true, turn);
+    const pRight = axialToLocalPx(4, 0, true, turn);
+
+    const pUpperLeftStart = axialToLocalPx(0, -4, true, turn);
+    const pLowerLeftEnd = axialToLocalPx(0, 4, true, turn);
+    const pUpperRightStart = axialToLocalPx(4, -4, true, turn);
+    const pLowerRightEnd = axialToLocalPx(-4, 4, true, turn);
+
+    const pad = Math.max(12, pTop.spacing * 0.72);
+    const shiftPoint = (pt, dx, dy) => ({ x: pt.x + dx, y: pt.y + dy });
+
+    const topApex = shiftPoint(pTop, 0, -pad);
+    const bottomApex = shiftPoint(pBottom, 0, pad);
+    const leftApex = shiftPoint(pLeft, -pad * 1.1, 0);
+    const rightApex = shiftPoint(pRight, pad * 1.1, 0);
+
+    const ulStart = shiftPoint(pUpperLeftStart, -pad * 0.85, -pad * 0.25);
+    const llEnd = shiftPoint(pLowerLeftEnd, -pad * 0.85, pad * 0.25);
+    const urStart = shiftPoint(pUpperRightStart, pad * 0.85, -pad * 0.25);
+    const lrEnd = shiftPoint(pLowerRightEnd, pad * 0.85, pad * 0.25);
+
+    const segments = [
+      { a: topApex, b: ulStart, color: DIAMOND_SEGMENT_COLORS.topTip },
+      { a: topApex, b: urStart, color: DIAMOND_SEGMENT_COLORS.topTip },
+      { a: ulStart, b: leftApex, color: DIAMOND_SEGMENT_COLORS.upperLeft },
+      { a: leftApex, b: llEnd, color: DIAMOND_SEGMENT_COLORS.lowerLeft },
+      { a: urStart, b: rightApex, color: DIAMOND_SEGMENT_COLORS.upperRight },
+      { a: rightApex, b: lrEnd, color: DIAMOND_SEGMENT_COLORS.lowerRight },
+      { a: llEnd, b: bottomApex, color: DIAMOND_SEGMENT_COLORS.bottomTip },
+      { a: lrEnd, b: bottomApex, color: DIAMOND_SEGMENT_COLORS.bottomTip },
+    ];
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const frag = document.createDocumentFragment();
+
+    for (const seg of segments) {
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', seg.a.x.toFixed(1));
+      line.setAttribute('y1', seg.a.y.toFixed(1));
+      line.setAttribute('x2', seg.b.x.toFixed(1));
+      line.setAttribute('y2', seg.b.y.toFixed(1));
+      line.setAttribute('stroke', seg.color);
+      line.setAttribute('stroke-width', String(DIAMOND_STROKE_WIDTH));
+      line.setAttribute('stroke-opacity', String(DIAMOND_STROKE_OPACITY));
+      line.setAttribute('stroke-linecap', 'round');
+      frag.appendChild(line);
+    }
+
+    svgEl.innerHTML = '';
+    svgEl.appendChild(frag);
+  }
+
   function renderBoardDOM() {
     const boardEl = document.getElementById('cc-board-inner') || document.getElementById('cc-board');
     if (!boardEl) return;
+
+    const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svgEl.id = 'cc-diamond-outline-svg';
+    svgEl.setAttribute('class', 'cc-diamond-outline-svg');
 
     const holesFrag = document.createDocumentFragment();
     const piecesFrag = document.createDocumentFragment();
@@ -395,6 +493,7 @@
     }
 
     boardEl.innerHTML = '';
+    boardEl.appendChild(svgEl);
     boardEl.appendChild(holesFrag);
     boardEl.appendChild(piecesFrag);
   }
@@ -703,6 +802,7 @@
 
     const corridorActive = isMobileFocusActive() && canOperate && currentTurn > 0;
     syncDesktopDiscSize(corridorActive);
+    renderDiamondOutline(corridorActive, currentTurn);
 
     document.querySelectorAll('#cc-board .cc-hole').forEach(el => {
       const key = el.dataset.key;
