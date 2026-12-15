@@ -190,6 +190,38 @@
     </div>
   </div>
 
+  <script>
+    (() => {
+      const helpModal = document.getElementById('cc-help-modal');
+      const openBtn = document.getElementById('cc-open-help-btn');
+      const closeBtn = document.getElementById('cc-close-help-btn');
+      if (!helpModal || !openBtn || !closeBtn) return;
+
+      function setHelpVisible(show) {
+        helpModal.classList.toggle('show', show);
+        helpModal.setAttribute('aria-hidden', show ? 'false' : 'true');
+      }
+
+      openBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setHelpVisible(true);
+      });
+
+      closeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setHelpVisible(false);
+      });
+
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) {
+          setHelpVisible(false);
+        }
+      });
+    })();
+  </script>
+
   <!-- 暗棋開局設定視窗 -->
   <div id="bq-setup-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-box">
