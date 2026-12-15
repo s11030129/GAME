@@ -138,14 +138,21 @@ body {
 .top-bar {
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }
 
+.cc-top-right-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
 .section-title {
   margin: 0;
-  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
   text-align: center;
 }
 
@@ -282,7 +289,7 @@ body {
   background: #334155;
 }
 
-/* ========== 跳棋：桌機版正圓形與外圍配置 ========== */
+/* ========== 跳棋：桌機版正圓形與角落配置 ========== */
 .cc-board-wrapper {
   position: relative;
   width: 100%;
@@ -404,8 +411,8 @@ body {
 
 .game-view.active .cc-board-disc {
   position: relative;
-  width: 560px;
-  height: 560px;
+  width: 640px;
+  height: 640px;
   margin: auto;
   background: var(--bg-board);
   border-radius: 50%;
@@ -720,29 +727,113 @@ body {
   background: #334155;
 }
 
-.game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .top-bar {
-  position: relative;
-  z-index: 20;
+/* 電腦版（非 mobile 模式且大於 640px）角落配置 */
+@media (min-width: 641px) {
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-top {
+    position: static;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-title-desktop {
+    position: fixed;
+    top: 14px;
+    left: 18px;
+    z-index: 20;
+    text-align: left;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-top-right-actions {
+    position: fixed;
+    top: 14px;
+    right: 18px;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-hud-stack {
+    position: fixed;
+    top: 56px;
+    left: 18px;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-status {
+    position: fixed;
+    bottom: 58px;
+    left: 18px;
+    max-width: 300px;
+    text-align: left;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-bottom {
+    position: static;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) #cc-toggle-view-mode-btn {
+    position: fixed;
+    bottom: 14px;
+    left: 18px;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-btn-reset {
+    position: fixed;
+    bottom: 14px;
+    right: 18px;
+    z-index: 20;
+  }
 }
 
-.game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-title-desktop {
-  flex: 1;
+/* 若在桌機寬度手動切到「模式：電腦版」（viewMode === "desktop"）也套用角落配置 */
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-board-chrome-top {
+  position: static;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-title-desktop {
+  position: fixed;
+  top: 14px;
+  left: 18px;
+  z-index: 20;
   text-align: left;
 }
 
-.game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-hud-stack {
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-top-right-actions {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 20;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-hud-stack {
   position: fixed;
   top: 56px;
   left: 18px;
   z-index: 20;
 }
 
-.game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-status {
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-status {
   position: fixed;
   bottom: 58px;
   left: 18px;
-  max-width: 340px;
+  max-width: 300px;
   text-align: left;
+  z-index: 20;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-board-chrome-bottom {
+  position: static;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] #cc-toggle-view-mode-btn {
+  position: fixed;
+  bottom: 14px;
+  left: 18px;
+  z-index: 20;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-btn-reset {
+  position: fixed;
+  bottom: 14px;
+  right: 18px;
   z-index: 20;
 }
 
@@ -803,8 +894,7 @@ body {
   pointer-events: auto;
 }
 
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar > div:last-child {
-  display: flex;
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-top-right-actions {
   flex-direction: column-reverse;
   align-items: flex-end;
   gap: 6px;
@@ -842,13 +932,34 @@ body {
   bottom: 12px;
   width: auto;
   z-index: 20;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "overview ."
+    "mode reset";
+  gap: 8px;
+  align-items: end;
   pointer-events: none;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls button {
   pointer-events: auto;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
+  display: inline-block;
+  grid-area: overview;
+  justify-self: start;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-view-mode-btn {
+  grid-area: mode;
+  justify-self: start;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-btn-reset {
+  grid-area: reset;
+  justify-self: end;
 }
 
 .cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
@@ -913,8 +1024,7 @@ body {
     pointer-events: auto;
   }
 
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar > div:last-child {
-    display: flex;
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-top-right-actions {
     flex-direction: column-reverse;
     align-items: flex-end;
     gap: 6px;
@@ -952,13 +1062,34 @@ body {
     bottom: 12px;
     width: auto;
     z-index: 20;
-    justify-content: space-between;
-    align-items: center;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      "overview ."
+      "mode reset";
+    gap: 8px;
+    align-items: end;
     pointer-events: none;
   }
 
   .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls button {
     pointer-events: auto;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
+    display: inline-block;
+    grid-area: overview;
+    justify-self: start;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-view-mode-btn {
+    grid-area: mode;
+    justify-self: start;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-btn-reset {
+    grid-area: reset;
+    justify-self: end;
   }
 
   .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
@@ -967,41 +1098,11 @@ body {
   }
 }
 
-/* ========== 手機／窄版：觀看全局（全盤地圖）填滿螢幕、無外框與純閱覽樣式 ========== */
+/* ========== 觀看全局（全盤地圖）填滿螢幕、無外框與純閱覽樣式 ========== */
 #cc-toggle-overview-btn {
   display: none;
 }
 
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
-  display: inline-block;
-}
-
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-areas:
-    "overview ."
-    "mode reset";
-  gap: 8px;
-  align-items: end;
-}
-
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
-  grid-area: overview;
-  justify-self: start;
-}
-
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-view-mode-btn {
-  grid-area: mode;
-  justify-self: start;
-}
-
-.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-btn-reset {
-  grid-area: reset;
-  justify-self: end;
-}
-
-/* 觀看全局時：棋盤填滿整個手機視窗、去除外框與圓盤邊框、隱藏菱形外框 */
 .game-view.active .cc-board-wrapper.is-overview-map .cc-board-disc,
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"].is-overview-map .cc-board-disc {
   position: fixed !important;
@@ -1038,7 +1139,6 @@ body {
   transform: translate(-50%, -50%);
 }
 
-/* 觀看全局時移除當前回合的橘色棋子提示框 */
 .game-view.active .cc-board-wrapper.is-overview-map[data-turn="red"] .cc-piece[data-piece="red"],
 .game-view.active .cc-board-wrapper.is-overview-map[data-turn="yellow"] .cc-piece[data-piece="yellow"],
 .game-view.active .cc-board-wrapper.is-overview-map[data-turn="blue"] .cc-piece[data-piece="blue"] {
@@ -1052,37 +1152,6 @@ body {
 
 .game-view.active .cc-board-wrapper.is-overview-map[data-turn="blue"] .cc-piece[data-piece="blue"] {
   border: 1.5px solid #0E275E;
-}
-
-@media (max-width: 640px) {
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
-    display: inline-block;
-  }
-
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-areas:
-      "overview ."
-      "mode reset";
-    gap: 8px;
-    align-items: end;
-  }
-
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
-    grid-area: overview;
-    justify-self: start;
-  }
-
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-view-mode-btn {
-    grid-area: mode;
-    justify-self: start;
-  }
-
-  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-btn-reset {
-    grid-area: reset;
-    justify-self: end;
-  }
 }
 
 /* ========== 暗棋樣式（bq- 前綴） ========== */
