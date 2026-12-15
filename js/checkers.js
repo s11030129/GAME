@@ -272,11 +272,11 @@
     return board;
   }
 
-  function syncDesktopDiscSize(modeActive) {
+  function syncDesktopDiscSize(modeActive, overviewActive = false) {
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
     if (!discEl) return;
 
-    if (modeActive) {
+    if (modeActive || (isMobileFocusActive() && overviewActive)) {
       discEl.style.width = '';
       discEl.style.height = '';
       return;
@@ -297,6 +297,13 @@
   }
 
   function getInnerBoardRect() {
+    if (isMobileFocusActive() && overviewMapActive) {
+      const wrapper = document.getElementById('cc-boardWrapper');
+      const w = (wrapper && wrapper.clientWidth) || window.innerWidth || 360;
+      const h = (wrapper && wrapper.clientHeight) || window.innerHeight || 640;
+      return { width: w, height: h };
+    }
+
     const innerEl = document.getElementById('cc-board-inner');
     const discEl = document.querySelector('#cc-boardWrapper .cc-board-disc');
 
@@ -317,17 +324,20 @@
     const minSide = Math.min(width, height);
 
     if (overviewActive) {
-      const topSafe = Math.max(150, height * 0.25);
-      const bottomSafe = Math.max(115, height * 0.19);
-      const sideSafe = 24;
+      // 完整六芒星在軸向座標中：
+      // 水平最大跨度約 12 * spacing（q + r/2 從 -6 到 +6，乘 sqrt(3)）
+      // 垂直最大跨度約 24 * spacing（r 從 -8 到 +8，乘 1.5 = 24）
+      const topSafe = Math.max(175, height * 0.28);
+      const bottomSafe = Math.max(125, height * 0.21);
+      const sideSafe = 18;
 
-      const availW = Math.max(140, width - sideSafe * 2);
-      const availH = Math.max(160, height - topSafe - bottomSafe);
+      const availW = Math.max(120, width - sideSafe * 2);
+      const availH = Math.max(140, height - topSafe - bottomSafe);
 
-      const scaleByWidth = availW / (BASE_SPACING * 6 * Math.sqrt(3) + BASE_HOLE_SIZE);
+      const scaleByWidth = availW / (BASE_SPACING * 6 * Math.sqrt(3) * 2 + BASE_HOLE_SIZE);
       const scaleByHeight = availH / (BASE_SPACING * 8 * 1.5 * 2 + BASE_HOLE_SIZE);
 
-      return Math.max(0.28, Math.min(scaleByWidth, scaleByHeight, minSide / BASE_DISC_SIZE));
+      return Math.max(0.24, Math.min(scaleByWidth, scaleByHeight, minSide / BASE_DISC_SIZE));
     }
 
     if (!modeActive) {
@@ -349,10 +359,8 @@
   function computeCellLayout(q, r, modeActive, turn, overviewActive = false) {
     const { width, height } = getInnerBoardRect();
 
-    const topSafe = overviewActive ? Math.max(150, height * 0.25) : 0;
-    const bottomSafe = overviewActive ? Math.max(115, height * 0.19) : 0;
     const centerX = width / 2;
-    const centerY = overviewActive ? topSafe + (height - topSafe - bottomSafe) / 2 : height / 2;
+    const centerY = height / 2;
 
     const scale = getUniformScale(modeActive, overviewActive);
     const spacing = BASE_SPACING * scale;
@@ -372,8 +380,8 @@
       xPx,
       yPx,
       spacing,
-      holeSize: Math.max(12, Math.min(BASE_HOLE_SIZE * scale, maxPieceByAxis * 1.06)),
-      pieceSize: Math.max(11, Math.min(BASE_PIECE_SIZE * scale, maxPieceByAxis)),
+      holeSize: Math.max(11, Math.min(BASE_HOLE_SIZE * scale, maxPieceByAxis * 1.06)),
+      pieceSize: Math.max(10, Math.min(BASE_PIECE_SIZE * scale, maxPieceByAxis)),
     };
   }
 
@@ -915,7 +923,7 @@
     const targetSet = new Set(targets);
 
     const corridorActive = isMobileFocusActive() && !overviewActive && !gameEnded && !awaitingSecondRoundModal && currentTurn > 0;
-    syncDesktopDiscSize(corridorActive);
+    syncDesktopDiscSize(corridorActive, overviewActive);
     renderDiamondOutline(corridorActive, currentTurn);
 
     document.querySelectorAll('#cc-board .cc-hole').forEach(el => {
