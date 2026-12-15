@@ -967,7 +967,7 @@ body {
   }
 }
 
-/* ========== 手機／窄版：觀看全局（全盤地圖）按鈕與純閱覽樣式 ========== */
+/* ========== 手機／窄版：觀看全局（全盤地圖）填滿螢幕、無外框與純閱覽樣式 ========== */
 #cc-toggle-overview-btn {
   display: none;
 }
@@ -999,6 +999,29 @@ body {
 .game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-btn-reset {
   grid-area: reset;
   justify-self: end;
+}
+
+/* 觀看全局時：棋盤填滿整個手機視窗、去除外框與圓盤邊框、隱藏菱形外框 */
+.game-view.active .cc-board-wrapper.is-overview-map .cc-board-disc,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"].is-overview-map .cc-board-disc {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: var(--bg-board) !important;
+  z-index: 1;
+}
+
+.game-view.active .cc-board-wrapper.is-overview-map .cc-board-inner {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
 }
 
 .cc-board-wrapper.is-overview-map .cc-diamond-outline-svg {
