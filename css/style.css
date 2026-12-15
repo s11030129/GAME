@@ -145,7 +145,7 @@ body {
 
 .cc-top-right-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: flex-end;
   gap: 6px;
 }
