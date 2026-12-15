@@ -285,12 +285,13 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 720;
 
-    const sideMargin = vw >= 1024 ? 360 : 80;
-    const topBottomMargin = 148;
+    // 角落按鈕移至邊角後，中央可容納更大的棋盤直徑
+    const sideMargin = vw >= 1024 ? 250 : 64;
+    const topBottomMargin = 52;
 
     const availW = Math.max(240, vw - sideMargin);
     const availH = Math.max(240, vh - topBottomMargin);
-    const size = Math.floor(Math.min(availW, availH, 760));
+    const size = Math.floor(Math.min(availW, availH, 920));
 
     discEl.style.width = `${size}px`;
     discEl.style.height = `${size}px`;
@@ -324,9 +325,6 @@
     const minSide = Math.min(width, height);
 
     if (overviewActive) {
-      // 完整六芒星在軸向座標中：
-      // 水平最大跨度約 12 * spacing（q + r/2 從 -6 到 +6，乘 sqrt(3)）
-      // 垂直最大跨度約 24 * spacing（r 從 -8 到 +8，乘 1.5 = 24）
       const topSafe = Math.max(175, height * 0.28);
       const bottomSafe = Math.max(125, height * 0.21);
       const sideSafe = 18;
@@ -596,7 +594,6 @@
     viewMode = 'auto';
   }
 
-  // 手機版「觀看全局（全盤地圖）」狀態：true 時顯示完整六芒星且禁止操作／無操作提示
   let overviewMapActive = false;
 
   let boardState = {};
