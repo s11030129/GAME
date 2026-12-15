@@ -727,10 +727,16 @@ body {
   background: #334155;
 }
 
-/* 電腦版（非 mobile 模式且大於 640px）角落配置 */
+/* ========== 電腦版角落配置（桌機寬度 > 640px 且非 mobile 模式，或手動選 desktop 模式） ========== */
 @media (min-width: 641px) {
-  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-top {
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-top,
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-bottom {
     position: static;
+    width: auto;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-controls {
+    display: block;
   }
 
   .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-title-desktop {
@@ -764,10 +770,6 @@ body {
     z-index: 20;
   }
 
-  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-bottom {
-    position: static;
-  }
-
   .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) #cc-toggle-view-mode-btn {
     position: fixed;
     bottom: 14px;
@@ -783,9 +785,14 @@ body {
   }
 }
 
-/* 若在桌機寬度手動切到「模式：電腦版」（viewMode === "desktop"）也套用角落配置 */
-.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-board-chrome-top {
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-board-chrome-top,
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-board-chrome-bottom {
   position: static;
+  width: auto;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-controls {
+  display: block;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-title-desktop {
@@ -817,10 +824,6 @@ body {
   max-width: 300px;
   text-align: left;
   z-index: 20;
-}
-
-.game-view.active .cc-board-wrapper[data-view-mode="desktop"] .cc-board-chrome-bottom {
-  position: static;
 }
 
 .game-view.active .cc-board-wrapper[data-view-mode="desktop"] #cc-toggle-view-mode-btn {
