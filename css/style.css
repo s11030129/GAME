@@ -1550,15 +1550,6 @@ body {
   cursor: default;
 }
 
-.bq-cell.empty::after {
-  content: "";
-  width: 24%;
-  height: 24%;
-  border-radius: 50%;
-  background: rgba(65, 40, 18, 0.24);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
-}
-
 .bq-cell.selected {
   z-index: 5;
 }
@@ -1570,22 +1561,31 @@ body {
 
 @keyframes bqDarkPieceReveal {
   0% {
-    transform: scale(0.85) rotateY(90deg);
+    transform: scale(0.86) rotateY(90deg);
     box-shadow: 0 0 0 0 rgba(255, 196, 0, 0.9);
   }
   60% {
-    transform: scale(1.14) rotateY(0deg);
-    box-shadow: 0 0 18px 6px rgba(255, 196, 0, 0.85);
+    transform: scale(1.12) rotateY(0deg);
+    box-shadow: 0 0 16px 5px rgba(255, 196, 0, 0.82);
   }
   100% {
-    transform: scale(1.06) rotateY(0deg);
-    box-shadow: 0 0 12px 3px rgba(255, 196, 0, 0.65);
+    transform: scale(1.04) rotateY(0deg);
+    box-shadow: 0 0 10px 2px rgba(255, 196, 0, 0.55);
   }
 }
 
+/* 僅對圓形棋子（::before）與字體做翻轉高亮，不影響方形格子本體 */
 .bq-cell.dark-flipping {
-  animation: bqDarkPieceReveal 0.42s ease-out forwards;
   z-index: 12;
+}
+
+.bq-cell.dark-flipping::before {
+  animation: bqDarkPieceReveal 0.42s ease-out forwards;
+  border-color: #ff9900;
+}
+
+.bq-cell.dark-flipping .bq-piece-text {
+  animation: bqDarkPieceReveal 0.42s ease-out forwards;
 }
 
 .bq-actions {
