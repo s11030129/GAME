@@ -285,7 +285,6 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 720;
 
-    // 角落按鈕移至邊角後，中央可容納更大的棋盤直徑
     const sideMargin = vw >= 1024 ? 250 : 64;
     const topBottomMargin = 52;
 
@@ -690,6 +689,12 @@
   function updateOverviewButtonUI() {
     const btn = document.getElementById('cc-toggle-overview-btn');
     if (!btn) return;
+    if (gameEnded) {
+      btn.style.display = 'none';
+      btn.classList.remove('is-active-mode');
+      return;
+    }
+    btn.style.display = '';
     if (overviewMapActive) {
       btn.textContent = '返回菱形';
       btn.classList.add('is-active-mode');
@@ -700,6 +705,7 @@
   }
 
   function toggleOverviewMap() {
+    if (gameEnded) return;
     overviewMapActive = !overviewMapActive;
     updateOverviewButtonUI();
     renderBoard();
@@ -826,11 +832,10 @@
     chainPos = null;
     chainVisited = {};
 
-    // 手機版結算時（按繼續觀看殘局）直接切到與「觀看全局」相同的全盤視圖
     if (isMobileFocusActive()) {
       overviewMapActive = true;
-      updateOverviewButtonUI();
     }
+    updateOverviewButtonUI();
 
     renderBoard();
 
@@ -896,6 +901,7 @@
     }
 
     renderTurnAndGoalHUD();
+    updateOverviewButtonUI();
 
     const statusBar = document.getElementById('cc-statusBar');
     if (statusBar) {
