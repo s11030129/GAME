@@ -138,15 +138,16 @@
 
       if (piece === null) {
         cell.classList.add('empty');
-        cell.innerText = '';
         cell.setAttribute('aria-label', '空格');
       } else if (!piece.revealed) {
         cell.classList.add('covered');
-        cell.innerText = '';
         cell.setAttribute('aria-label', '未翻開的棋子');
       } else {
         cell.classList.add('revealed', piece.color);
-        cell.innerText = piece.type;
+        const label = document.createElement('span');
+        label.className = 'bq-piece-text';
+        label.textContent = piece.type;
+        cell.appendChild(label);
         cell.setAttribute('aria-label', `${piece.color === 'red' ? '紅方' : '黑方'}${piece.type}`);
       }
 
