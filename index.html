@@ -200,7 +200,8 @@
 
   <!-- 暗棋開局設定視窗 -->
   <div id="bq-setup-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-box">
+    <div class="modal-box cc-setup-modal-box">
+      <button type="button" id="bq-open-help-btn" class="cc-help-circle-btn" aria-label="暗棋規則說明" title="暗棋規則說明">?</button>
       <h3>中國象棋暗棋 — 開局設定</h3>
       <div class="modal-form-group">
         <label class="check-row">
@@ -220,6 +221,33 @@
       <div class="modal-actions">
         <button type="button" id="bq-setup-cancel" class="modal-btn modal-btn-muted">取消</button>
         <button type="button" id="bq-setup-confirm" class="modal-btn modal-btn-primary">開始對局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暗棋規則說明視窗 -->
+  <div id="bq-help-modal" class="modal-backdrop cc-help-backdrop" aria-hidden="true">
+    <div class="modal-box cc-help-modal-box" role="dialog" aria-modal="true" aria-labelledby="bq-help-title">
+      <button type="button" id="bq-close-help-btn" class="cc-close-cross-btn" aria-label="關閉規則說明" title="返回開局設定">✕</button>
+      <h4 id="bq-help-title" class="cc-rule-heading">暗棋規則</h4>
+
+      <div class="cc-rule-body">
+        <div class="cc-rule-block">
+          <span class="cc-rule-label">獲勝條件：</span>
+          <span class="cc-rule-text">先將對方所有棋子吃光者獲勝。</span>
+        </div>
+        <div class="cc-rule-block">
+          <span class="cc-rule-label">大小順序：</span>
+          <span class="cc-rule-text">帥／將 &gt; 仕／士 &gt; 相／象 &gt; 車 &gt; 馬 &gt; 炮／包 &gt; 兵／卒（兵／卒可吃帥／將，帥／將不能吃兵／卒）。</span>
+        </div>
+        <div class="cc-rule-block">
+          <span class="cc-rule-label">高亮提示：</span>
+          <span class="cc-rule-text">選取棋子後，<strong>綠色虛線</strong>為可移動空格、<strong>紅框</strong>為可吃明棋、<strong>金框</strong>為可暗吃／盲狙的暗棋。</span>
+        </div>
+        <div class="cc-rule-block">
+          <span class="cc-rule-label">暗吃規則：</span>
+          <span class="cc-rule-text">開啟暗吃時可翻開並嘗試吃掉暗棋；若翻到己方棋子，會暴露位置並立即換手。</span>
+        </div>
       </div>
     </div>
   </div>
@@ -263,11 +291,11 @@
       if (window.__ccHelpModalBound) return;
       window.__ccHelpModalBound = true;
 
-      function setHelpVisible(show) {
-        const helpModal = document.getElementById('cc-help-modal');
-        if (!helpModal) return;
-        helpModal.classList.toggle('show', show);
-        helpModal.setAttribute('aria-hidden', show ? 'false' : 'true');
+      function setModalVisible(id, show) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.toggle('show', show);
+        modal.setAttribute('aria-hidden', show ? 'false' : 'true');
       }
 
       function handleDelegatedAction(event) {
@@ -277,21 +305,32 @@
         if (target.closest('#cc-open-help-btn')) {
           event.preventDefault();
           event.stopPropagation();
-          setHelpVisible(true);
+          setModalVisible('cc-help-modal', true);
           return;
         }
-
         if (target.closest('#cc-close-help-btn')) {
           event.preventDefault();
           event.stopPropagation();
-          setHelpVisible(false);
+          setModalVisible('cc-help-modal', false);
+          return;
+        }
+        if (target.closest('#bq-open-help-btn')) {
+          event.preventDefault();
+          event.stopPropagation();
+          setModalVisible('bq-help-modal', true);
+          return;
+        }
+        if (target.closest('#bq-close-help-btn')) {
+          event.preventDefault();
+          event.stopPropagation();
+          setModalVisible('bq-help-modal', false);
           return;
         }
 
-        const helpModal = document.getElementById('cc-help-modal');
-        if (helpModal && event.target === helpModal) {
-          setHelpVisible(false);
-        }
+        const ccHelp = document.getElementById('cc-help-modal');
+        if (ccHelp && event.target === ccHelp) setModalVisible('cc-help-modal', false);
+        const bqHelp = document.getElementById('bq-help-modal');
+        if (bqHelp && event.target === bqHelp) setModalVisible('bq-help-modal', false);
       }
 
       document.addEventListener('pointerdown', handleDelegatedAction, true);
