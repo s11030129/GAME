@@ -499,6 +499,21 @@ body {
   box-shadow: 0 0 6px rgba(52, 211, 153, 0.28);
 }
 
+.cc-mini-hole.is-red-zone {
+  background: var(--goal-pink);
+  border: 1.5px solid var(--goal-pink-ring);
+}
+
+.cc-mini-hole.is-yellow-zone {
+  background: var(--goal-yellow);
+  border: 1.5px solid var(--goal-yellow-ring);
+}
+
+.cc-mini-hole.is-blue-zone {
+  background: var(--goal-blue);
+  border: 1.5px solid var(--goal-blue-ring);
+}
+
 /* ========== 跳棋：基礎樣式 ========== */
 .cc-board-wrapper {
   position: relative;
@@ -704,34 +719,82 @@ body {
   filter: brightness(0.95);
 }
 
+.cc-board-wrapper[data-turn="red"] .cc-hole[data-zone="white"] {
+  filter: brightness(1.0);
+}
+
+.cc-board-wrapper[data-turn="yellow"] .cc-hole[data-zone="white"] {
+  filter: brightness(0.9);
+}
+
+.cc-board-wrapper[data-turn="blue"] .cc-hole[data-zone="white"] {
+  filter: brightness(0.95);
+}
+
 .cc-hole[data-zone="start-pink"] {
   background: var(--start-pink);
   border-color: var(--start-pink-ring);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(24, 30, 41, 0.28);
 }
 
 .cc-hole[data-zone="start-yellow"] {
   background: var(--start-yellow);
   border-color: var(--start-yellow-ring);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(24, 30, 41, 0.28);
 }
 
 .cc-hole[data-zone="start-blue"] {
   background: var(--start-blue);
   border-color: var(--start-blue-ring);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(24, 30, 41, 0.28);
 }
 
 .cc-hole[data-zone="goal-pink"] {
   background: var(--goal-pink);
   border: 1.5px dashed var(--goal-pink-ring);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(24, 30, 41, 0.25);
 }
 
 .cc-hole[data-zone="goal-yellow"] {
   background: var(--goal-yellow);
   border: 1.5px dashed var(--goal-yellow-ring);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(24, 30, 41, 0.25);
 }
 
 .cc-hole[data-zone="goal-blue"] {
   background: var(--goal-blue);
   border: 1.5px dashed var(--goal-blue-ring);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(24, 30, 41, 0.25);
+}
+
+.cc-board-wrapper[data-turn="red"] .cc-hole[data-zone="goal-pink"] {
+  background: #C48297;
+  border: 1.5px solid #FDA4AF;
+  box-shadow: 0 0 0 1.5px rgba(251, 113, 133, 0.35);
+}
+
+.cc-board-wrapper[data-turn="yellow"] .cc-hole[data-zone="goal-yellow"] {
+  background: #C6A85E;
+  border: 1.5px solid #FDE047;
+  box-shadow: 0 0 0 1.5px rgba(250, 204, 21, 0.35);
+}
+
+.cc-board-wrapper[data-turn="blue"] .cc-hole[data-zone="goal-blue"] {
+  background: #779EC7;
+  border: 1.5px solid #93C5FD;
+  box-shadow: 0 0 0 1.5px rgba(96, 165, 250, 0.35);
+}
+
+.cc-board-wrapper[data-turn="red"] .cc-hole[data-zone="start-pink"] {
+  border-color: rgba(252, 165, 165, 0.55);
+}
+
+.cc-board-wrapper[data-turn="yellow"] .cc-hole[data-zone="start-yellow"] {
+  border-color: rgba(253, 224, 71, 0.55);
+}
+
+.cc-board-wrapper[data-turn="blue"] .cc-hole[data-zone="start-blue"] {
+  border-color: rgba(147, 197, 253, 0.55);
 }
 
 .cc-hole[data-origin="true"]::after {
@@ -763,6 +826,11 @@ body {
   cursor: pointer;
   transform: translate(-50%, -50%);
   z-index: 2;
+  opacity: 1;
+  filter: none;
+  mix-blend-mode: normal;
+  isolation: isolate;
+  transition: opacity 0.18s ease, transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .cc-piece[data-piece="red"],
@@ -774,16 +842,44 @@ body {
 .cc-piece[data-piece="red"] {
   background: radial-gradient(circle at 30% 28%, #FF787A 0%, #DF2E32 66%, #7D1417 100%);
   border: 1.5px solid #680E10;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.55);
 }
 
 .cc-piece[data-piece="yellow"] {
   background: radial-gradient(circle at 28% 26%, #FFF875 0%, #FFF200 62%, #B5A300 100%);
   border: 1.5px solid #756700;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
 }
 
 .cc-piece[data-piece="blue"] {
   background: radial-gradient(circle at 30% 28%, #73A7FF 0%, #2563EB 66%, #12337A 100%);
   border: 1.5px solid #0E275E;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.55);
+}
+
+.cc-board-wrapper[data-turn="red"] .cc-piece[data-piece="red"],
+.cc-board-wrapper[data-turn="yellow"] .cc-piece[data-piece="yellow"],
+.cc-board-wrapper[data-turn="blue"] .cc-piece[data-piece="blue"] {
+  border: 2px solid #FF922B;
+  box-shadow: 0 0 0 1.5px rgba(255, 146, 43, 0.65), 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.cc-board-wrapper[data-turn="red"] .cc-piece[data-piece="yellow"],
+.cc-board-wrapper[data-turn="blue"] .cc-piece[data-piece="yellow"] {
+  opacity: 1;
+  background: radial-gradient(circle at 28% 26%, #E2D600 0%, #B3A900 64%, #767000 100%);
+}
+
+.cc-board-wrapper[data-turn="yellow"] .cc-piece[data-piece="red"],
+.cc-board-wrapper[data-turn="blue"] .cc-piece[data-piece="red"] {
+  opacity: 1;
+  background: radial-gradient(circle at 30% 28%, #D45254 0%, #A62426 68%, #611012 100%);
+}
+
+.cc-board-wrapper[data-turn="red"] .cc-piece[data-piece="blue"],
+.cc-board-wrapper[data-turn="yellow"] .cc-piece[data-piece="blue"] {
+  opacity: 1;
+  background: radial-gradient(circle at 30% 28%, #4D81DA 0%, #1D4EC4 68%, #0E2661 100%);
 }
 
 .cc-piece[data-selected="true"] {
@@ -799,7 +895,9 @@ body {
   line-height: 1;
   font-weight: bold;
   color: #FFFFFF;
+  text-shadow: 0 0 2px #000, 0 0 3px #000;
   pointer-events: none;
+  user-select: none;
 }
 
 .cc-board-wrapper.show-coords .cc-coord-label {
@@ -822,21 +920,330 @@ body {
   border: none;
   border-radius: 8px;
   cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.cc-action-btn:hover {
+  background: #1D4ED8;
 }
 
 .cc-action-btn.is-active-mode {
   background: #059669;
 }
 
+.cc-action-btn.is-active-mode:hover {
+  background: #047857;
+}
+
 .cc-btn-reset {
   background: #D97706;
+}
+
+.cc-btn-reset:hover {
+  background: #B45309;
 }
 
 .cc-btn-secondary {
   background: #475569;
 }
 
-/* ========== 觀看全局 ========== */
+.cc-btn-secondary:hover {
+  background: #334155;
+}
+
+/* ========== 電腦版角落配置（桌機寬度 > 640px 且非 mobile 模式） ========== */
+@media (min-width: 641px) {
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-top,
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-board-chrome-bottom {
+    position: static;
+    width: auto;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-controls {
+    display: block;
+    position: static;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-title-desktop {
+    position: fixed;
+    top: 14px;
+    left: 18px;
+    z-index: 20;
+    text-align: left;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-top-right-actions {
+    position: fixed;
+    top: 14px;
+    right: 18px;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-hud-stack {
+    position: fixed;
+    top: 56px;
+    left: 18px;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-status {
+    position: fixed;
+    bottom: 58px;
+    left: 18px;
+    max-width: 300px;
+    text-align: left;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) #cc-toggle-view-mode-btn {
+    position: fixed;
+    bottom: 14px;
+    left: 18px;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper:not([data-view-mode="mobile"]) .cc-btn-reset {
+    position: fixed;
+    bottom: 14px;
+    right: 18px;
+    z-index: 20;
+  }
+}
+
+/* ========== 手機版模式（[data-view-mode="mobile"]）：所有按鈕靠緊角落 ========== */
+#checkers-view.game-view.active:has(.cc-board-wrapper[data-view-mode="mobile"]) {
+  padding: 0;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  min-height: 0;
+  display: block;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-disc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: var(--bg-board);
+  z-index: 1;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-title-desktop,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-status,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-coords-btn,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls .cc-back-lobby-btn {
+  display: none;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-chrome-top,
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-board-chrome-bottom {
+  position: static;
+  width: auto;
+  z-index: auto;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .top-bar {
+  position: static;
+  width: auto;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-title-mobile {
+  display: block;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #F8FAFC;
+  text-align: left;
+  line-height: 1.2;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-top-right-actions {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-hud-stack {
+  position: fixed;
+  top: 48px;
+  left: 12px;
+  z-index: 20;
+  align-items: flex-start;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-controls {
+  display: block;
+  position: static;
+  width: auto;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-overview-btn {
+  display: inline-block;
+  position: fixed;
+  left: 12px;
+  bottom: 52px;
+  z-index: 20;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] #cc-toggle-view-mode-btn {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 20;
+}
+
+.game-view.active .cc-board-wrapper[data-view-mode="mobile"] .cc-btn-reset {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+}
+
+.cc-board-wrapper[data-view-mode="mobile"] .cc-hole[data-mobile-visible="false"],
+.cc-board-wrapper[data-view-mode="mobile"] .cc-piece[data-mobile-visible="false"] {
+  display: none !important;
+}
+
+/* ========== 窄螢幕自動模式（<= 640px 且 data-view-mode="auto"）：所有按鈕靠緊角落 ========== */
+@media (max-width: 640px) {
+  #checkers-view.game-view.active:has(.cc-board-wrapper[data-view-mode="auto"]) {
+    padding: 0;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    min-height: 0;
+    display: block;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-disc {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    background: var(--bg-board);
+    z-index: 1;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-title-desktop,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-status,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-coords-btn,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls .cc-back-lobby-btn {
+    display: none;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-top,
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-board-chrome-bottom {
+    position: static;
+    width: auto;
+    z-index: auto;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .top-bar {
+    position: static;
+    width: auto;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-title-mobile {
+    display: block;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 20;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #F8FAFC;
+    text-align: left;
+    line-height: 1.2;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-top-right-actions {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 20;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-hud-stack {
+    position: fixed;
+    top: 48px;
+    left: 12px;
+    z-index: 20;
+    align-items: flex-start;
+    gap: 5px;
+    pointer-events: none;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-controls {
+    display: block;
+    position: static;
+    width: auto;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-overview-btn {
+    display: inline-block;
+    position: fixed;
+    left: 12px;
+    bottom: 52px;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] #cc-toggle-view-mode-btn {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 20;
+  }
+
+  .game-view.active .cc-board-wrapper[data-view-mode="auto"] .cc-btn-reset {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 20;
+  }
+
+  .cc-board-wrapper[data-view-mode="auto"] .cc-hole[data-mobile-visible="false"],
+  .cc-board-wrapper[data-view-mode="auto"] .cc-piece[data-mobile-visible="false"] {
+    display: none !important;
+  }
+}
+
+/* ========== 觀看全局（全盤地圖）填滿螢幕、無外框與純閱覽樣式 ========== */
 #cc-toggle-overview-btn {
   display: none;
 }
@@ -847,14 +1254,49 @@ body {
   inset: 0 !important;
   width: 100vw !important;
   height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
   margin: 0 !important;
   border-radius: 0 !important;
   border: none !important;
+  box-shadow: none !important;
+  background: var(--bg-board) !important;
   z-index: 1;
+}
+
+.game-view.active .cc-board-wrapper.is-overview-map .cc-board-inner {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
 }
 
 .cc-board-wrapper.is-overview-map .cc-diamond-outline-svg {
   display: none !important;
+}
+
+.cc-board-wrapper.is-overview-map .cc-hole,
+.cc-board-wrapper.is-overview-map .cc-piece {
+  cursor: default;
+}
+
+.cc-board-wrapper.is-overview-map .cc-hole:hover,
+.cc-board-wrapper.is-overview-map .cc-piece:hover {
+  transform: translate(-50%, -50%);
+}
+
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="red"] .cc-piece[data-piece="red"],
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="yellow"] .cc-piece[data-piece="yellow"],
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="blue"] .cc-piece[data-piece="blue"] {
+  border: 1.5px solid #680E10;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.55);
+}
+
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="yellow"] .cc-piece[data-piece="yellow"] {
+  border: 1.5px solid #756700;
+}
+
+.game-view.active .cc-board-wrapper.is-overview-map[data-turn="blue"] .cc-piece[data-piece="blue"] {
+  border: 1.5px solid #0E275E;
 }
 
 /* ========== 暗棋樣式（bq- 前綴） ========== */
