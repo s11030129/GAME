@@ -825,6 +825,13 @@
     originKey = null;
     chainPos = null;
     chainVisited = {};
+
+    // 手機版結算時（按繼續觀看殘局）直接切到與「觀看全局」相同的全盤視圖
+    if (isMobileFocusActive()) {
+      overviewMapActive = true;
+      updateOverviewButtonUI();
+    }
+
     renderBoard();
 
     const ordered = [...winnerList];
@@ -1095,48 +1102,11 @@
     renderBoard();
   }
 
-  function bindHelpModalEvents() {
-    const helpModal = document.getElementById('cc-help-modal');
-    const openHelpBtn = document.getElementById('cc-open-help-btn');
-    const closeHelpBtn = document.getElementById('cc-close-help-btn');
-
-    if (!helpModal || !openHelpBtn || !closeHelpBtn) return;
-
-    function openHelpModal() {
-      helpModal.classList.add('show');
-      helpModal.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeHelpModal() {
-      helpModal.classList.remove('show');
-      helpModal.setAttribute('aria-hidden', 'true');
-    }
-
-    openHelpBtn.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      openHelpModal();
-    });
-
-    closeHelpBtn.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      closeHelpModal();
-    });
-
-    helpModal.addEventListener('click', event => {
-      if (event.target === helpModal) {
-        closeHelpModal();
-      }
-    });
-  }
-
   renderBoardDOM();
   updateOverviewButtonUI();
   updateViewModeButtonUI();
   renderTurnAndGoalHUD();
   renderBoard();
-  bindHelpModalEvents();
 
   const overviewBtn = document.getElementById('cc-toggle-overview-btn');
   if (overviewBtn) {
