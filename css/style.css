@@ -1387,6 +1387,12 @@ body {
   white-space: nowrap;
 }
 
+.bq-sub-hint {
+  font-size: 0.86rem;
+  font-weight: bold;
+  color: #5c4023;
+}
+
 .bq-notice-tag {
   display: inline-block;
   margin-right: 4px;
@@ -1449,10 +1455,11 @@ body {
   color: #1c1c1c;
 }
 
-/* 4x8 = 32 個正方形格線棋盤（固定深棕木框，格線約外框一半粗） */
+/* 4x8 = 32 個正方形格線棋盤（固定深棕木框，格線約外框一半粗，無空格凹槽） */
 .bq-board {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   gap: 0;
   padding: 0;
   background: #c59866;
@@ -1466,6 +1473,7 @@ body {
   position: relative;
   aspect-ratio: 1 / 1;
   width: 100%;
+  min-width: 0;
   border-radius: 0;
   display: flex;
   align-items: center;
@@ -1577,6 +1585,8 @@ body {
 /* 僅對圓形棋子（::before）與字體做翻轉高亮，不影響方形格子本體 */
 .bq-cell.dark-flipping {
   z-index: 12;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .bq-cell.dark-flipping::before {
