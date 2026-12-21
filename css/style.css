@@ -1387,12 +1387,6 @@ body {
   white-space: nowrap;
 }
 
-.bq-sub-hint {
-  font-size: 0.86rem;
-  font-weight: bold;
-  color: #5c4023;
-}
-
 .bq-notice-tag {
   display: inline-block;
   margin-right: 4px;
@@ -1615,6 +1609,74 @@ body {
 
 .bq-btn:hover {
   background: #442b14;
+}
+
+/* ========== 暗棋規則視窗迷你棋子樣式 ========== */
+.bq-rule-rank-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 2px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+  line-height: 1.9;
+}
+
+.bq-rule-subhead {
+  font-weight: bold;
+  color: #F8FAFC;
+  margin-top: 6px;
+}
+
+.bq-rule-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #E2E8F0;
+  line-height: 1.72;
+}
+
+.bq-mini-pair {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.bq-mini-piece {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-family: "BiauKai", "DFKai-SB", "標楷體", serif;
+  font-size: 0.96rem;
+  font-weight: bold;
+  line-height: 1;
+  background: radial-gradient(circle at 35% 28%, #fffdf8 0%, #efe2c8 68%, #d7c19c 100%);
+  border: 1.5px solid #7c5329;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.7), 0 1.5px 3px rgba(0, 0, 0, 0.35);
+  margin: 0 1px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.bq-mini-piece.black {
+  color: #1c1c1c;
+}
+
+.bq-mini-piece.red {
+  color: #c91f16;
+}
+
+.bq-rule-gt {
+  color: #94A3B8;
+  font-weight: bold;
+  font-size: 0.9rem;
+  margin: 0 2px;
 }
 
 @media (max-width: 640px) {
