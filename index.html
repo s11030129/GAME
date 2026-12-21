@@ -204,7 +204,8 @@
 
   <!-- 暗棋開局設定視窗 -->
   <div id="bq-setup-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-box">
+    <div class="modal-box cc-setup-modal-box">
+      <button type="button" id="bq-open-help-btn" class="cc-help-circle-btn" aria-label="暗棋規則說明" title="暗棋規則說明">?</button>
       <h3>中國象棋暗棋 — 開局設定</h3>
       <div class="modal-form-group">
         <label class="check-row">
@@ -224,6 +225,75 @@
       <div class="modal-actions">
         <button type="button" id="bq-setup-cancel" class="modal-btn modal-btn-muted">取消</button>
         <button type="button" id="bq-setup-confirm" class="modal-btn modal-btn-primary">開始對局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暗棋規則說明視窗 -->
+  <div id="bq-help-modal" class="modal-backdrop cc-help-backdrop" aria-hidden="true">
+    <div class="modal-box cc-help-modal-box" role="dialog" aria-modal="true" aria-labelledby="bq-help-title">
+      <button type="button" id="bq-close-help-btn" class="cc-close-cross-btn" aria-label="關閉規則說明" title="返回開局設定">✕</button>
+      <h4 id="bq-help-title" class="cc-rule-heading">暗棋規則</h4>
+
+      <div class="cc-rule-body">
+        <div class="cc-rule-block">
+          <span class="cc-rule-label">獲勝條件：</span>
+          <span class="cc-rule-text">先將對方所有棋子吃光者獲勝</span>
+        </div>
+
+        <div class="cc-rule-block">
+          <div class="cc-rule-label">吃子規則：</div>
+          <div class="cc-rule-text bq-rule-rank-row">
+            <span>大小順序：</span>
+            <span class="bq-mini-pair"><span class="bq-mini-piece black">將</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">帥</span></span>
+            <span class="bq-rule-gt">＞</span>
+            <span class="bq-mini-pair"><span class="bq-mini-piece black">士</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">仕</span></span>
+            <span class="bq-rule-gt">＞</span>
+            <span class="bq-mini-pair"><span class="bq-mini-piece black">象</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">相</span></span>
+            <span class="bq-rule-gt">＞</span>
+            <span class="bq-mini-pair"><span class="bq-mini-piece black">車</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">俥</span></span>
+            <span class="bq-rule-gt">＞</span>
+            <span class="bq-mini-pair"><span class="bq-mini-piece black">馬</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">傌</span></span>
+            <span class="bq-rule-gt">＞</span>
+            <span class="bq-mini-pair"><span class="bq-mini-piece black">包</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">炮</span></span>
+            <span class="bq-rule-gt">＞</span>
+            <span class="bq-mini-pair"><span class="bq-mini-piece black">卒</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">兵</span></span>
+            <span>。</span>
+          </div>
+
+          <div class="cc-rule-text bq-rule-subhead">特例：</div>
+          <ul class="bq-rule-list">
+            <li>
+              <span class="bq-mini-pair"><span class="bq-mini-piece black">卒</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">兵</span></span>
+              只可吃
+              <span class="bq-mini-pair"><span class="bq-mini-piece black">將</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">帥</span></span>；
+              <span class="bq-mini-pair"><span class="bq-mini-piece black">將</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">帥</span></span>
+              不可吃
+              <span class="bq-mini-pair"><span class="bq-mini-piece black">卒</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">兵</span></span>
+            </li>
+            <li>
+              <span class="bq-mini-pair"><span class="bq-mini-piece black">包</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">炮</span></span>：在同一直線上隔一顆棋子即可不依照大小順序吃掉任意棋子，但無法吃相鄰的棋子
+            </li>
+          </ul>
+        </div>
+
+        <div class="cc-rule-block">
+          <div class="cc-rule-label">移動規則：</div>
+          <div class="cc-rule-text">每回合選擇一顆己方棋子，進行以下一種操作：</div>
+          <ul class="bq-rule-list">
+            <li><strong>平移：</strong>往相鄰的四格空格移動</li>
+            <li><strong>吃子：</strong>依吃子規則吃掉一顆已翻開對方棋子</li>
+          </ul>
+        </div>
+
+        <div class="cc-rule-block">
+          <div class="cc-rule-label">特殊規則：</div>
+          <ul class="bq-rule-list">
+            <li><strong>連吃：</strong>依吃子規則成功吃掉對方棋子後，該棋子本回合可繼續吃子，直到無法再吃為止</li>
+            <li><strong>暗吃：</strong>可直接對未翻開的棋子發動吃子，若為對方棋子且符合吃子規則，視為成功吃掉；若為己方棋子，或為不符合吃子規則的對方棋子，則將該棋子翻開、攻擊方退回原位，並結束本回合</li>
+            <li><strong>連吃＆暗吃：</strong>可依吃子規則對已翻開或未翻開的棋子進行吃子，判定方式同「暗吃」；若吃子成功，可依「連吃」規則繼續行動</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
@@ -267,11 +337,11 @@
       if (window.__ccHelpModalBound) return;
       window.__ccHelpModalBound = true;
 
-      function setHelpVisible(show) {
-        const helpModal = document.getElementById('cc-help-modal');
-        if (!helpModal) return;
-        helpModal.classList.toggle('show', show);
-        helpModal.setAttribute('aria-hidden', show ? 'false' : 'true');
+      function setModalVisible(id, show) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.toggle('show', show);
+        modal.setAttribute('aria-hidden', show ? 'false' : 'true');
       }
 
       function handleDelegatedAction(event) {
@@ -281,21 +351,32 @@
         if (target.closest('#cc-open-help-btn')) {
           event.preventDefault();
           event.stopPropagation();
-          setHelpVisible(true);
+          setModalVisible('cc-help-modal', true);
           return;
         }
-
         if (target.closest('#cc-close-help-btn')) {
           event.preventDefault();
           event.stopPropagation();
-          setHelpVisible(false);
+          setModalVisible('cc-help-modal', false);
+          return;
+        }
+        if (target.closest('#bq-open-help-btn')) {
+          event.preventDefault();
+          event.stopPropagation();
+          setModalVisible('bq-help-modal', true);
+          return;
+        }
+        if (target.closest('#bq-close-help-btn')) {
+          event.preventDefault();
+          event.stopPropagation();
+          setModalVisible('bq-help-modal', false);
           return;
         }
 
-        const helpModal = document.getElementById('cc-help-modal');
-        if (helpModal && event.target === helpModal) {
-          setHelpVisible(false);
-        }
+        const ccHelp = document.getElementById('cc-help-modal');
+        if (ccHelp && event.target === ccHelp) setModalVisible('cc-help-modal', false);
+        const bqHelp = document.getElementById('bq-help-modal');
+        if (bqHelp && event.target === bqHelp) setModalVisible('bq-help-modal', false);
       }
 
       document.addEventListener('pointerdown', handleDelegatedAction, true);
