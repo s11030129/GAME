@@ -63,40 +63,42 @@
     rowEl.classList.toggle('hidden', !currentRules.showCaptured);
   }
 
-  function updateBoardTurnBorder() {
-    const boardEl = document.getElementById('bq-board');
-    if (!boardEl) return;
-    boardEl.classList.remove('turn-red', 'turn-black');
-    if (gameOver || !turn) return;
-    boardEl.classList.add(turn === 'red' ? 'turn-red' : 'turn-black');
+  function renderTurnBadge(mode, labelText) {
+    const dotClass = mode === 'red' ? 'is-red' : mode === 'black' ? 'is-black' : 'is-none';
+    const badgeClass = mode === 'red' ? 'is-red' : mode === 'black' ? 'is-black' : 'is-none';
+    return `
+      <span class="bq-turn-badge ${badgeClass}">
+        <span class="bq-turn-dot ${dotClass}"></span>
+        <span class="bq-turn-label">${labelText}</span>
+      </span>
+    `;
   }
 
   function updateStatusUI() {
     const statusEl = document.getElementById('bq-status-bar');
-    updateBoardTurnBorder();
     if (!statusEl || gameOver) return;
 
     if (isResolvingDarkCapture) {
-      statusEl.innerHTML = '暗吃翻開中，判定勝負...';
-      statusEl.style.color = '#8c5a32';
+      statusEl.innerHTML = `${renderTurnBadge(turn, '暗吃翻開中')} <span class="bq-sub-hint">判定勝負...</span>`;
       return;
     }
 
     const prefix = noticeMessage
-      ? `<span class="bq-notice-tag">${noticeMessage}</span> `
+      ? `<span class="bq-notice-tag">${noticeMessage}</span>`
       : '';
 
     if (turn === null) {
-      statusEl.innerHTML = `${prefix}請翻開第一顆棋子決定陣營`;
-      statusEl.style.color = '#2c241b';
+      statusEl.innerHTML = `${renderTurnBadge('none', '待翻開決定陣營')}${prefix}`;
     } else if (turn === 'red') {
-      statusEl.innerHTML = isConsecutiveCapturing
-        ? `${prefix}輪到玩家：<span style="color: #c91f16;">紅方（連吃中！點亮框目標繼續吃，或點自己結束回合）</span>`
-        : `${prefix}輪到玩家：<span style="color: #c91f16;">紅方</span>`;
+      const hint = isConsecutiveCapturing
+        ? '<span class="bq-sub-hint">連吃中：點己方棋子續吃，或再點一次結束</span>'
+        : '';
+      statusEl.innerHTML = `${renderTurnBadge('red', '紅色行動')}${prefix}${hint}`;
     } else {
-      statusEl.innerHTML = isConsecutiveCapturing
-        ? `${prefix}輪到玩家：<span style="color: #1c1c1c;">黑方（連吃中！點亮框目標繼續吃，或點自己結束回合）</span>`
-        : `${prefix}輪到玩家：<span style="color: #1c1c1c;">黑方</span>`;
+      const hint = isConsecutiveCapturing
+        ? '<span class="bq-sub-hint">連吃中：點己方棋子續吃，或再點一次結束</span>'
+        : '';
+      statusEl.innerHTML = `${renderTurnBadge('black', '黑色行動')}${prefix}${hint}`;
     }
   }
 
@@ -128,9 +130,6 @@
     const boardEl = document.getElementById('bq-board');
     if (!boardEl) return;
     boardEl.innerHTML = '';
-    updateBoardTurnBorder();
-
-    const canHighlight = !gameOver && !isResolvingDarkCapture && selectedCell !== null;
 
     boardState.forEach((piece, index) => {
       const cell = document.createElement('button');
@@ -153,23 +152,6 @@
 
       if (selectedCell === index) {
         cell.classList.add('selected');
-      } else if (canHighlight) {
-        if (piece === null && !isConsecutiveCapturing && canMoveOrCapture(selectedCell, index)) {
-          cell.classList.add('target-move');
-        } else if (
-          piece !== null &&
-          piece.revealed &&
-          canMoveOrCapture(selectedCell, index)
-        ) {
-          cell.classList.add('target-capture');
-        } else if (
-          currentRules.darkCapture &&
-          piece !== null &&
-          !piece.revealed &&
-          canDarkCapture(selectedCell, index)
-        ) {
-          cell.classList.add('target-dark-capture');
-        }
       }
 
       if (flippingCell === index) {
@@ -292,7 +274,9 @@
     const statusEl = document.getElementById('bq-status-bar');
     if (redCount === 0) {
       gameOver = true;
-      if (statusEl) statusEl.innerHTML = '遊戲結束：<span style="color: #1c1c1c;">黑方獲勝！</span>';
+      if (statusEl) {
+        statusEl.innerHTML = `${renderTurnBadge('black', '黑色獲勝')}<span class="bq-sub-hint">遊戲結束</span>`;
+      }
       if (typeof onGameEndCallback === 'function') {
         onGameEndCallback({
           game: 'banqi',
@@ -304,7 +288,9 @@
     }
     if (blackCount === 0) {
       gameOver = true;
-      if (statusEl) statusEl.innerHTML = '遊戲結束：<span style="color: #c91f16;">紅方獲勝！</span>';
+      if (statusEl) {
+        statusEl.innerHTML = `${renderTurnBadge('red', '紅色獲勝')}<span class="bq-sub-hint">遊戲結束</span>`;
+      }
       if (typeof onGameEndCallback === 'function') {
         onGameEndCallback({
           game: 'banqi',
@@ -322,7 +308,6 @@
     const target = boardState[toIndex];
     if (!attacker || !target || target.revealed) return;
 
-    // 二次驗證：砲／包必須剛好隔 1 顆棋子
     if ((attacker.type === '炮' || attacker.type === '包') && countObstaclesBetween(fromIndex, toIndex) !== 1) {
       return;
     }
