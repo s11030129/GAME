@@ -453,6 +453,34 @@ body {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
+.cc-mini-piece.is-blue {
+  background: radial-gradient(circle at 30% 28%, #73A7FF 0%, #2563EB 66%, #12337A 100%);
+  border: 1.5px solid #0E275E;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.cc-mini-piece-group {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -3px;
+  margin: 0 3px;
+  white-space: nowrap;
+}
+
+.cc-mini-piece-group .cc-mini-piece,
+.cc-mini-piece-group .cc-mini-hole {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.cc-rule-slash {
+  color: #94A3B8;
+  font-weight: bold;
+  font-size: 0.9rem;
+  margin: 0 3px;
+  line-height: 1;
+}
+
 .cc-mini-hole.is-white {
   background: var(--hole-white);
   border: 1.5px solid var(--hole-white-ring);
@@ -469,6 +497,21 @@ body {
   background: var(--hole-normal);
   border: 1.5px dashed rgba(52, 211, 153, 0.75);
   box-shadow: 0 0 6px rgba(52, 211, 153, 0.28);
+}
+
+.cc-mini-hole.is-red-zone {
+  background: var(--goal-pink);
+  border: 1.5px solid var(--goal-pink-ring);
+}
+
+.cc-mini-hole.is-yellow-zone {
+  background: var(--goal-yellow);
+  border: 1.5px solid var(--goal-yellow-ring);
+}
+
+.cc-mini-hole.is-blue-zone {
+  background: var(--goal-blue);
+  border: 1.5px solid var(--goal-blue-ring);
 }
 
 /* ========== 跳棋：基礎樣式 ========== */
