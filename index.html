@@ -141,7 +141,9 @@
             最先將所有己方
             <span class="cc-rule-num">15</span>
             顆棋子
-            <span class="cc-mini-piece is-red" aria-hidden="true"></span>
+            <span class="cc-mini-piece-group" aria-hidden="true">
+              <span class="cc-mini-piece is-red"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-yellow"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-blue"></span>
+            </span>
             抵達對面同色陣地者獲勝
           </span>
         </div>
@@ -150,7 +152,9 @@
           <span class="cc-rule-label">可通行範圍：</span>
           <span class="cc-rule-text">
             棋子
-            <span class="cc-mini-piece is-red" aria-hidden="true"></span>
+            <span class="cc-mini-piece-group" aria-hidden="true">
+              <span class="cc-mini-piece is-red"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-yellow"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-blue"></span>
+            </span>
             只能在己方顏色區域與中央白
             <span class="cc-mini-hole is-white" aria-hidden="true"></span>
             、黑（深色）
@@ -163,7 +167,9 @@
           <div class="cc-rule-label">移動規則：</div>
           <div class="cc-rule-text cc-rule-move-intro">
             每回合移動一顆己方棋子
-            <span class="cc-mini-piece is-red" aria-hidden="true"></span>
+            <span class="cc-mini-piece-group" aria-hidden="true">
+              <span class="cc-mini-piece is-red"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-yellow"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-blue"></span>
+            </span>
             ，二選一：
           </div>
           <ol class="cc-rule-list">
@@ -178,7 +184,9 @@
               <span class="cc-rule-step-num">2</span>
               <span>
                 在同一直線上跳過任一相鄰棋子
-                <span class="cc-mini-piece is-yellow" aria-hidden="true"></span>
+                <span class="cc-mini-piece-group" aria-hidden="true">
+                  <span class="cc-mini-piece is-red"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-yellow"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-blue"></span>
+                </span>
                 並落在後方空格
                 <span class="cc-mini-hole is-empty" aria-hidden="true"></span>
                 ；可連續跳躍至不想跳或無法跳為止，但不得跳回本回合起點。
@@ -189,38 +197,6 @@
       </div>
     </div>
   </div>
-
-  <script>
-    (() => {
-      const helpModal = document.getElementById('cc-help-modal');
-      const openBtn = document.getElementById('cc-open-help-btn');
-      const closeBtn = document.getElementById('cc-close-help-btn');
-      if (!helpModal || !openBtn || !closeBtn) return;
-
-      function setHelpVisible(show) {
-        helpModal.classList.toggle('show', show);
-        helpModal.setAttribute('aria-hidden', show ? 'false' : 'true');
-      }
-
-      openBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setHelpVisible(true);
-      });
-
-      closeBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setHelpVisible(false);
-      });
-
-      helpModal.addEventListener('click', (e) => {
-        if (e.target === helpModal) {
-          setHelpVisible(false);
-        }
-      });
-    })();
-  </script>
 
   <!-- 暗棋開局設定視窗 -->
   <div id="bq-setup-modal" class="modal-backdrop" aria-hidden="true">
@@ -282,5 +258,45 @@
   <script src="js/checkers.js"></script>
   <script src="js/banqi.js"></script>
   <script src="js/lobby.js"></script>
+  <script>
+    (() => {
+      if (window.__ccHelpModalBound) return;
+      window.__ccHelpModalBound = true;
+
+      function setHelpVisible(show) {
+        const helpModal = document.getElementById('cc-help-modal');
+        if (!helpModal) return;
+        helpModal.classList.toggle('show', show);
+        helpModal.setAttribute('aria-hidden', show ? 'false' : 'true');
+      }
+
+      function handleDelegatedAction(event) {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+
+        if (target.closest('#cc-open-help-btn')) {
+          event.preventDefault();
+          event.stopPropagation();
+          setHelpVisible(true);
+          return;
+        }
+
+        if (target.closest('#cc-close-help-btn')) {
+          event.preventDefault();
+          event.stopPropagation();
+          setHelpVisible(false);
+          return;
+        }
+
+        const helpModal = document.getElementById('cc-help-modal');
+        if (helpModal && event.target === helpModal) {
+          setHelpVisible(false);
+        }
+      }
+
+      document.addEventListener('pointerdown', handleDelegatedAction, true);
+      document.addEventListener('click', handleDelegatedAction, true);
+    })();
+  </script>
 </body>
 </html>
