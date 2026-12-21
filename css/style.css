@@ -899,19 +899,21 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 13px;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: rgba(44, 36, 27, 0.9);
-  border: 1.5px solid rgba(148, 163, 184, 0.45);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  background: #eadbc0;
+  border: 1.5px solid rgba(94, 61, 30, 0.35);
+  box-shadow: 0 2px 6px rgba(44, 36, 27, 0.12);
 }
 
 .bq-turn-badge.is-red {
-  border-color: rgba(223, 46, 50, 0.85);
+  background: #f3dfd8;
+  border-color: rgba(201, 31, 22, 0.55);
 }
 
 .bq-turn-badge.is-black {
-  border-color: rgba(148, 163, 184, 0.75);
+  background: #e6dfd3;
+  border-color: rgba(44, 36, 27, 0.55);
 }
 
 .bq-turn-dot {
@@ -932,14 +934,14 @@ body {
 }
 
 .bq-turn-dot.is-none {
-  background: rgba(148, 163, 184, 0.45);
-  border: 1.5px solid rgba(226, 232, 240, 0.65);
+  background: rgba(94, 61, 30, 0.25);
+  border: 1.5px solid rgba(94, 61, 30, 0.5);
 }
 
 .bq-turn-label {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: bold;
-  color: #F8FAFC;
+  color: #2c241b;
   white-space: nowrap;
 }
 
@@ -1011,7 +1013,7 @@ body {
   color: #1c1c1c;
 }
 
-/* 4x8 = 32 個正方形格線棋盤（固定深棕木框） */
+/* 4x8 = 32 個正方形格線棋盤（固定深棕木框，格線約外框一半粗） */
 .bq-board {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
@@ -1038,8 +1040,8 @@ body {
   padding: 0;
   margin: 0;
   border: none;
-  border-right: 1.5px solid rgba(94, 61, 30, 0.55);
-  border-bottom: 1.5px solid rgba(94, 61, 30, 0.55);
+  border-right: 2px solid rgba(107, 68, 35, 0.75);
+  border-bottom: 2px solid rgba(107, 68, 35, 0.75);
   background: transparent;
   cursor: pointer;
   user-select: none;
@@ -1071,12 +1073,8 @@ body {
   inset: 11%;
   border-radius: 50%;
   z-index: 0;
+  pointer-events: none;
   transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-}
-
-.bq-cell.covered,
-.bq-cell.revealed {
-  color: transparent;
 }
 
 .bq-cell.covered::before {
@@ -1095,16 +1093,19 @@ body {
     0 3px 5px rgba(0, 0, 0, 0.32);
 }
 
-.bq-cell.revealed {
-  z-index: 1;
+.bq-piece-text {
+  position: relative;
+  z-index: 2;
+  line-height: 1;
+  pointer-events: none;
 }
 
-.bq-cell.revealed.red {
+.bq-cell.revealed.red .bq-piece-text {
   color: #c91f16;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
-.bq-cell.revealed.black {
+.bq-cell.revealed.black .bq-piece-text {
   color: #1c1c1c;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
@@ -1172,14 +1173,6 @@ body {
 
 .bq-btn:hover {
   background: #442b14;
-}
-
-.bq-btn-secondary {
-  background: #6c584c;
-}
-
-.bq-btn-secondary:hover {
-  background: #524137;
 }
 
 @media (max-width: 640px) {
