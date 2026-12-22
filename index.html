@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
   <title>桌遊對戰大廳 — 跳棋 & 暗棋</title>
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/checkers.css" />
@@ -89,19 +88,17 @@
       <div id="bq-active-rules" class="bq-active-rules hidden"></div>
 
       <div id="bq-stage-row" class="bq-stage-row">
-        <div id="bq-graveyard-row" class="bq-graveyard-row">
-          <div class="bq-graveyard" id="bq-black-captured">
-            <span class="bq-graveyard-title">黑方吃掉</span>
-            <div class="bq-captured-pieces"></div>
-          </div>
-
-          <div class="bq-graveyard" id="bq-red-captured">
-            <span class="bq-graveyard-title">紅方吃掉</span>
-            <div class="bq-captured-pieces"></div>
-          </div>
+        <div class="bq-graveyard" id="bq-black-captured">
+          <span class="bq-graveyard-title">黑方吃掉</span>
+          <div class="bq-captured-pieces"></div>
         </div>
 
         <div id="bq-board" class="bq-board"></div>
+
+        <div class="bq-graveyard" id="bq-red-captured">
+          <span class="bq-graveyard-title">紅方吃掉</span>
+          <div class="bq-captured-pieces"></div>
+        </div>
       </div>
 
       <div class="bq-actions">
@@ -355,12 +352,6 @@
       function setModalVisible(id, show) {
         const modal = document.getElementById(id);
         if (!modal) return;
-        if (!show) {
-          const active = document.activeElement;
-          if (active instanceof HTMLElement && modal.contains(active)) {
-            active.blur();
-          }
-        }
         modal.classList.toggle('show', show);
         modal.setAttribute('aria-hidden', show ? 'false' : 'true');
       }
