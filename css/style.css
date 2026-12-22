@@ -1663,7 +1663,7 @@ body {
   background: #442b14;
 }
 
-/* ========== 電腦版暗棋全螢幕與左右吃子配置（桌機寬度 > 640px） ========== */
+/* ========== 電腦版暗棋全螢幕與正左右吃子配置（桌機寬度 > 640px） ========== */
 @media (min-width: 641px) {
   #banqi-view.game-view.active {
     padding: 0;
@@ -1679,26 +1679,41 @@ body {
     max-width: none;
     border-radius: 0;
     box-shadow: none;
-    padding: 28px 36px;
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    padding: 18px 136px 20px;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    gap: 10px;
   }
 
+  /* 正上方置中：標題、行動徽章、和局計數器 */
   #banqi-view .top-bar {
-    position: static;
-    justify-content: center;
     width: 100%;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
   }
 
+  #banqi-view .section-title {
+    width: 100%;
+    text-align: center;
+  }
+
+  #banqi-view .bq-status {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  /* 右上角垂直排列：回主畫面在上、規則設定在下 */
   #banqi-view .bq-back-lobby-btn,
   #banqi-view .bq-reopen-setup-btn {
     position: fixed;
     right: 18px;
     z-index: 25;
-    width: 104px;
+    width: 102px;
     text-align: center;
   }
 
@@ -1710,23 +1725,23 @@ body {
     top: 56px;
   }
 
-  #banqi-view .bq-status {
-    margin-bottom: 0;
-  }
-
+  /* 中央三欄：左黑方吃掉、中棋盤、右紅方吃掉（正左、正中、正右） */
   #banqi-view .bq-graveyard-row {
     display: grid;
-    grid-template-columns: minmax(190px, 260px) minmax(420px, 820px) minmax(190px, 260px);
-    align-items: stretch;
+    grid-template-columns: 200px minmax(360px, min(720px, calc((100dvh - 210px) * 2))) 200px;
+    grid-template-rows: 1fr;
+    align-items: center;
+    justify-content: center;
     gap: 18px;
     width: 100%;
-    max-width: 1440px;
+    flex: 1 1 auto;
+    min-height: 0;
     margin-bottom: 0;
   }
 
   #banqi-view .bq-graveyard-row.hidden {
     display: grid !important;
-    grid-template-columns: minmax(420px, 820px);
+    grid-template-columns: minmax(360px, min(720px, calc((100dvh - 210px) * 2)));
     justify-content: center;
   }
 
@@ -1737,32 +1752,33 @@ body {
   #banqi-view #bq-black-captured {
     grid-column: 1;
     grid-row: 1;
+    align-self: center;
+    height: min(360px, 100%);
+    overflow-y: auto;
   }
 
   #banqi-view #bq-board {
     grid-column: 2;
     grid-row: 1;
     width: 100%;
-    max-height: calc(100dvh - 230px);
+    max-width: 100%;
+    max-height: 100%;
     aspect-ratio: 8 / 4;
     align-self: center;
+    justify-self: center;
   }
 
   #banqi-view #bq-red-captured {
     grid-column: 3;
     grid-row: 1;
-  }
-
-  #banqi-view .bq-graveyard {
-    min-height: 0;
-    height: 100%;
-    max-height: calc(100dvh - 230px);
+    align-self: center;
+    height: min(360px, 100%);
     overflow-y: auto;
-    align-content: start;
   }
 
   #banqi-view .bq-actions {
     margin-top: 0;
+    flex-shrink: 0;
   }
 }
 
