@@ -531,8 +531,9 @@
 
   #banqi-view .bq-stage-row {
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) 220px;
-    align-items: stretch;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    justify-content: center;
     gap: 18px;
     min-height: 0;
     height: clamp(320px, 68dvh, 620px);
@@ -540,8 +541,40 @@
 
   #banqi-view .bq-graveyard {
     height: 100%;
+    max-height: 100%;
     min-height: 0;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  #banqi-view .bq-graveyard-title {
+    flex-shrink: 0;
+    margin-bottom: 8px;
+    white-space: nowrap;
+  }
+
+  #banqi-view .bq-captured-pieces {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+    justify-items: center;
+    align-content: space-between;
+  }
+
+  #banqi-view .bq-captured-piece {
+    height: 100%;
+    width: auto;
+    max-width: 44px;
+    max-height: 44px;
+    aspect-ratio: 1 / 1;
+    font-size: clamp(0.95rem, 2.2vh, 1.35rem);
   }
 
   #banqi-view #bq-board {
@@ -582,29 +615,4 @@
     justify-content: space-between;
     align-items: center;
   }
-}
-/* 可更改的選項：保持清楚明亮 */
-.check-row:not(.is-locked):not(:has(input:disabled)) {
-  color: #F8FAFC;
-}
-
-/* 鎖定／不可改的選項：字色壓暗、斜體 */
-.check-row.is-locked,
-.check-row:has(input:disabled) {
-  color: #7C8B9E;
-  font-style: italic;
-  cursor: not-allowed;
-  opacity: 0.78;
-}
-
-.check-row.is-locked span,
-.check-row:has(input:disabled) span {
-  color: #7C8B9E;
-}
-
-.check-row.is-locked input[type="checkbox"],
-.check-row input[type="checkbox"]:disabled {
-  cursor: not-allowed;
-  accent-color: #1E293B;
-  filter: grayscale(1) brightness(0.55);
 }
