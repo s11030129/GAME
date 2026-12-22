@@ -2,6 +2,7 @@
   const BOARD_ROWS = 4;
   const BOARD_COLS = 8;
   const MAX_DRAW_MOVES = 60;
+  const MOBILE_BREAKPOINT_QUERY = '(max-width: 768px)';
 
   const initialPieces = [
     // 黑方（黑子）
@@ -51,10 +52,17 @@
   let drawMoveCount = 0;
   let lastClickTime = 0;
 
+  function isNarrowViewport() {
+    if (window.matchMedia && window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches) {
+      return true;
+    }
+    return (window.innerWidth || document.documentElement.clientWidth || 1024) <= 768;
+  }
+
   function isMobileFocusActive() {
     if (viewMode === 'mobile') return true;
     if (viewMode === 'desktop') return false;
-    return Boolean(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+    return isNarrowViewport();
   }
 
   function updateViewModeButtonUI() {
@@ -73,8 +81,14 @@
   }
 
   function syncViewMode() {
+    const sectionEl = document.getElementById('banqi-view');
     const panelEl = document.querySelector('#banqi-view .bq-panel');
     const mobileActive = isMobileFocusActive();
+
+    if (sectionEl) {
+      sectionEl.setAttribute('data-bq-view-mode', viewMode);
+      sectionEl.dataset.mobileFocus = mobileActive ? 'true' : 'false';
+    }
     if (panelEl) {
       panelEl.setAttribute('data-bq-view-mode', viewMode);
       panelEl.dataset.mobileFocus = mobileActive ? 'true' : 'false';
@@ -176,6 +190,8 @@
   }
 
   function renderBoard() {
+    syncViewMode();
+
     const boardEl = document.getElementById('bq-board');
     if (!boardEl) return;
     boardEl.innerHTML = '';
@@ -607,12 +623,20 @@
   });
 
   if (window.matchMedia) {
-    const mq = window.matchMedia('(max-width: 640px)');
-    mq.addEventListener('change', () => {
-      if (viewMode === 'auto') {
-        syncViewMode();
-      }
-    });
+    const mq = window.matchMedia(MOBILE_BREAKPOINT_QUERY);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', () => {
+        if (viewMode === 'auto') {
+          syncViewMode();
+        }
+      });
+    } else if (typeof mq.addListener === 'function') {
+      mq.addListener(() => {
+        if (viewMode === 'auto') {
+          syncViewMode();
+        }
+      });
+    }
   }
 
   window.BanqiGame = {
