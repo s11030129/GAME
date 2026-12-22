@@ -2,6 +2,7 @@
   const state = {
     activeGame: null,
     banqiInGame: false,
+    banqiRematchSetup: false,
     skipRematchPrompt: {
       checkers: false,
       banqi: false,
@@ -45,6 +46,7 @@
   function goToLobby() {
     state.activeGame = null;
     state.banqiInGame = false;
+    state.banqiRematchSetup = false;
     hideModal('game-over-modal');
     hideModal('rematch-rule-modal');
     hideModal('cc-setup-modal');
@@ -74,8 +76,10 @@
     }
   }
 
-  function openBanqiSetup(isInGame = false) {
+  function openBanqiSetup(isInGame = false, isRematch = false) {
     const inGame = Boolean(isInGame);
+    state.banqiRematchSetup = Boolean(isRematch);
+
     const titleEl = document.getElementById('bq-setup-title');
     const confirmBtn = document.getElementById('bq-setup-confirm');
 
@@ -92,10 +96,12 @@
     if (cEl) {
       cEl.checked = state.rules.banqi.consecutive;
       cEl.disabled = inGame;
+      cEl.setAttribute('aria-disabled', String(inGame));
     }
     if (dEl) {
       dEl.checked = state.rules.banqi.darkCapture;
       dEl.disabled = inGame;
+      dEl.setAttribute('aria-disabled', String(inGame));
     }
     if (sEl) {
       sEl.checked = inGame ? state.rules.banqi.showCaptured : true;
@@ -112,10 +118,14 @@
     drawRow?.classList.toggle('hidden', !inGame);
 
     if (titleEl) {
-      titleEl.textContent = inGame ? '中國象棋暗棋 — 規則設定' : '中國象棋暗棋 — 開局設定';
+      if (inGame) titleEl.textContent = '中國象棋暗棋 — 規則設定';
+      else if (isRematch) titleEl.textContent = '中國象棋暗棋 — 更改規則並重開';
+      else titleEl.textContent = '中國象棋暗棋 — 開局設定';
     }
     if (confirmBtn) {
-      confirmBtn.textContent = inGame ? '確認' : '開始對局';
+      if (inGame) confirmBtn.textContent = '確認';
+      else if (isRematch) confirmBtn.textContent = '確定並重開';
+      else confirmBtn.textContent = '開始對局';
     }
 
     showModal('bq-setup-modal');
@@ -123,6 +133,7 @@
 
   function launchGameWithCurrentRules(gameKey) {
     state.activeGame = gameKey;
+    state.banqiRematchSetup = false;
     hideModal('game-over-modal');
     hideModal('rematch-rule-modal');
     if (window.CheckersGame) {
@@ -173,11 +184,13 @@
       state.activeGame = game;
       if (game === 'checkers') {
         state.banqiInGame = false;
+        state.banqiRematchSetup = false;
         openCheckersSetup();
       }
       if (game === 'banqi') {
         state.banqiInGame = false;
-        openBanqiSetup(false);
+        state.banqiRematchSetup = false;
+        openBanqiSetup(false, false);
       }
     });
   });
@@ -189,7 +202,7 @@
 
   // 遊戲內重新開局設定鈕
   document.querySelector('.cc-reopen-setup-btn')?.addEventListener('click', openCheckersSetup);
-  document.querySelector('.bq-reopen-setup-btn')?.addEventListener('click', () => openBanqiSetup(true));
+  document.querySelector('.bq-reopen-setup-btn')?.addEventListener('click', () => openBanqiSetup(true, false));
 
   // 跳棋設定視窗事件
   document.querySelectorAll('input[name="cc-player-count"]').forEach(radio => {
@@ -214,6 +227,7 @@
 
   // 暗棋設定視窗事件
   document.getElementById('bq-setup-cancel')?.addEventListener('click', () => {
+    state.banqiRematchSetup = false;
     hideModal('bq-setup-modal');
     if (!state.activeGame) goToLobby();
   });
@@ -226,7 +240,7 @@
 
     hideModal('bq-setup-modal');
 
-    if (state.banqiInGame) {
+    if (state.banqiInGame && !state.banqiRematchSetup) {
       state.rules.banqi = {
         ...state.rules.banqi,
         showCaptured,
@@ -277,7 +291,7 @@
     const gameKey = state.activeGame;
     hideModal('rematch-rule-modal');
     if (gameKey === 'checkers') openCheckersSetup();
-    if (gameKey === 'banqi') openBanqiSetup(false);
+    if (gameKey === 'banqi') openBanqiSetup(false, true);
   });
 
   // 註冊結束回呼
