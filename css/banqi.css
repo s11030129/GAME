@@ -602,14 +602,6 @@
   color: #7C8B9E;
 }
 
-.check-row.is-locked span::after,
-.check-row:has(input:disabled) span::after {
-  content: "（對局中已鎖定）";
-  margin-left: 4px;
-  font-size: 0.86em;
-  color: #64748B;
-}
-
 .check-row.is-locked input[type="checkbox"],
 .check-row input[type="checkbox"]:disabled {
   cursor: not-allowed;
