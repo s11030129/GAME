@@ -1,6 +1,7 @@
 (() => {
   const state = {
     activeGame: null,
+    banqiInGame: false,
     skipRematchPrompt: {
       checkers: false,
       banqi: false,
@@ -14,6 +15,7 @@
         consecutive: false,
         darkCapture: false,
         showCaptured: true,
+        showDrawCounter: true,
       },
     },
   };
@@ -42,6 +44,7 @@
 
   function goToLobby() {
     state.activeGame = null;
+    state.banqiInGame = false;
     hideModal('game-over-modal');
     hideModal('rematch-rule-modal');
     hideModal('cc-setup-modal');
@@ -71,13 +74,50 @@
     }
   }
 
-  function openBanqiSetup() {
+  function openBanqiSetup(isInGame = false) {
+    const inGame = Boolean(isInGame);
+    const titleEl = document.getElementById('bq-setup-title');
+    const confirmBtn = document.getElementById('bq-setup-confirm');
+
     const cEl = document.getElementById('bq-rule-consecutive-input');
     const dEl = document.getElementById('bq-rule-dark-capture-input');
     const sEl = document.getElementById('bq-rule-show-captured-input');
-    if (cEl) cEl.checked = state.rules.banqi.consecutive;
-    if (dEl) dEl.checked = state.rules.banqi.darkCapture;
-    if (sEl) sEl.checked = state.rules.banqi.showCaptured;
+    const drawEl = document.getElementById('bq-rule-show-draw-counter-input');
+
+    const cRow = document.getElementById('bq-rule-consecutive-row');
+    const dRow = document.getElementById('bq-rule-dark-capture-row');
+    const sRow = document.getElementById('bq-rule-show-captured-row');
+    const drawRow = document.getElementById('bq-rule-show-draw-counter-row');
+
+    if (cEl) {
+      cEl.checked = state.rules.banqi.consecutive;
+      cEl.disabled = inGame;
+    }
+    if (dEl) {
+      dEl.checked = state.rules.banqi.darkCapture;
+      dEl.disabled = inGame;
+    }
+    if (sEl) {
+      sEl.checked = inGame ? state.rules.banqi.showCaptured : true;
+      sEl.disabled = false;
+    }
+    if (drawEl) {
+      drawEl.checked = inGame ? state.rules.banqi.showDrawCounter : true;
+      drawEl.disabled = false;
+    }
+
+    cRow?.classList.toggle('is-locked', inGame);
+    dRow?.classList.toggle('is-locked', inGame);
+    sRow?.classList.toggle('hidden', !inGame);
+    drawRow?.classList.toggle('hidden', !inGame);
+
+    if (titleEl) {
+      titleEl.textContent = inGame ? '中國象棋暗棋 — 規則設定' : '中國象棋暗棋 — 開局設定';
+    }
+    if (confirmBtn) {
+      confirmBtn.textContent = inGame ? '確認' : '開始對局';
+    }
+
     showModal('bq-setup-modal');
   }
 
@@ -90,9 +130,11 @@
     }
 
     if (gameKey === 'checkers') {
+      state.banqiInGame = false;
       showView('checkers-view');
       window.CheckersGame?.startNewGame(state.rules.checkers);
     } else if (gameKey === 'banqi') {
+      state.banqiInGame = true;
       showView('banqi-view');
       window.BanqiGame?.startNewGame(state.rules.banqi);
     }
@@ -129,8 +171,14 @@
     btn.addEventListener('click', () => {
       const game = btn.dataset.game;
       state.activeGame = game;
-      if (game === 'checkers') openCheckersSetup();
-      if (game === 'banqi') openBanqiSetup();
+      if (game === 'checkers') {
+        state.banqiInGame = false;
+        openCheckersSetup();
+      }
+      if (game === 'banqi') {
+        state.banqiInGame = false;
+        openBanqiSetup(false);
+      }
     });
   });
 
@@ -141,7 +189,7 @@
 
   // 遊戲內重新開局設定鈕
   document.querySelector('.cc-reopen-setup-btn')?.addEventListener('click', openCheckersSetup);
-  document.querySelector('.bq-reopen-setup-btn')?.addEventListener('click', openBanqiSetup);
+  document.querySelector('.bq-reopen-setup-btn')?.addEventListener('click', () => openBanqiSetup(true));
 
   // 跳棋設定視窗事件
   document.querySelectorAll('input[name="cc-player-count"]').forEach(radio => {
@@ -174,9 +222,26 @@
     const consecutive = Boolean(document.getElementById('bq-rule-consecutive-input')?.checked);
     const darkCapture = Boolean(document.getElementById('bq-rule-dark-capture-input')?.checked);
     const showCaptured = Boolean(document.getElementById('bq-rule-show-captured-input')?.checked);
+    const showDrawCounter = Boolean(document.getElementById('bq-rule-show-draw-counter-input')?.checked);
 
-    state.rules.banqi = { consecutive, darkCapture, showCaptured };
     hideModal('bq-setup-modal');
+
+    if (state.banqiInGame) {
+      state.rules.banqi = {
+        ...state.rules.banqi,
+        showCaptured,
+        showDrawCounter,
+      };
+      window.BanqiGame?.updateDisplayRules?.({ showCaptured, showDrawCounter });
+      return;
+    }
+
+    state.rules.banqi = {
+      consecutive,
+      darkCapture,
+      showCaptured: true,
+      showDrawCounter: true,
+    };
     launchGameWithCurrentRules('banqi');
   });
 
@@ -212,7 +277,7 @@
     const gameKey = state.activeGame;
     hideModal('rematch-rule-modal');
     if (gameKey === 'checkers') openCheckersSetup();
-    if (gameKey === 'banqi') openBanqiSetup();
+    if (gameKey === 'banqi') openBanqiSetup(false);
   });
 
   // 註冊結束回呼
