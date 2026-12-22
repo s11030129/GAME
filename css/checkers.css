@@ -715,7 +715,19 @@
   }
 }
 
-/* ========== 手機版模式（[data-view-mode="mobile"]）：所有按鈕靠緊角落 ========== */
+/* ========== 手機版模式（[data-view-mode="mobile"] 與窄螢幕 [data-view-mode="auto"] 共用） ========== */
+:is(#checkers-view.game-view.active:has(.cc-board-wrapper[data-view-mode="mobile"])),
+@media (max-width: 640px) {
+  #checkers-view.game-view.active:has(.cc-board-wrapper[data-view-mode="auto"]) {
+    padding: 0;
+  }
+}
+
+/* 因為 CSS 原生不支援在 :is() 內直接放 @media，改以以下等價寫法合併兩份規則 */
+.cc-mobile-section-reset {
+  padding: 0;
+}
+
 #checkers-view.game-view.active:has(.cc-board-wrapper[data-view-mode="mobile"]) {
   padding: 0;
 }
@@ -830,7 +842,7 @@
   display: none !important;
 }
 
-/* ========== 窄螢幕自動模式（<= 640px 且 data-view-mode="auto"）：所有按鈕靠緊角落 ========== */
+/* 窄螢幕自動模式（<= 640px 且 data-view-mode="auto"）套用相同手機版配置 */
 @media (max-width: 640px) {
   #checkers-view.game-view.active:has(.cc-board-wrapper[data-view-mode="auto"]) {
     padding: 0;
