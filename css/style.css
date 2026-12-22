@@ -1663,6 +1663,109 @@ body {
   background: #442b14;
 }
 
+/* ========== 電腦版暗棋全螢幕與左右吃子配置（桌機寬度 > 640px） ========== */
+@media (min-width: 641px) {
+  #banqi-view.game-view.active {
+    padding: 0;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #banqi-view .bq-panel {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 28px 36px;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    align-items: center;
+    justify-items: center;
+    gap: 14px;
+  }
+
+  #banqi-view .top-bar {
+    position: static;
+    justify-content: center;
+    width: 100%;
+  }
+
+  #banqi-view .bq-back-lobby-btn,
+  #banqi-view .bq-reopen-setup-btn {
+    position: fixed;
+    right: 18px;
+    z-index: 25;
+    width: 104px;
+    text-align: center;
+  }
+
+  #banqi-view .bq-back-lobby-btn {
+    top: 16px;
+  }
+
+  #banqi-view .bq-reopen-setup-btn {
+    top: 56px;
+  }
+
+  #banqi-view .bq-status {
+    margin-bottom: 0;
+  }
+
+  #banqi-view .bq-graveyard-row {
+    display: grid;
+    grid-template-columns: minmax(190px, 260px) minmax(420px, 820px) minmax(190px, 260px);
+    align-items: stretch;
+    gap: 18px;
+    width: 100%;
+    max-width: 1440px;
+    margin-bottom: 0;
+  }
+
+  #banqi-view .bq-graveyard-row.hidden {
+    display: grid !important;
+    grid-template-columns: minmax(420px, 820px);
+    justify-content: center;
+  }
+
+  #banqi-view .bq-graveyard-row.hidden .bq-graveyard {
+    display: none;
+  }
+
+  #banqi-view #bq-black-captured {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #banqi-view #bq-board {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    max-height: calc(100dvh - 230px);
+    aspect-ratio: 8 / 4;
+    align-self: center;
+  }
+
+  #banqi-view #bq-red-captured {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  #banqi-view .bq-graveyard {
+    min-height: 0;
+    height: 100%;
+    max-height: calc(100dvh - 230px);
+    overflow-y: auto;
+    align-content: start;
+  }
+
+  #banqi-view .bq-actions {
+    margin-top: 0;
+  }
+}
+
 /* ========== 暗棋規則視窗迷你棋子樣式 ========== */
 .bq-rule-rank-row {
   display: flex;
