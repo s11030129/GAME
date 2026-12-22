@@ -738,3 +738,11 @@
     aspect-ratio: 1 / 1;
   }
 }
+#banqi-view .bq-actions .bq-btn {
+  padding: 7px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  border-radius: 8px;
+  border: 1px solid rgba(94, 61, 30, 0.35);
+}
