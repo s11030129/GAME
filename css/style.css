@@ -249,6 +249,17 @@ body {
   line-height: 1.4;
 }
 
+.check-row.is-locked {
+  opacity: 0.5;
+  color: #64748B;
+  cursor: not-allowed;
+}
+
+.check-row.is-locked input[type="checkbox"] {
+  cursor: not-allowed;
+  accent-color: #475569;
+}
+
 .modal-actions {
   display: flex;
   justify-content: center;
