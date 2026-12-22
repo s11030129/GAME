@@ -34,6 +34,11 @@
   };
   let onGameEndCallback = null;
 
+  let viewMode = localStorage.getItem('bq_view_mode') || 'auto';
+  if (!['auto', 'mobile', 'desktop'].includes(viewMode)) {
+    viewMode = 'auto';
+  }
+
   let capturedByRed = [];
   let capturedByBlack = [];
   let boardState = [];
@@ -45,6 +50,47 @@
   let isResolvingDarkCapture = false;
   let drawMoveCount = 0;
   let lastClickTime = 0;
+
+  function isMobileFocusActive() {
+    if (viewMode === 'mobile') return true;
+    if (viewMode === 'desktop') return false;
+    return Boolean(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+  }
+
+  function updateViewModeButtonUI() {
+    const btn = document.getElementById('bq-toggle-view-mode-btn');
+    if (!btn) return;
+    if (viewMode === 'mobile') {
+      btn.textContent = '模式：手機版';
+      btn.classList.add('is-active-mode');
+    } else if (viewMode === 'desktop') {
+      btn.textContent = '模式：電腦版';
+      btn.classList.remove('is-active-mode');
+    } else {
+      btn.textContent = '模式：自動';
+      btn.classList.remove('is-active-mode');
+    }
+  }
+
+  function syncViewMode() {
+    const panelEl = document.querySelector('#banqi-view .bq-panel');
+    const mobileActive = isMobileFocusActive();
+    if (panelEl) {
+      panelEl.setAttribute('data-bq-view-mode', viewMode);
+      panelEl.dataset.mobileFocus = mobileActive ? 'true' : 'false';
+    }
+    updateViewModeButtonUI();
+  }
+
+  function cycleViewMode() {
+    if (viewMode === 'auto') viewMode = 'mobile';
+    else if (viewMode === 'mobile') viewMode = 'desktop';
+    else viewMode = 'auto';
+
+    localStorage.setItem('bq_view_mode', viewMode);
+    syncViewMode();
+    renderBoard();
+  }
 
   function shuffle(array) {
     const arr = [...array];
@@ -542,10 +588,31 @@
     capturedByRed = [];
     capturedByBlack = [];
 
+    syncViewMode();
     renderActiveRulesBadge();
     applyCapturedVisibility();
     updateStatusUI();
     renderBoard();
+  }
+
+  syncViewMode();
+
+  const viewModeBtn = document.getElementById('bq-toggle-view-mode-btn');
+  if (viewModeBtn) {
+    viewModeBtn.addEventListener('click', cycleViewMode);
+  }
+
+  window.addEventListener('resize', () => {
+    syncViewMode();
+  });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(max-width: 640px)');
+    mq.addEventListener('change', () => {
+      if (viewMode === 'auto') {
+        syncViewMode();
+      }
+    });
   }
 
   window.BanqiGame = {
