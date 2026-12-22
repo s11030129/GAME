@@ -553,6 +553,8 @@
 
   #banqi-view .bq-graveyard-title {
     flex-shrink: 0;
+    align-self: flex-start;
+    text-align: left;
     margin-bottom: 8px;
     white-space: nowrap;
   }
