@@ -65,38 +65,42 @@
     </div>
   </section>
 
-  <!-- 暗棋對局畫面 -->
+<!-- 暗棋對局畫面 -->
   <section id="banqi-view" class="game-view">
     <div class="bq-panel">
-      <div class="top-bar">
-        <button type="button" class="ghost-btn bq-back-lobby-btn">回主畫面</button>
+      <div class="bq-top-header">
         <h2 class="section-title">中國象棋暗棋（同機對戰）</h2>
+        <div id="bq-status-bar" class="bq-status">
+          <span class="bq-turn-badge is-none">
+            <span class="bq-turn-dot is-none"></span>
+            <span class="bq-turn-label">待翻開決定陣營</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="bq-top-actions">
+        <button type="button" class="ghost-btn bq-back-lobby-btn">回主畫面</button>
         <button type="button" class="ghost-btn bq-reopen-setup-btn">規則設定</button>
       </div>
 
       <div id="bq-active-rules" class="bq-active-rules hidden"></div>
-      <div id="bq-status-bar" class="bq-status">
-        <span class="bq-turn-badge is-none">
-          <span class="bq-turn-dot is-none"></span>
-          <span class="bq-turn-label">待翻開決定陣營</span>
-        </span>
-      </div>
 
-      <div id="bq-graveyard-row" class="bq-graveyard-row">
+      <div id="bq-stage-row" class="bq-stage-row">
         <div class="bq-graveyard" id="bq-black-captured">
           <span class="bq-graveyard-title">黑方吃掉</span>
           <div class="bq-captured-pieces"></div>
         </div>
+
+        <div id="bq-board" class="bq-board"></div>
+
         <div class="bq-graveyard" id="bq-red-captured">
           <span class="bq-graveyard-title">紅方吃掉</span>
           <div class="bq-captured-pieces"></div>
         </div>
       </div>
 
-      <div id="bq-board" class="bq-board"></div>
-
       <div class="bq-actions">
-        <div class="bq-mode-slot" id="bq-mode-slot" aria-hidden="true"></div>
+        <div id="bq-mode-slot" class="bq-mode-slot" aria-hidden="true"></div>
         <button type="button" class="bq-btn bq-rematch-btn">再來一局</button>
       </div>
     </div>
