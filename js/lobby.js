@@ -31,15 +31,10 @@
 
   function hideModal(id) {
     const el = document.getElementById(id);
-    if (!el) return;
-
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && el.contains(active)) {
-      active.blur();
+    if (el) {
+      el.classList.remove('show');
+      el.setAttribute('aria-hidden', 'true');
     }
-
-    el.classList.remove('show');
-    el.setAttribute('aria-hidden', 'true');
   }
 
   function showView(viewId) {
@@ -303,4 +298,3 @@
   window.CheckersGame?.setOnGameEnd(handleGameEnd);
   window.BanqiGame?.setOnGameEnd(handleGameEnd);
 })();
-```[cite: 2]
