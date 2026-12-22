@@ -29,7 +29,8 @@
   let currentRules = {
     consecutive: false,
     darkCapture: false,
-    showCaptured: true
+    showCaptured: true,
+    showDrawCounter: true
   };
   let onGameEndCallback = null;
 
@@ -79,6 +80,7 @@
   }
 
   function renderDrawCounter() {
+    if (!currentRules.showDrawCounter) return '';
     return `<span class="bq-draw-counter">和局計數：${drawMoveCount} / ${MAX_DRAW_MOVES}</span>`;
   }
 
@@ -509,11 +511,24 @@
     }
   }
 
+  function updateDisplayRules(partial = {}) {
+    if (typeof partial.showCaptured === 'boolean') {
+      currentRules.showCaptured = partial.showCaptured;
+    }
+    if (typeof partial.showDrawCounter === 'boolean') {
+      currentRules.showDrawCounter = partial.showDrawCounter;
+    }
+    applyCapturedVisibility();
+    updateStatusUI();
+    renderBoard();
+  }
+
   function startNewGame(rules = {}) {
     currentRules = {
       consecutive: Boolean(rules.consecutive),
       darkCapture: Boolean(rules.darkCapture),
-      showCaptured: rules.showCaptured !== false
+      showCaptured: rules.showCaptured !== false,
+      showDrawCounter: rules.showDrawCounter !== false
     };
 
     boardState = shuffle(initialPieces);
@@ -537,6 +552,7 @@
     startNewGame,
     start: startNewGame,
     restart: () => startNewGame(currentRules),
+    updateDisplayRules,
     setOnGameEnd(fn) {
       onGameEndCallback = fn;
     }
