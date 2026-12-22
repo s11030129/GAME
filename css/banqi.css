@@ -583,3 +583,36 @@
     align-items: center;
   }
 }
+/* 可更改的選項：保持清楚明亮 */
+.check-row:not(.is-locked):not(:has(input:disabled)) {
+  color: #F8FAFC;
+}
+
+/* 鎖定／不可改的選項：字色壓暗、斜體 */
+.check-row.is-locked,
+.check-row:has(input:disabled) {
+  color: #7C8B9E;
+  font-style: italic;
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+
+.check-row.is-locked span,
+.check-row:has(input:disabled) span {
+  color: #7C8B9E;
+}
+
+.check-row.is-locked span::after,
+.check-row:has(input:disabled) span::after {
+  content: "（對局中已鎖定）";
+  margin-left: 4px;
+  font-size: 0.86em;
+  color: #64748B;
+}
+
+.check-row.is-locked input[type="checkbox"],
+.check-row input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  accent-color: #1E293B;
+  filter: grayscale(1) brightness(0.55);
+}
