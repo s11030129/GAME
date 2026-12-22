@@ -1,6 +1,7 @@
 (() => {
   const BOARD_ROWS = 4;
   const BOARD_COLS = 8;
+  const MAX_DRAW_MOVES = 60;
 
   const initialPieces = [
     // 黑方（黑子）
@@ -41,6 +42,7 @@
   let isConsecutiveCapturing = false;
   let flippingCell = null;
   let isResolvingDarkCapture = false;
+  let drawMoveCount = 0;
   let lastClickTime = 0;
 
   function shuffle(array) {
@@ -76,24 +78,28 @@
     `;
   }
 
+  function renderDrawCounter() {
+    return `<span class="bq-draw-counter">和局計數：${drawMoveCount} / ${MAX_DRAW_MOVES}</span>`;
+  }
+
   function updateStatusUI() {
     const statusEl = document.getElementById('bq-status-bar');
     if (!statusEl || gameOver) return;
 
     if (isResolvingDarkCapture) {
       const base = turn === 'red' ? '紅色行動' : turn === 'black' ? '黑色行動' : '待翻開決定陣營';
-      statusEl.innerHTML = renderTurnBadge(turn || 'none', base);
+      statusEl.innerHTML = `${renderTurnBadge(turn || 'none', base)}${renderDrawCounter()}`;
       return;
     }
 
     if (turn === null) {
-      statusEl.innerHTML = renderTurnBadge('none', '待翻開決定陣營');
+      statusEl.innerHTML = `${renderTurnBadge('none', '待翻開決定陣營')}${renderDrawCounter()}`;
     } else if (turn === 'red') {
       const label = isConsecutiveCapturing ? '紅色行動:連吃中' : '紅色行動';
-      statusEl.innerHTML = renderTurnBadge('red', label);
+      statusEl.innerHTML = `${renderTurnBadge('red', label)}${renderDrawCounter()}`;
     } else {
       const label = isConsecutiveCapturing ? '黑色行動:連吃中' : '黑色行動';
-      statusEl.innerHTML = renderTurnBadge('black', label);
+      statusEl.innerHTML = `${renderTurnBadge('black', label)}${renderDrawCounter()}`;
     }
   }
 
@@ -266,6 +272,23 @@
     turn = turn === 'red' ? 'black' : 'red';
   }
 
+  function checkDrawCondition() {
+    if (drawMoveCount < MAX_DRAW_MOVES) return false;
+    gameOver = true;
+    const statusEl = document.getElementById('bq-status-bar');
+    if (statusEl) {
+      statusEl.innerHTML = `${renderTurnBadge('none', '雙方和局')}${renderDrawCounter()}`;
+    }
+    if (typeof onGameEndCallback === 'function') {
+      onGameEndCallback({
+        game: 'banqi',
+        title: '雙方和局！',
+        summary: `連續只有平移 ${MAX_DRAW_MOVES} 步（未翻棋、未吃子），判定為和局。`
+      });
+    }
+    return true;
+  }
+
   function checkWinCondition() {
     let redCount = 0;
     let blackCount = 0;
@@ -281,7 +304,7 @@
     if (redCount === 0) {
       gameOver = true;
       if (statusEl) {
-        statusEl.innerHTML = renderTurnBadge('black', '黑色獲勝');
+        statusEl.innerHTML = `${renderTurnBadge('black', '黑色獲勝')}${renderDrawCounter()}`;
       }
       if (typeof onGameEndCallback === 'function') {
         onGameEndCallback({
@@ -295,7 +318,7 @@
     if (blackCount === 0) {
       gameOver = true;
       if (statusEl) {
-        statusEl.innerHTML = renderTurnBadge('red', '紅色獲勝');
+        statusEl.innerHTML = `${renderTurnBadge('red', '紅色獲勝')}${renderDrawCounter()}`;
       }
       if (typeof onGameEndCallback === 'function') {
         onGameEndCallback({
@@ -318,6 +341,7 @@
       return;
     }
 
+    drawMoveCount = 0;
     isResolvingDarkCapture = true;
     flippingCell = toIndex;
     target.revealed = true;
@@ -406,6 +430,7 @@
       }
       if (isConsecutiveCapturing) return;
 
+      drawMoveCount = 0;
       targetPiece.revealed = true;
       if (turn === null) {
         turn = targetPiece.color === 'red' ? 'black' : 'red';
@@ -444,14 +469,23 @@
       if (isConsecutiveCapturing && !isCapture) return;
 
       if (isCapture) {
+        drawMoveCount = 0;
         if (attacker.color === 'red') capturedByRed.push(defender);
         else capturedByBlack.push(defender);
+      } else {
+        drawMoveCount += 1;
       }
 
       boardState[index] = attacker;
       boardState[selectedCell] = null;
 
       if (checkWinCondition()) {
+        selectedCell = null;
+        renderBoard();
+        return;
+      }
+
+      if (checkDrawCondition()) {
         selectedCell = null;
         renderBoard();
         return;
@@ -489,6 +523,7 @@
     isConsecutiveCapturing = false;
     flippingCell = null;
     isResolvingDarkCapture = false;
+    drawMoveCount = 0;
     capturedByRed = [];
     capturedByBlack = [];
 
