@@ -74,7 +74,7 @@
         <button type="button" class="ghost-btn bq-reopen-setup-btn">規則設定</button>
       </div>
 
-      <div id="bq-active-rules" class="bq-active-rules"></div>
+      <div id="bq-active-rules" class="bq-active-rules hidden"></div>
       <div id="bq-status-bar" class="bq-status">
         <span class="bq-turn-badge is-none">
           <span class="bq-turn-dot is-none"></span>
@@ -202,23 +202,27 @@
     </div>
   </div>
 
-  <!-- 暗棋開局設定視窗 -->
+  <!-- 暗棋開局／對局中規則設定視窗 -->
   <div id="bq-setup-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-box cc-setup-modal-box">
       <button type="button" id="bq-open-help-btn" class="cc-help-circle-btn" aria-label="暗棋規則說明" title="暗棋規則說明">?</button>
-      <h3>中國象棋暗棋 — 開局設定</h3>
+      <h3 id="bq-setup-title">中國象棋暗棋 — 開局設定</h3>
       <div class="modal-form-group">
-        <label class="check-row">
+        <label class="check-row" id="bq-rule-consecutive-row">
           <input type="checkbox" id="bq-rule-consecutive-input" />
           <span>開啟連吃（成功吃子後可繼續吃）</span>
         </label>
-        <label class="check-row">
+        <label class="check-row" id="bq-rule-dark-capture-row">
           <input type="checkbox" id="bq-rule-dark-capture-input" />
           <span>開啟暗吃（可盲狙未翻開的棋子／砲隔子盲狙）</span>
         </label>
-        <label class="check-row">
+        <label class="check-row hidden" id="bq-rule-show-captured-row">
           <input type="checkbox" id="bq-rule-show-captured-input" checked />
-          <span>開啟顯示吃了什麼（顯示雙方吃子區）</span>
+          <span>顯示雙方吃子（顯示黑／紅方吃子區）</span>
+        </label>
+        <label class="check-row hidden" id="bq-rule-show-draw-counter-row">
+          <input type="checkbox" id="bq-rule-show-draw-counter-input" checked />
+          <span>顯示和局計數器（顯示連續平移步數）</span>
         </label>
       </div>
 
@@ -235,10 +239,11 @@
       <button type="button" id="bq-close-help-btn" class="cc-close-cross-btn" aria-label="關閉規則說明" title="返回開局設定">✕</button>
       <h4 id="bq-help-title" class="cc-rule-heading">暗棋規則</h4>
 
-      <div class="cc-rule-block">
+      <div class="cc-rule-body">
+        <div class="cc-rule-block">
           <span class="cc-rule-label">獲勝條件：</span>
           <span class="cc-rule-text">先將對方所有棋子吃光者獲勝</span>
-          <div class="cc-rule-text"><strong>和局：</strong>雙方連續 60 步無翻棋、無吃子時，即判定為和局</div>
+          <div class="cc-rule-text"><strong>和局：</strong>連續只有平移 60 步（期間未翻棋、未吃子）即判定為和局</div>
         </div>
 
         <div class="cc-rule-block">
