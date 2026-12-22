@@ -41,7 +41,6 @@
   let isConsecutiveCapturing = false;
   let flippingCell = null;
   let isResolvingDarkCapture = false;
-  let noticeMessage = '';
   let lastClickTime = 0;
 
   function shuffle(array) {
@@ -56,12 +55,8 @@
   function renderActiveRulesBadge() {
     const badgeEl = document.getElementById('bq-active-rules');
     if (!badgeEl) return;
-    const tags = [
-      `連吃：${currentRules.consecutive ? '開' : '關'}`,
-      `暗吃：${currentRules.darkCapture ? '開' : '關'}`,
-      `顯示吃子：${currentRules.showCaptured ? '開' : '關'}`
-    ];
-    badgeEl.textContent = `目前規則｜${tags.join(' ／ ')}`;
+    badgeEl.textContent = '';
+    badgeEl.classList.add('hidden');
   }
 
   function applyCapturedVisibility() {
@@ -86,26 +81,19 @@
     if (!statusEl || gameOver) return;
 
     if (isResolvingDarkCapture) {
-      statusEl.innerHTML = `${renderTurnBadge(turn, '暗吃翻開中')} <span class="bq-sub-hint">判定勝負...</span>`;
+      const base = turn === 'red' ? '紅色行動' : turn === 'black' ? '黑色行動' : '待翻開決定陣營';
+      statusEl.innerHTML = renderTurnBadge(turn || 'none', base);
       return;
     }
 
-    const prefix = noticeMessage
-      ? `<span class="bq-notice-tag">${noticeMessage}</span>`
-      : '';
-
     if (turn === null) {
-      statusEl.innerHTML = `${renderTurnBadge('none', '待翻開決定陣營')}${prefix}`;
+      statusEl.innerHTML = renderTurnBadge('none', '待翻開決定陣營');
     } else if (turn === 'red') {
-      const hint = isConsecutiveCapturing
-        ? '<span class="bq-sub-hint">連吃中：點己方棋子續吃，或再點一次結束</span>'
-        : '';
-      statusEl.innerHTML = `${renderTurnBadge('red', '紅色行動')}${prefix}${hint}`;
+      const label = isConsecutiveCapturing ? '紅色行動:連吃中' : '紅色行動';
+      statusEl.innerHTML = renderTurnBadge('red', label);
     } else {
-      const hint = isConsecutiveCapturing
-        ? '<span class="bq-sub-hint">連吃中：點己方棋子續吃，或再點一次結束</span>'
-        : '';
-      statusEl.innerHTML = `${renderTurnBadge('black', '黑色行動')}${prefix}${hint}`;
+      const label = isConsecutiveCapturing ? '黑色行動:連吃中' : '黑色行動';
+      statusEl.innerHTML = renderTurnBadge('black', label);
     }
   }
 
@@ -293,7 +281,7 @@
     if (redCount === 0) {
       gameOver = true;
       if (statusEl) {
-        statusEl.innerHTML = `${renderTurnBadge('black', '黑色獲勝')}<span class="bq-sub-hint">遊戲結束</span>`;
+        statusEl.innerHTML = renderTurnBadge('black', '黑色獲勝');
       }
       if (typeof onGameEndCallback === 'function') {
         onGameEndCallback({
@@ -307,7 +295,7 @@
     if (blackCount === 0) {
       gameOver = true;
       if (statusEl) {
-        statusEl.innerHTML = `${renderTurnBadge('red', '紅色獲勝')}<span class="bq-sub-hint">遊戲結束</span>`;
+        statusEl.innerHTML = renderTurnBadge('red', '紅色獲勝');
       }
       if (typeof onGameEndCallback === 'function') {
         onGameEndCallback({
@@ -330,7 +318,6 @@
       return;
     }
 
-    noticeMessage = '';
     isResolvingDarkCapture = true;
     flippingCell = toIndex;
     target.revealed = true;
@@ -341,7 +328,6 @@
       flippingCell = null;
 
       if (target.color === attacker.color) {
-        noticeMessage = `暗吃失誤！翻到己方「${target.type}」，退回原位並換手。`;
         selectedCell = null;
         isConsecutiveCapturing = false;
         isResolvingDarkCapture = false;
@@ -361,7 +347,6 @@
       }
 
       if (canBeat) {
-        noticeMessage = `暗吃成功！「${attacker.type}」吃掉「${target.type}」。`;
         if (attacker.color === 'red') capturedByRed.push(target);
         else capturedByBlack.push(target);
 
@@ -391,7 +376,6 @@
         switchTurn();
         updateStatusUI();
       } else {
-        noticeMessage = `暗吃失敗！「${attacker.type}」吃不動「${target.type}」，退回原位並換手。`;
         selectedCell = null;
         isConsecutiveCapturing = false;
         isResolvingDarkCapture = false;
@@ -422,7 +406,6 @@
       }
       if (isConsecutiveCapturing) return;
 
-      noticeMessage = '';
       targetPiece.revealed = true;
       if (turn === null) {
         turn = targetPiece.color === 'red' ? 'black' : 'red';
@@ -436,7 +419,6 @@
     }
 
     if (targetPiece !== null && targetPiece.revealed && targetPiece.color === turn) {
-      noticeMessage = '';
       if (selectedCell === index) {
         if (isConsecutiveCapturing) {
           selectedCell = null;
@@ -461,7 +443,6 @@
 
       if (isConsecutiveCapturing && !isCapture) return;
 
-      noticeMessage = '';
       if (isCapture) {
         if (attacker.color === 'red') capturedByRed.push(defender);
         else capturedByBlack.push(defender);
@@ -508,7 +489,6 @@
     isConsecutiveCapturing = false;
     flippingCell = null;
     isResolvingDarkCapture = false;
-    noticeMessage = '';
     capturedByRed = [];
     capturedByBlack = [];
 
