@@ -49,17 +49,8 @@
   let isConsecutiveCapturing = false;
   let flippingCell = null;
   let isResolvingDarkCapture = false;
-  let darkCaptureTimerId = null;
-  let gameSessionId = 0;
   let drawMoveCount = 0;
   let lastClickTime = 0;
-
-  function clearPendingDarkCaptureTimer() {
-    if (darkCaptureTimerId !== null) {
-      clearTimeout(darkCaptureTimerId);
-      darkCaptureTimerId = null;
-    }
-  }
 
   function isNarrowViewport() {
     if (window.matchMedia && window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches) {
@@ -97,14 +88,10 @@
     if (sectionEl) {
       sectionEl.setAttribute('data-bq-view-mode', viewMode);
       sectionEl.dataset.mobileFocus = mobileActive ? 'true' : 'false';
-      sectionEl.classList.toggle('bq-layout-mobile', mobileActive);
-      sectionEl.classList.toggle('bq-layout-desktop', !mobileActive);
     }
     if (panelEl) {
       panelEl.setAttribute('data-bq-view-mode', viewMode);
       panelEl.dataset.mobileFocus = mobileActive ? 'true' : 'false';
-      panelEl.classList.toggle('bq-layout-mobile', mobileActive);
-      panelEl.classList.toggle('bq-layout-desktop', !mobileActive);
     }
     updateViewModeButtonUI();
   }
@@ -137,11 +124,8 @@
 
   function applyCapturedVisibility() {
     const rowEl = document.getElementById('bq-graveyard-row');
-    if (rowEl) {
-      rowEl.classList.toggle('hidden', !currentRules.showCaptured);
-    }
-    document.getElementById('bq-black-captured')?.classList.toggle('hidden', !currentRules.showCaptured);
-    document.getElementById('bq-red-captured')?.classList.toggle('hidden', !currentRules.showCaptured);
+    if (!rowEl) return;
+    rowEl.classList.toggle('hidden', !currentRules.showCaptured);
   }
 
   function renderTurnBadge(mode, labelText) {
@@ -182,14 +166,13 @@
   }
 
   function renderCapturedPieces() {
+    if (!currentRules.showCaptured) return;
     const redCapturedEl = document.querySelector('#bq-red-captured .bq-captured-pieces');
     const blackCapturedEl = document.querySelector('#bq-black-captured .bq-captured-pieces');
     if (!redCapturedEl || !blackCapturedEl) return;
 
     redCapturedEl.innerHTML = '';
     blackCapturedEl.innerHTML = '';
-
-    if (!currentRules.showCaptured) return;
 
     capturedByRed.forEach((piece) => {
       const span = document.createElement('div');
@@ -422,9 +405,6 @@
       return;
     }
 
-    clearPendingDarkCaptureTimer();
-    const sessionId = gameSessionId;
-
     drawMoveCount = 0;
     isResolvingDarkCapture = true;
     flippingCell = toIndex;
@@ -432,10 +412,7 @@
     updateStatusUI();
     renderBoard();
 
-    darkCaptureTimerId = setTimeout(() => {
-      darkCaptureTimerId = null;
-      if (sessionId !== gameSessionId) return;
-
+    setTimeout(() => {
       flippingCell = null;
 
       if (target.color === attacker.color) {
@@ -609,9 +586,6 @@
   }
 
   function startNewGame(rules = {}) {
-    clearPendingDarkCaptureTimer();
-    gameSessionId += 1;
-
     currentRules = {
       consecutive: Boolean(rules.consecutive),
       darkCapture: Boolean(rules.darkCapture),
@@ -675,6 +649,3 @@
     }
   };
 })();
-```[cite: 1, 4, 7]
-
-目前你提到的主控台問題、取消顯示吃子、以及暗棋 CSS 膨脹都已經對應完畢；如果你也想順便把 `css/checkers.css` 裡重複的 `[data-view-mode="mobile"]` 與 `@media (max-width: 640px) [data-view-mode="auto"]` 合併，再跟我說一聲就行[cite: 5, 8]。
