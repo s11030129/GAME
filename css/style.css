@@ -1663,7 +1663,7 @@ body {
   background: #442b14;
 }
 
-/* ========== 電腦版暗棋全螢幕與正左右吃子配置（桌機寬度 > 640px） ========== */
+/* ========== 電腦版暗棋：對照草圖相對位置 + 棋子正中央 ========== */
 @media (min-width: 641px) {
   #banqi-view.game-view.active {
     padding: 0;
@@ -1679,20 +1679,20 @@ body {
     max-width: none;
     border-radius: 0;
     box-shadow: none;
-    padding: 18px 136px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
+    padding: 16px 24px 18px;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-columns: 1fr;
     gap: 10px;
   }
 
-  /* 正上方置中：標題、行動徽章、和局計數器 */
+  /* 標題正上方置中 */
   #banqi-view .top-bar {
     width: 100%;
     justify-content: center;
     align-items: center;
-    flex-shrink: 0;
+    padding-right: 120px;
+    padding-left: 120px;
   }
 
   #banqi-view .section-title {
@@ -1700,11 +1700,13 @@ body {
     text-align: center;
   }
 
+  /* 行動徽章 + 和局計數器並列置中（隱藏計數器時自然置中） */
   #banqi-view .bq-status {
-    width: 100%;
+    display: flex;
     justify-content: center;
+    align-items: center;
+    gap: 12px;
     margin-bottom: 0;
-    flex-shrink: 0;
   }
 
   /* 右上角垂直排列：回主畫面在上、規則設定在下 */
@@ -1713,7 +1715,7 @@ body {
     position: fixed;
     right: 18px;
     z-index: 25;
-    width: 102px;
+    width: 104px;
     text-align: center;
   }
 
@@ -1725,24 +1727,22 @@ body {
     top: 56px;
   }
 
-  /* 中央三欄：左黑方吃掉、中棋盤、右紅方吃掉（正左、正中、正右） */
+  /* 中央三欄：黑方吃掉 | 棋盤 | 紅方吃掉 */
   #banqi-view .bq-graveyard-row {
     display: grid;
-    grid-template-columns: 200px minmax(360px, min(720px, calc((100dvh - 210px) * 2))) 200px;
+    grid-template-columns: minmax(160px, 230px) minmax(0, 1fr) minmax(160px, 230px);
     grid-template-rows: 1fr;
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
     gap: 18px;
     width: 100%;
-    flex: 1 1 auto;
+    height: 100%;
     min-height: 0;
     margin-bottom: 0;
   }
 
   #banqi-view .bq-graveyard-row.hidden {
     display: grid !important;
-    grid-template-columns: minmax(360px, min(720px, calc((100dvh - 210px) * 2)));
-    justify-content: center;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   #banqi-view .bq-graveyard-row.hidden .bq-graveyard {
@@ -1752,8 +1752,8 @@ body {
   #banqi-view #bq-black-captured {
     grid-column: 1;
     grid-row: 1;
-    align-self: center;
-    height: min(360px, 100%);
+    height: 100%;
+    min-height: 0;
     overflow-y: auto;
   }
 
@@ -1761,9 +1761,13 @@ body {
     grid-column: 2;
     grid-row: 1;
     width: 100%;
+    height: 100%;
     max-width: 100%;
     max-height: 100%;
-    aspect-ratio: 8 / 4;
+    aspect-ratio: auto;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: unset;
     align-self: center;
     justify-self: center;
   }
@@ -1771,14 +1775,52 @@ body {
   #banqi-view #bq-red-captured {
     grid-column: 3;
     grid-row: 1;
-    align-self: center;
-    height: min(360px, 100%);
+    height: 100%;
+    min-height: 0;
     overflow-y: auto;
   }
 
+  /* 每個格子內圓形棋子維持正圓且置中 */
+  #banqi-view .bq-cell {
+    aspect-ratio: auto;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #banqi-view .bq-cell.covered::before,
+  #banqi-view .bq-cell.revealed::before {
+    inset: auto;
+    width: 68%;
+    height: 68%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  #banqi-view .bq-cell.selected::before {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  /* 底部列：左下預留模式選擇、右下再來一局 */
   #banqi-view .bq-actions {
+    width: 100%;
     margin-top: 0;
-    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  #banqi-view .bq-mode-slot {
+    min-width: 120px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  #banqi-view .bq-rematch-btn {
+    margin-left: auto;
   }
 }
 
