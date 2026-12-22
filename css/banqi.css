@@ -164,7 +164,7 @@
   color: #1c1c1c;
 }
 
-/* 4x8 = 32 個正方形格線棋盤（固定深棕木框，格線約外框一半粗，無空格凹槽） */
+/* 4x8 = 32 個正方形格線棋盤 */
 .bq-board {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -176,6 +176,7 @@
   border: 4px solid #6b4423;
   box-shadow: inset 0 0 0 1px rgba(60, 35, 14, 0.35), 0 8px 20px rgba(0, 0, 0, 0.32);
   overflow: hidden;
+  container-type: size;
 }
 
 .bq-cell {
@@ -223,10 +224,9 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 78%;
-  height: 78%;
-  max-width: 78%;
-  max-height: 78%;
+  width: min(78%, 17.5cqh);
+  aspect-ratio: 1 / 1;
+  height: auto;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   z-index: 0;
@@ -280,7 +280,7 @@
   cursor: default;
 }
 
-/* 連吃／選取時僅高亮圓形棋子外框，不套文字方框或格子高亮 */
+/* 連吃／選取時僅高亮圓形棋子外框 */
 .bq-cell.selected {
   z-index: 5;
   background: transparent !important;
@@ -333,7 +333,6 @@
   }
 }
 
-/* 暗吃翻棋動畫同步作用於棋子圓盤與字體，保持同心不分離 */
 .bq-cell.dark-flipping {
   z-index: 12;
   background: transparent !important;
@@ -460,7 +459,7 @@
   }
 }
 
-/* ========== 暗棋共用容器：正上方置中、右上垂直按鈕、中段三欄、棋子置中 ========== */
+/* ========== 暗棋共用容器 ========== */
 .bq-top-header {
   display: flex;
   flex-direction: column;
@@ -495,6 +494,9 @@
   }
 
   #banqi-view .bq-panel {
+    --bq-stage-h: clamp(360px, 68dvh, 620px);
+    --bq-cap-gap: 8px;
+    --bq-cap-size: clamp(30px, calc((var(--bq-stage-h) - 52px - var(--bq-cap-gap) * 7) / 8), 44px);
     position: relative;
     width: 100vw;
     height: 100dvh;
@@ -503,7 +505,8 @@
     box-shadow: none;
     padding: 16px 24px 18px;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto var(--bq-stage-h) auto;
+    align-content: space-between;
     gap: 12px;
   }
 
@@ -531,22 +534,20 @@
 
   #banqi-view .bq-stage-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: max-content minmax(0, calc(var(--bq-stage-h) * 2)) max-content;
     align-items: center;
     justify-content: center;
     gap: 18px;
-    min-height: 0;
-    height: clamp(320px, 68dvh, 620px);
+    height: var(--bq-stage-h);
   }
 
   #banqi-view .bq-graveyard {
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
+    height: var(--bq-stage-h);
+    width: calc(var(--bq-cap-size) * 2 + var(--bq-cap-gap) + 24px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px;
+    padding: 10px 12px;
     overflow: hidden;
   }
 
@@ -557,34 +558,27 @@
   }
 
   #banqi-view .bq-captured-pieces {
-    flex: 1;
-    min-height: 0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(8, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(2, var(--bq-cap-size));
+    grid-template-rows: repeat(8, var(--bq-cap-size));
+    gap: var(--bq-cap-gap);
     align-items: center;
     justify-items: center;
-    align-content: space-between;
   }
 
   #banqi-view .bq-captured-piece {
-    height: 100%;
-    width: auto;
-    max-width: 44px;
-    max-height: 44px;
-    aspect-ratio: 1 / 1;
-    font-size: clamp(0.95rem, 2.2vh, 1.35rem);
+    width: var(--bq-cap-size);
+    height: var(--bq-cap-size);
+    font-size: calc(var(--bq-cap-size) * 0.56);
   }
 
   #banqi-view #bq-board {
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
-    min-height: 280px;
+    width: calc(var(--bq-stage-h) * 2);
+    max-width: 100%;
+    height: var(--bq-stage-h);
     aspect-ratio: 8 / 4;
-    align-self: center;
-    grid-template-rows: repeat(4, minmax(64px, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
     grid-auto-rows: unset;
   }
 
@@ -593,16 +587,15 @@
     width: 100%;
     height: 100%;
     min-height: 0;
+    font-size: clamp(1.35rem, calc(var(--bq-stage-h) * 0.085), 2.2rem);
   }
 
   #banqi-view .bq-cell.covered::before,
   #banqi-view .bq-cell.revealed::before {
-    left: 50%;
-    top: 50%;
-    width: 72%;
-    height: 72%;
-    max-width: 78%;
-    max-height: 78%;
+    width: calc(var(--bq-stage-h) * 0.175);
+    height: calc(var(--bq-stage-h) * 0.175);
+    max-width: none;
+    max-height: none;
     transform: translate(-50%, -50%);
   }
 
