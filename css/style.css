@@ -1321,10 +1321,7 @@ body {
 }
 
 .bq-active-rules {
-  text-align: center;
-  font-size: 0.9rem;
-  color: #5c4023;
-  margin-bottom: 8px;
+  display: none;
 }
 
 .bq-status {
@@ -1384,6 +1381,19 @@ body {
   font-size: 0.92rem;
   font-weight: bold;
   color: #2c241b;
+  white-space: nowrap;
+}
+
+.bq-draw-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: bold;
+  color: #5c4023;
+  background: #efe2c8;
+  border: 1px solid rgba(94, 61, 30, 0.3);
   white-space: nowrap;
 }
 
