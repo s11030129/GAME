@@ -52,6 +52,8 @@
   let drawMoveCount = 0;
   let lastClickTime = 0;
 
+  let drawerRefs = null;
+
   function hasAnyRevealedPiece() {
     if (turn !== null) return true;
     return boardState.some((piece) => piece !== null && piece.revealed);
@@ -106,7 +108,6 @@
     const blackW = document.getElementById('bq-black-captured')?.offsetWidth || 180;
     const redW = document.getElementById('bq-red-captured')?.offsetWidth || 180;
 
-    // 預估棋盤至少要能保住 520px 寬（對應 260px 高），若連三欄最小需求都放不下就改上下堆疊
     const minBoardW = 520;
     const needsCompact = availableW < blackW + redW + gap * 2 + minBoardW;
 
@@ -126,15 +127,21 @@
     }
   }
 
-
-
-  let drawerRefs = null;
-
   function ensureMobileDrawer() {
     const panelEl = document.querySelector('#banqi-view .bq-panel');
     if (!panelEl) return null;
 
     if (!drawerRefs) {
+      const headerEl = panelEl.querySelector('.bq-top-header');
+      const stageRowEl = document.getElementById('bq-stage-row');
+      const topActionsEl = panelEl.querySelector('.bq-top-actions');
+      const bottomActionsEl = panelEl.querySelector('.bq-actions');
+      const blackEl = document.getElementById('bq-black-captured');
+      const redEl = document.getElementById('bq-red-captured');
+
+      const rotator = document.createElement('div');
+      rotator.className = 'bq-mobile-rotator';
+
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = 'bq-mobile-drawer-toggle';
@@ -148,27 +155,29 @@
       drawerActions.className = 'bq-mobile-drawer-actions';
       drawer.appendChild(drawerActions);
 
-      toggleBtn.addEventListener('click', () => {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         panelEl.classList.toggle('is-drawer-open');
       });
 
-      panelEl.appendChild(toggleBtn);
-      panelEl.appendChild(drawer);
-
-      const blackEl = document.getElementById('bq-black-captured');
-      const redEl = document.getElementById('bq-red-captured');
-      const stageRowEl = document.getElementById('bq-stage-row');
-      const topActionsEl = panelEl.querySelector('.bq-top-actions');
-      const bottomActionsEl = panelEl.querySelector('.bq-actions');
+      rotator.appendChild(toggleBtn);
+      rotator.appendChild(drawer);
+      panelEl.appendChild(rotator);
 
       drawerRefs = {
         panelEl,
+        rotator,
+        headerEl,
+        headerParent: headerEl ? headerEl.parentElement : panelEl,
+        headerNextSibling: headerEl ? headerEl.nextElementSibling : null,
+        stageRowEl,
+        stageParent: stageRowEl ? stageRowEl.parentElement : panelEl,
+        stageNextSibling: stageRowEl ? stageRowEl.nextElementSibling : null,
         toggleBtn,
         drawer,
         drawerActions,
         blackEl,
         redEl,
-        stageRowEl,
         topActionsEl,
         bottomActionsEl,
         backLobbyBtn: panelEl.querySelector('.bq-back-lobby-btn'),
@@ -189,20 +198,34 @@
     const mobileActive = isMobileFocusActive();
 
     if (mobileActive && !refs.isMountedToDrawer) {
+      if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.toggleBtn);
+      if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.toggleBtn);
+
       if (refs.blackEl) refs.drawer.insertBefore(refs.blackEl, refs.drawerActions);
       if (refs.redEl) refs.drawer.insertBefore(refs.redEl, refs.drawerActions);
+
       if (refs.rematchBtn) refs.drawerActions.appendChild(refs.rematchBtn);
       if (refs.modeBtn) refs.drawerActions.appendChild(refs.modeBtn);
       if (refs.rulesBtn) refs.drawerActions.appendChild(refs.rulesBtn);
       if (refs.backLobbyBtn) refs.drawerActions.appendChild(refs.backLobbyBtn);
+
       refs.isMountedToDrawer = true;
     } else if (!mobileActive && refs.isMountedToDrawer) {
       refs.panelEl.classList.remove('is-drawer-open');
+
+      if (refs.headerEl && refs.headerParent) {
+        refs.headerParent.insertBefore(refs.headerEl, refs.headerNextSibling);
+      }
+      if (refs.stageRowEl && refs.stageParent) {
+        refs.stageParent.insertBefore(refs.stageRowEl, refs.stageNextSibling);
+      }
+
       const boardEl = document.getElementById('bq-board');
       if (refs.stageRowEl && boardEl) {
         if (refs.blackEl) refs.stageRowEl.insertBefore(refs.blackEl, boardEl);
         if (refs.redEl) refs.stageRowEl.appendChild(refs.redEl);
       }
+
       if (refs.topActionsEl) {
         if (refs.backLobbyBtn) refs.topActionsEl.appendChild(refs.backLobbyBtn);
         if (refs.rulesBtn) refs.topActionsEl.appendChild(refs.rulesBtn);
@@ -211,11 +234,11 @@
         if (refs.modeBtn) refs.bottomActionsEl.appendChild(refs.modeBtn);
         if (refs.rematchBtn) refs.bottomActionsEl.appendChild(refs.rematchBtn);
       }
+
       refs.isMountedToDrawer = false;
     }
   }
 
-  
   function syncViewMode() {
     const sectionEl = document.getElementById('banqi-view');
     const panelEl = document.querySelector('#banqi-view .bq-panel');
@@ -230,6 +253,7 @@
       panelEl.dataset.mobileFocus = mobileActive ? 'true' : 'false';
     }
     updateViewModeButtonUI();
+    syncMobileDrawerLayout();
     syncCompactStageLayout();
   }
 
@@ -335,8 +359,8 @@
   }
 
   function renderBoard() {
-    applyCapturedVisibility();
     syncViewMode();
+    applyCapturedVisibility();
 
     const boardEl = document.getElementById('bq-board');
     if (!boardEl) return;
@@ -735,7 +759,6 @@
       }
     }
     applyCapturedVisibility();
-    syncCompactStageLayout();
     updateStatusUI();
     renderBoard();
   }
@@ -759,15 +782,16 @@
     capturedByRed = [];
     capturedByBlack = [];
 
-    applyCapturedVisibility();
+    document.querySelector('#banqi-view .bq-panel')?.classList.remove('is-drawer-open');
     syncViewMode();
     renderActiveRulesBadge();
+    applyCapturedVisibility();
     updateStatusUI();
     renderBoard();
   }
 
-  applyCapturedVisibility();
   syncViewMode();
+  applyCapturedVisibility();
 
   const viewModeBtn = document.getElementById('bq-toggle-view-mode-btn');
   if (viewModeBtn) {
@@ -776,23 +800,19 @@
 
   window.addEventListener('resize', () => {
     syncViewMode();
-    syncCompactStageLayout();
   });
 
   if (window.matchMedia) {
     const mq = window.matchMedia(MOBILE_BREAKPOINT_QUERY);
+    const onMediaChange = () => {
+      if (viewMode === 'auto') {
+        syncViewMode();
+      }
+    };
     if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', () => {
-        if (viewMode === 'auto') {
-          syncViewMode();
-        }
-      });
+      mq.addEventListener('change', onMediaChange);
     } else if (typeof mq.addListener === 'function') {
-      mq.addListener(() => {
-        if (viewMode === 'auto') {
-          syncViewMode();
-        }
-      });
+      mq.addListener(onMediaChange);
     }
   }
 
