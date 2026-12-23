@@ -123,9 +123,16 @@
   }
 
   function applyCapturedVisibility() {
+    const hideCaptured = !currentRules.showCaptured;
     const rowEl = document.getElementById('bq-graveyard-row');
-    if (!rowEl) return;
-    rowEl.classList.toggle('hidden', !currentRules.showCaptured);
+    const blackEl = document.getElementById('bq-black-captured');
+    const redEl = document.getElementById('bq-red-captured');
+    const stageRowEl = document.getElementById('bq-stage-row');
+
+    if (rowEl) rowEl.classList.toggle('hidden', hideCaptured);
+    if (blackEl) blackEl.classList.toggle('hidden', hideCaptured);
+    if (redEl) redEl.classList.toggle('hidden', hideCaptured);
+    if (stageRowEl) stageRowEl.classList.toggle('is-captured-hidden', hideCaptured);
   }
 
   function renderTurnBadge(mode, labelText) {
@@ -166,13 +173,14 @@
   }
 
   function renderCapturedPieces() {
-    if (!currentRules.showCaptured) return;
     const redCapturedEl = document.querySelector('#bq-red-captured .bq-captured-pieces');
     const blackCapturedEl = document.querySelector('#bq-black-captured .bq-captured-pieces');
     if (!redCapturedEl || !blackCapturedEl) return;
 
     redCapturedEl.innerHTML = '';
     blackCapturedEl.innerHTML = '';
+
+    if (!currentRules.showCaptured) return;
 
     capturedByRed.forEach((piece) => {
       const span = document.createElement('div');
@@ -191,6 +199,7 @@
 
   function renderBoard() {
     syncViewMode();
+    applyCapturedVisibility();
 
     const boardEl = document.getElementById('bq-board');
     if (!boardEl) return;
@@ -612,6 +621,7 @@
   }
 
   syncViewMode();
+  applyCapturedVisibility();
 
   const viewModeBtn = document.getElementById('bq-toggle-view-mode-btn');
   if (viewModeBtn) {
