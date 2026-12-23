@@ -126,6 +126,96 @@
     }
   }
 
+
+
+  let drawerRefs = null;
+
+  function ensureMobileDrawer() {
+    const panelEl = document.querySelector('#banqi-view .bq-panel');
+    if (!panelEl) return null;
+
+    if (!drawerRefs) {
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'bq-mobile-drawer-toggle';
+      toggleBtn.setAttribute('aria-label', '開啟選單與吃子區');
+      toggleBtn.innerHTML = '<span></span><span></span><span></span>';
+
+      const drawer = document.createElement('div');
+      drawer.className = 'bq-mobile-drawer';
+
+      const drawerActions = document.createElement('div');
+      drawerActions.className = 'bq-mobile-drawer-actions';
+      drawer.appendChild(drawerActions);
+
+      toggleBtn.addEventListener('click', () => {
+        panelEl.classList.toggle('is-drawer-open');
+      });
+
+      panelEl.appendChild(toggleBtn);
+      panelEl.appendChild(drawer);
+
+      const blackEl = document.getElementById('bq-black-captured');
+      const redEl = document.getElementById('bq-red-captured');
+      const stageRowEl = document.getElementById('bq-stage-row');
+      const topActionsEl = panelEl.querySelector('.bq-top-actions');
+      const bottomActionsEl = panelEl.querySelector('.bq-actions');
+
+      drawerRefs = {
+        panelEl,
+        toggleBtn,
+        drawer,
+        drawerActions,
+        blackEl,
+        redEl,
+        stageRowEl,
+        topActionsEl,
+        bottomActionsEl,
+        backLobbyBtn: panelEl.querySelector('.bq-back-lobby-btn'),
+        rulesBtn: panelEl.querySelector('.bq-reopen-setup-btn'),
+        modeBtn: document.getElementById('bq-toggle-view-mode-btn'),
+        rematchBtn: panelEl.querySelector('.bq-rematch-btn'),
+        isMountedToDrawer: false
+      };
+    }
+
+    return drawerRefs;
+  }
+
+  function syncMobileDrawerLayout() {
+    const refs = ensureMobileDrawer();
+    if (!refs) return;
+
+    const mobileActive = isMobileFocusActive();
+
+    if (mobileActive && !refs.isMountedToDrawer) {
+      if (refs.blackEl) refs.drawer.insertBefore(refs.blackEl, refs.drawerActions);
+      if (refs.redEl) refs.drawer.insertBefore(refs.redEl, refs.drawerActions);
+      if (refs.rematchBtn) refs.drawerActions.appendChild(refs.rematchBtn);
+      if (refs.modeBtn) refs.drawerActions.appendChild(refs.modeBtn);
+      if (refs.rulesBtn) refs.drawerActions.appendChild(refs.rulesBtn);
+      if (refs.backLobbyBtn) refs.drawerActions.appendChild(refs.backLobbyBtn);
+      refs.isMountedToDrawer = true;
+    } else if (!mobileActive && refs.isMountedToDrawer) {
+      refs.panelEl.classList.remove('is-drawer-open');
+      const boardEl = document.getElementById('bq-board');
+      if (refs.stageRowEl && boardEl) {
+        if (refs.blackEl) refs.stageRowEl.insertBefore(refs.blackEl, boardEl);
+        if (refs.redEl) refs.stageRowEl.appendChild(refs.redEl);
+      }
+      if (refs.topActionsEl) {
+        if (refs.backLobbyBtn) refs.topActionsEl.appendChild(refs.backLobbyBtn);
+        if (refs.rulesBtn) refs.topActionsEl.appendChild(refs.rulesBtn);
+      }
+      if (refs.bottomActionsEl) {
+        if (refs.modeBtn) refs.bottomActionsEl.appendChild(refs.modeBtn);
+        if (refs.rematchBtn) refs.bottomActionsEl.appendChild(refs.rematchBtn);
+      }
+      refs.isMountedToDrawer = false;
+    }
+  }
+
+  
   function syncViewMode() {
     const sectionEl = document.getElementById('banqi-view');
     const panelEl = document.querySelector('#banqi-view .bq-panel');
