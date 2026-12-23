@@ -80,6 +80,9 @@
     const inGame = Boolean(isInGame);
     state.banqiRematchSetup = Boolean(isRematch);
 
+    const hasRevealed = inGame ? Boolean(window.BanqiGame?.hasAnyRevealedPiece?.()) : false;
+    const lockSpecialRules = inGame && hasRevealed;
+
     const titleEl = document.getElementById('bq-setup-title');
     const confirmBtn = document.getElementById('bq-setup-confirm');
 
@@ -95,13 +98,13 @@
 
     if (cEl) {
       cEl.checked = state.rules.banqi.consecutive;
-      cEl.disabled = inGame;
-      cEl.setAttribute('aria-disabled', String(inGame));
+      cEl.disabled = lockSpecialRules;
+      cEl.setAttribute('aria-disabled', String(lockSpecialRules));
     }
     if (dEl) {
       dEl.checked = state.rules.banqi.darkCapture;
-      dEl.disabled = inGame;
-      dEl.setAttribute('aria-disabled', String(inGame));
+      dEl.disabled = lockSpecialRules;
+      dEl.setAttribute('aria-disabled', String(lockSpecialRules));
     }
     if (sEl) {
       sEl.checked = inGame ? state.rules.banqi.showCaptured : true;
@@ -112,8 +115,8 @@
       drawEl.disabled = false;
     }
 
-    cRow?.classList.toggle('is-locked', inGame);
-    dRow?.classList.toggle('is-locked', inGame);
+    cRow?.classList.toggle('is-locked', lockSpecialRules);
+    dRow?.classList.toggle('is-locked', lockSpecialRules);
     sRow?.classList.toggle('hidden', !inGame);
     drawRow?.classList.toggle('hidden', !inGame);
 
@@ -241,12 +244,20 @@
     hideModal('bq-setup-modal');
 
     if (state.banqiInGame && !state.banqiRematchSetup) {
+      const hasRevealed = Boolean(window.BanqiGame?.hasAnyRevealedPiece?.());
       state.rules.banqi = {
         ...state.rules.banqi,
+        consecutive: hasRevealed ? state.rules.banqi.consecutive : consecutive,
+        darkCapture: hasRevealed ? state.rules.banqi.darkCapture : darkCapture,
         showCaptured,
         showDrawCounter,
       };
-      window.BanqiGame?.updateDisplayRules?.({ showCaptured, showDrawCounter });
+      window.BanqiGame?.updateDisplayRules?.({
+        consecutive: state.rules.banqi.consecutive,
+        darkCapture: state.rules.banqi.darkCapture,
+        showCaptured,
+        showDrawCounter,
+      });
       return;
     }
 
