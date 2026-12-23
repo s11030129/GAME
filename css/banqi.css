@@ -849,3 +849,213 @@
     aspect-ratio: 1 / 1;
   }
 }
+
+/* ========== 手機版橫式 90° 旋轉與覆蓋式滑動抽屜（僅影響 data-mobile-focus="true"） ========== */
+#banqi-view.game-view.active:has(.bq-panel[data-mobile-focus="true"]) {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+  display: block;
+  background: #f5efe2;
+  z-index: 40;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] {
+  position: fixed;
+  top: 0;
+  left: 100vw;
+  width: 100dvh;
+  height: 100vw;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 0;
+  box-shadow: none;
+  transform-origin: top left;
+  transform: rotate(90deg);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  overflow: hidden;
+  background: #f5efe2;
+}
+
+/* 旋轉後的上方橫欄（對應直拿手機的右側直欄） */
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 54px; /* 預留右側抽屜鈕空間 */
+  margin: 0;
+  min-height: 36px;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header .section-title {
+  font-size: 1rem;
+  white-space: nowrap;
+  margin: 0;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-status {
+  margin: 0;
+  gap: 6px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-turn-badge,
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-draw-counter {
+  padding: 3px 9px;
+  font-size: 0.78rem;
+}
+
+/* 棋盤置中放大，佔滿剩餘空間 */
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-stage-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] #bq-board {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 8 / 4;
+  border-width: 3px;
+}
+
+/* 右下角抽屜按鈕（三條線） */
+.bq-mobile-drawer-toggle {
+  display: none;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-toggle {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  background: #5e3d1e;
+  border: 1px solid #3c2612;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-toggle span {
+  display: block;
+  width: 20px;
+  height: 2.5px;
+  background: #fff;
+  border-radius: 2px;
+}
+
+/* 抽屜本體（預設收合；展開時蓋住棋盤下半部，可左右滑動） */
+.bq-mobile-drawer {
+  display: none;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
+  display: flex;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  max-height: 52%;
+  padding: 12px 14px 14px;
+  background: rgba(245, 239, 226, 0.96);
+  border-top: 2px solid #8c5e2a;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(105%);
+  transition: transform 0.22s ease;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  align-items: center;
+  gap: 12px;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"].is-drawer-open .bq-mobile-drawer {
+  transform: translateY(0);
+}
+
+/* 抽屜內：黑色吃子 / 紅色吃子 並排區塊 */
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer .bq-graveyard {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 148px;
+  max-width: 240px;
+  height: 100%;
+  min-height: 92px;
+  max-height: 118px;
+  padding: 6px 8px;
+  background: #eadbc0;
+  border: 1px dashed #9c7244;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer .bq-graveyard-title {
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer .bq-captured-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer .bq-captured-piece {
+  width: 26px;
+  height: 26px;
+  font-size: 0.9rem;
+}
+
+/* 抽屜內：操作按鈕群（再來一局 / 模式選擇 / 規則設定 / 回主頁） */
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 44px;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions .ghost-btn,
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions .bq-btn {
+  white-space: nowrap;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+/* 手機模式時隱藏原本位置上的按鈕，統一由抽屜接管 */
+#banqi-view .bq-panel[data-mobile-focus="true"] > .bq-top-actions,
+#banqi-view .bq-panel[data-mobile-focus="true"] > .bq-actions {
+  display: none;
+}
