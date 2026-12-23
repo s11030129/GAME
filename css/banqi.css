@@ -726,7 +726,7 @@
   }
 }
 
-/* 旋轉 90° 舞台：左側全給棋盤，右側放標題、行動標＋計數器、右下抽屜鈕 */
+/* 旋轉 90° 舞台：左側全給棋盤（8×4 橫盤比例），右側放標題、行動標＋計數器、右下抽屜鈕 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator {
   position: absolute;
   left: 50%;
@@ -755,12 +755,13 @@
   min-width: 0;
   min-height: 0;
   margin: 0;
+  gap: 0;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] #bq-board {
-  width: 100%;
+  width: auto;
   height: 100%;
-  max-width: none;
+  max-width: 100%;
   max-height: 100%;
   aspect-ratio: 8 / 4;
   border-width: 3px;
@@ -785,7 +786,7 @@
   max-height: none;
 }
 
-/* 右側資訊欄：標題不換行置中；行動標與計數器同一行置中 */
+/* 右側資訊欄：標題不換行置中；行動標與計數器同一列置中 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header {
   display: flex;
   flex-direction: column;
@@ -798,9 +799,12 @@
   min-width: 0;
 }
 
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header .section-title {
-  writing-mode: horizontal-tb;
-  white-space: nowrap;
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header .section-title,
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header h1,
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header h2 {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  white-space: nowrap !important;
   font-size: 0.96rem;
   line-height: 1.2;
   text-align: center;
@@ -821,33 +825,36 @@
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-turn-badge,
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-draw-counter {
-  writing-mode: horizontal-tb;
-  white-space: nowrap;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  white-space: nowrap !important;
   justify-content: center;
   padding: 4px 9px;
   font-size: 0.78rem;
 }
 
-/* 抽屜鈕放在螢幕右下角 */
+/* 抽屜鈕放在手機框右下角（旋轉後視覺角落） */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-toggle {
-  position: fixed;
-  right: 14px;
-  bottom: 14px;
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: auto;
+  top: auto;
   z-index: 70;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: 46px;
-  height: 42px;
+  width: 44px;
+  height: 40px;
   padding: 0;
   border-radius: 10px;
   background: #5e3d1e;
   border: 1.5px solid #3c2612;
   color: #fff;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-toggle span {
@@ -858,7 +865,7 @@
   border-radius: 2px;
 }
 
-/* 抽屜本體（維持覆蓋與可滑動） */
+/* 抽屜本體（預設收合；展開時覆蓋棋盤下半部，可左右滑動） */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   position: absolute;
