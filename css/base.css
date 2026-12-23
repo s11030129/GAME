@@ -249,6 +249,17 @@ body {
   line-height: 1.4;
 }
 
+.check-row.is-locked {
+  opacity: 0.55;
+  color: #94A3B8;
+  font-style: italic;
+  cursor: not-allowed;
+}
+
+.check-row.is-locked input {
+  cursor: not-allowed;
+}
+
 .modal-actions {
   display: flex;
   justify-content: center;
