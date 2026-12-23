@@ -85,6 +85,47 @@
     }
   }
 
+  function syncCompactStageLayout() {
+    const sectionEl = document.getElementById('banqi-view');
+    const panelEl = document.querySelector('#banqi-view .bq-panel');
+    const stageRowEl = document.getElementById('bq-stage-row');
+    if (!sectionEl || !panelEl || !stageRowEl) return;
+
+    const mobileActive = isMobileFocusActive();
+    const showCaptured = Boolean(currentRules.showCaptured);
+
+    if (mobileActive || !showCaptured) {
+      sectionEl.dataset.bqCompactStage = 'false';
+      panelEl.dataset.bqCompactStage = 'false';
+      stageRowEl.style.removeProperty('--bq-stage-h');
+      return;
+    }
+
+    const availableW = panelEl.clientWidth || window.innerWidth || 1024;
+    const gap = 16;
+    const blackW = document.getElementById('bq-black-captured')?.offsetWidth || 180;
+    const redW = document.getElementById('bq-red-captured')?.offsetWidth || 180;
+
+    // 預估棋盤至少要能保住 520px 寬（對應 260px 高），若連三欄最小需求都放不下就改上下堆疊
+    const minBoardW = 520;
+    const needsCompact = availableW < blackW + redW + gap * 2 + minBoardW;
+
+    sectionEl.dataset.bqCompactStage = needsCompact ? 'true' : 'false';
+    panelEl.dataset.bqCompactStage = needsCompact ? 'true' : 'false';
+
+    if (needsCompact) {
+      const maxBoardByW = Math.max(280, availableW - 8);
+      const maxBoardByH = Math.max(240, (window.innerHeight || 800) * 0.52) * 2;
+      const stageH = Math.min(560, Math.round(Math.min(maxBoardByW, maxBoardByH) / 2));
+      stageRowEl.style.setProperty('--bq-stage-h', `${stageH}px`);
+    } else {
+      const maxByW = Math.max(280, (availableW - blackW - redW - gap * 2) / 2);
+      const maxByH = Math.max(280, (window.innerHeight || 800) * 0.72);
+      const stageH = Math.min(560, Math.round(Math.min(maxByW, maxByH)));
+      stageRowEl.style.setProperty('--bq-stage-h', `${stageH}px`);
+    }
+  }
+
   function syncViewMode() {
     const sectionEl = document.getElementById('banqi-view');
     const panelEl = document.querySelector('#banqi-view .bq-panel');
@@ -99,6 +140,7 @@
       panelEl.dataset.mobileFocus = mobileActive ? 'true' : 'false';
     }
     updateViewModeButtonUI();
+    syncCompactStageLayout();
   }
 
   function cycleViewMode() {
@@ -203,8 +245,8 @@
   }
 
   function renderBoard() {
-    syncViewMode();
     applyCapturedVisibility();
+    syncViewMode();
 
     const boardEl = document.getElementById('bq-board');
     if (!boardEl) return;
@@ -603,6 +645,7 @@
       }
     }
     applyCapturedVisibility();
+    syncCompactStageLayout();
     updateStatusUI();
     renderBoard();
   }
@@ -626,15 +669,15 @@
     capturedByRed = [];
     capturedByBlack = [];
 
+    applyCapturedVisibility();
     syncViewMode();
     renderActiveRulesBadge();
-    applyCapturedVisibility();
     updateStatusUI();
     renderBoard();
   }
 
-  syncViewMode();
   applyCapturedVisibility();
+  syncViewMode();
 
   const viewModeBtn = document.getElementById('bq-toggle-view-mode-btn');
   if (viewModeBtn) {
@@ -643,6 +686,7 @@
 
   window.addEventListener('resize', () => {
     syncViewMode();
+    syncCompactStageLayout();
   });
 
   if (window.matchMedia) {
