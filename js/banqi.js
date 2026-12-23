@@ -52,6 +52,11 @@
   let drawMoveCount = 0;
   let lastClickTime = 0;
 
+  function hasAnyRevealedPiece() {
+    if (turn !== null) return true;
+    return boardState.some((piece) => piece !== null && piece.revealed);
+  }
+
   function isNarrowViewport() {
     if (window.matchMedia && window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches) {
       return true;
@@ -589,6 +594,14 @@
     if (typeof partial.showDrawCounter === 'boolean') {
       currentRules.showDrawCounter = partial.showDrawCounter;
     }
+    if (!hasAnyRevealedPiece()) {
+      if (typeof partial.consecutive === 'boolean') {
+        currentRules.consecutive = partial.consecutive;
+      }
+      if (typeof partial.darkCapture === 'boolean') {
+        currentRules.darkCapture = partial.darkCapture;
+      }
+    }
     applyCapturedVisibility();
     updateStatusUI();
     renderBoard();
@@ -654,6 +667,7 @@
     start: startNewGame,
     restart: () => startNewGame(currentRules),
     updateDisplayRules,
+    hasAnyRevealedPiece,
     setOnGameEnd(fn) {
       onGameEndCallback = fn;
     }
