@@ -676,7 +676,7 @@
   }
 }
 
-/* ========== 手機版橫向 90° 旋轉與覆蓋式滑動抽屜（僅影響 data-mobile-focus="true"） ========== */
+/* ========== 手機版橫向 90° 旋轉與垂直抽屜（僅影響 data-mobile-focus="true"） ========== */
 .bq-mobile-drawer-toggle,
 .bq-mobile-drawer {
   display: none;
@@ -821,10 +821,11 @@
   aspect-ratio: 1 / 1;
 }
 
+/* 抽屜鈕：固定在旋轉後的右下角 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-toggle {
   position: absolute;
-  right: 12px;
-  top: 10px;
+  right: 14px;
+  bottom: 12px;
   z-index: 80;
   display: flex;
   flex-direction: column;
@@ -850,51 +851,60 @@
   border-radius: 2px;
 }
 
+/* 抽屜：垂直從底部往上滑出覆蓋下半部，內部可橫向捲動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
+  bottom: 0;
   z-index: 60;
-  height: 54%;
-  padding: 12px 64px 12px 14px;
+  height: 62%;
+  padding: 12px 68px 12px 14px;
   background: rgba(245, 239, 226, 0.98);
-  border-bottom: 2px solid #8c5e2a;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  transform: translateY(-105%);
-  transition: transform 0.22s ease;
+  border-top: 2px solid #8c5e2a;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(105%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   align-items: stretch;
-  gap: 10px;
+  gap: 12px;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"].is-drawer-open .bq-mobile-drawer {
   transform: translateY(0);
 }
 
+/* 黑方 / 紅方吃子群組：上下堆疊 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards {
-  flex: 0 0 180px;
+  --bq-drawer-cap: 24px;
+  --bq-drawer-gap: 4px;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
   height: 100%;
   min-height: 0;
 }
 
+/* 每邊吃子框固定容納 2 × 8 顆棋子，超出可滾動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard {
   flex: 1 1 0;
-  width: 100%;
+  width: calc(var(--bq-drawer-cap) * 8 + var(--bq-drawer-gap) * 7 + 20px);
+  height: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
+  max-height: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
   min-height: 0;
-  padding: 5px 8px;
+  padding: 6px 10px;
   background: #eadbc0;
   border: 1px dashed #9c7244;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard-title {
@@ -904,17 +914,20 @@
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-captured-pieces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(8, var(--bq-drawer-cap));
+  grid-auto-rows: var(--bq-drawer-cap);
+  gap: var(--bq-drawer-gap);
+  align-content: start;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-captured-piece {
-  width: 24px;
-  height: 24px;
+  width: var(--bq-drawer-cap);
+  height: var(--bq-drawer-cap);
   font-size: 0.85rem;
 }
 
+/* 四顆按鈕並排 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions {
   flex: 0 0 auto;
   display: flex;
@@ -939,3 +952,4 @@
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator > .bq-actions {
   display: none;
 }
+
