@@ -614,7 +614,6 @@
     align-items: center;
   }
 
-  /* 僅在電腦版寬度不足時：吃子框改到上下，且固定能裝下兩排棋子 */
   #banqi-view.game-view.active[data-bq-compact-stage="true"]:not(:has(.bq-panel[data-bq-view-mode="mobile"])):not(:has(.bq-panel[data-mobile-focus="true"])) {
     height: auto;
     min-height: 100dvh;
@@ -677,7 +676,7 @@
   }
 }
 
-/* ========== 手機版橫向閱讀（保留 90° 旋轉＋草圖抽屜） ========== */
+/* ========== 手機版橫向 90° 旋轉與覆蓋式滑動抽屜（僅影響 data-mobile-focus="true"） ========== */
 .bq-mobile-drawer-toggle,
 .bq-mobile-drawer {
   display: none;
@@ -727,29 +726,70 @@
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator {
-  position: relative;
+  position: absolute;
   left: 50%;
   top: 50%;
   width: var(--bq-phone-h);
   height: var(--bq-phone-w);
   transform: translate(-50%, -50%) rotate(90deg);
-  padding: 12px 14px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 156px;
-  grid-template-rows: minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
   background: #f5efe2;
   box-sizing: border-box;
 }
 
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 56px 0 0;
+  flex-shrink: 0;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header .section-title,
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header h2 {
+  font-size: 0.96rem;
+  line-height: 1.2;
+  margin: 0;
+  white-space: nowrap;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-status {
+  margin: 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-turn-badge,
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-draw-counter {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  white-space: nowrap !important;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+}
+
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-stage-row {
-  position: relative;
+  order: 2;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -779,79 +819,20 @@
   width: 78%;
   height: auto;
   aspect-ratio: 1 / 1;
-  max-width: none;
-  max-height: none;
 }
 
-/* 右側資訊欄：依草圖由左到右為「行動標 / 和局計數器」與「標題」 */
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  height: 100%;
-  margin: 0;
-  padding: 6px 2px 62px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-status {
-  margin: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 8px;
-  min-height: 0;
-}
-
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-turn-badge,
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-draw-counter,
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header .section-title {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-}
-
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-turn-badge,
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-draw-counter {
-  height: 100%;
-  max-height: 155px;
-  padding: 10px 6px;
-  font-size: 0.78rem;
-  letter-spacing: 1px;
-}
-
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header .section-title {
-  height: 100%;
-  max-height: 310px;
-  padding: 12px 6px;
-  border-radius: 999px;
-  background: #eadbc0;
-  border: 1.5px solid rgba(94, 61, 30, 0.35);
-  font-size: 0.88rem;
-  letter-spacing: 2px;
-}
-
-/* 右下角抽屜鈕 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-toggle {
   position: absolute;
-  right: 14px;
-  bottom: 14px;
+  right: 12px;
+  top: 10px;
   z-index: 80;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: 44px;
-  height: 40px;
+  width: 42px;
+  height: 38px;
   padding: 0;
   border-radius: 10px;
   background: #5e3d1e;
@@ -863,26 +844,25 @@
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-toggle span {
   display: block;
-  width: 20px;
+  width: 19px;
   height: 2.5px;
   background: #fff;
   border-radius: 2px;
 }
 
-/* 抽屜：左側黑白吃子上下堆疊＋右側四顆直排按鈕，可橫向滑動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 0;
   z-index: 60;
-  height: 56%;
-  padding: 12px 72px 12px 14px;
+  height: 54%;
+  padding: 12px 64px 12px 14px;
   background: rgba(245, 239, 226, 0.98);
-  border-top: 2px solid #8c5e2a;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
-  transform: translateY(105%);
+  border-bottom: 2px solid #8c5e2a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(-105%);
   transition: transform 0.22s ease;
   overflow-x: auto;
   overflow-y: hidden;
@@ -895,11 +875,20 @@
   transform: translateY(0);
 }
 
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer .bq-graveyard {
-  order: 1;
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards {
   flex: 0 0 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   height: 100%;
-  padding: 6px 8px;
+  min-height: 0;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  padding: 5px 8px;
   background: #eadbc0;
   border: 1px dashed #9c7244;
   border-radius: 10px;
@@ -908,27 +897,40 @@
   overflow-y: auto;
 }
 
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer #bq-black-captured {
-  margin-bottom: 6px;
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard-title {
+  font-size: 0.76rem;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-captured-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-captured-piece {
+  width: 24px;
+  height: 24px;
+  font-size: 0.85rem;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions {
-  order: 2;
   flex: 0 0 auto;
   display: flex;
-  align-items: stretch;
+  flex-direction: row;
+  align-items: center;
   gap: 8px;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions .ghost-btn,
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions .bq-btn {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
   white-space: nowrap;
-  padding: 10px 8px;
-  font-size: 0.84rem;
-  letter-spacing: 1px;
+  padding: 10px 14px;
+  font-size: 0.88rem;
   flex-shrink: 0;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] > .bq-top-actions,
@@ -937,4 +939,3 @@
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator > .bq-actions {
   display: none;
 }
-
