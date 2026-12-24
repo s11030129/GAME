@@ -151,8 +151,13 @@
       const drawer = document.createElement('div');
       drawer.className = 'bq-mobile-drawer';
 
+      const drawerGraveyards = document.createElement('div');
+      drawerGraveyards.className = 'bq-mobile-drawer-graveyards';
+
       const drawerActions = document.createElement('div');
       drawerActions.className = 'bq-mobile-drawer-actions';
+
+      drawer.appendChild(drawerGraveyards);
       drawer.appendChild(drawerActions);
 
       toggleBtn.addEventListener('click', (e) => {
@@ -175,6 +180,7 @@
         stageNextSibling: stageRowEl ? stageRowEl.nextElementSibling : null,
         toggleBtn,
         drawer,
+        drawerGraveyards,
         drawerActions,
         blackEl,
         redEl,
@@ -201,8 +207,8 @@
       if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.toggleBtn);
       if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.toggleBtn);
 
-      if (refs.blackEl) refs.drawer.insertBefore(refs.blackEl, refs.drawerActions);
-      if (refs.redEl) refs.drawer.insertBefore(refs.redEl, refs.drawerActions);
+      if (refs.blackEl) refs.drawerGraveyards.appendChild(refs.blackEl);
+      if (refs.redEl) refs.drawerGraveyards.appendChild(refs.redEl);
 
       if (refs.rematchBtn) refs.drawerActions.appendChild(refs.rematchBtn);
       if (refs.modeBtn) refs.drawerActions.appendChild(refs.modeBtn);
