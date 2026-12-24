@@ -676,7 +676,7 @@
   }
 }
 
-/* ========== 手機版橫向 90° 旋轉與垂直抽屜（僅影響 data-mobile-focus="true"） ========== */
+/* ========== 手機版橫向 90° 旋轉與右滑抽屜（僅影響 data-mobile-focus="true"） ========== */
 .bq-mobile-drawer-toggle,
 .bq-mobile-drawer {
   display: none;
@@ -821,11 +821,11 @@
   aspect-ratio: 1 / 1;
 }
 
-/* 抽屜鈕：固定在旋轉後的右下角 */
+/* 抽屜鈕：固定在旋轉後的上方靠左（對應截圖左下角按鈕位置） */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-toggle {
   position: absolute;
-  right: 14px;
-  bottom: 12px;
+  left: 14px;
+  top: 10px;
   z-index: 80;
   display: flex;
   flex-direction: column;
@@ -851,20 +851,20 @@
   border-radius: 2px;
 }
 
-/* 抽屜：垂直從底部往上滑出覆蓋下半部，內部可橫向捲動 */
+/* 抽屜：由右往左滑出覆蓋右側/主區，抽屜鈕留在上方可隨時收合 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   position: absolute;
-  left: 0;
+  top: 0;
   right: 0;
   bottom: 0;
   z-index: 60;
-  height: 62%;
-  padding: 12px 68px 12px 14px;
+  width: min(88%, 620px);
+  padding: 58px 14px 14px 18px;
   background: rgba(245, 239, 226, 0.98);
-  border-top: 2px solid #8c5e2a;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
-  transform: translateY(105%);
+  border-left: 2px solid #8c5e2a;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+  transform: translateX(105%);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   overflow-x: auto;
   overflow-y: hidden;
@@ -874,7 +874,7 @@
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"].is-drawer-open .bq-mobile-drawer {
-  transform: translateY(0);
+  transform: translateX(0);
 }
 
 /* 黑方 / 紅方吃子群組：上下堆疊 */
@@ -952,4 +952,3 @@
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator > .bq-actions {
   display: none;
 }
-
