@@ -677,7 +677,12 @@
   }
 }
 
-/* ========== 強制覆蓋：米色框內 90° 橫式草圖排版（僅影響 data-mobile-focus="true"） ========== */
+/* ========== 手機版橫式 90° 旋轉與覆蓋式滑動抽屜（僅影響 data-mobile-focus="true"） ========== */
+.bq-mobile-drawer-toggle,
+.bq-mobile-drawer {
+  display: none;
+}
+
 #banqi-view.game-view.active:has(.bq-panel[data-mobile-focus="true"]) {
   position: relative;
   width: 100vw;
@@ -721,7 +726,7 @@
   }
 }
 
-/* 旋轉容器：用 inset 撐滿後再轉 90°，避免棋盤被擠成 4x8 直條 */
+/* 旋轉 90° 容器：以米色框為基準，左側棋盤撐滿、右側資訊欄置中 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator {
   position: absolute;
   left: 50%;
@@ -731,15 +736,15 @@
   transform: translate(-50%, -50%) rotate(90deg);
   padding: 12px 14px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 148px;
+  grid-template-columns: minmax(0, 1fr) 160px;
   grid-template-rows: minmax(0, 1fr);
-  align-items: stretch;
+  align-items: center;
   gap: 12px;
   background: #f5efe2;
   box-sizing: border-box;
 }
 
-/* 左側棋盤：維持 8x4 橫盤比例，吃滿左側空間 */
+/* 左側棋盤：貼齊剩餘空間放大，避免被壓扁成 4x8 直條 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-stage-row {
   position: relative;
   display: flex;
@@ -754,8 +759,9 @@
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] #bq-board {
-  width: 100%;
-  height: auto;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
   max-height: 100%;
   aspect-ratio: 8 / 4;
   border-width: 3px;
@@ -768,7 +774,7 @@
   aspect-ratio: auto;
   width: 100%;
   height: 100%;
-  font-size: clamp(1rem, 3cqw, 1.8rem);
+  font-size: clamp(1rem, 3.2cqw, 1.85rem);
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-cell.covered::before,
@@ -780,7 +786,7 @@
   max-height: none;
 }
 
-/* 右側欄：行動標、計數器、標題（不換行、置中） */
+/* 右側資訊欄：行動標與計數器同一列置中；標題不換行置中 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header {
   display: flex;
   flex-direction: column;
@@ -789,8 +795,9 @@
   gap: 10px;
   height: 100%;
   margin: 0;
-  padding: 0 4px 56px;
+  padding: 0 4px 58px;
   min-width: 0;
+  overflow: hidden;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-status {
@@ -859,7 +866,7 @@
   border-radius: 2px;
 }
 
-/* 抽屜：覆蓋下半部，可左右滑動 */
+/* 抽屜：展開時覆蓋下半部，可左右滑動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   position: absolute;
