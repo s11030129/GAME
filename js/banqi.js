@@ -151,14 +151,14 @@
       const drawer = document.createElement('div');
       drawer.className = 'bq-mobile-drawer';
 
-      const drawerGraveyards = document.createElement('div');
-      drawerGraveyards.className = 'bq-mobile-drawer-graveyards';
-
       const drawerActions = document.createElement('div');
       drawerActions.className = 'bq-mobile-drawer-actions';
 
-      drawer.appendChild(drawerGraveyards);
+      const drawerGraveyards = document.createElement('div');
+      drawerGraveyards.className = 'bq-mobile-drawer-graveyards';
+
       drawer.appendChild(drawerActions);
+      drawer.appendChild(drawerGraveyards);
 
       toggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -207,17 +207,35 @@
       if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.toggleBtn);
       if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.toggleBtn);
 
+      // 正著看字由上到下：回主畫面、規則設定、模式、再來一局
+      if (refs.backLobbyBtn) {
+        refs.backLobbyBtn.dataset.drawerOrder = '1';
+        refs.drawerActions.appendChild(refs.backLobbyBtn);
+      }
+      if (refs.rulesBtn) {
+        refs.rulesBtn.dataset.drawerOrder = '2';
+        refs.drawerActions.appendChild(refs.rulesBtn);
+      }
+      if (refs.modeBtn) {
+        refs.modeBtn.dataset.drawerOrder = '3';
+        refs.drawerActions.appendChild(refs.modeBtn);
+      }
+      if (refs.rematchBtn) {
+        refs.rematchBtn.dataset.drawerOrder = '4';
+        refs.drawerActions.appendChild(refs.rematchBtn);
+      }
+
+      // 兩個吃子區並排
       if (refs.blackEl) refs.drawerGraveyards.appendChild(refs.blackEl);
       if (refs.redEl) refs.drawerGraveyards.appendChild(refs.redEl);
-
-      if (refs.rematchBtn) refs.drawerActions.appendChild(refs.rematchBtn);
-      if (refs.modeBtn) refs.drawerActions.appendChild(refs.modeBtn);
-      if (refs.rulesBtn) refs.drawerActions.appendChild(refs.rulesBtn);
-      if (refs.backLobbyBtn) refs.drawerActions.appendChild(refs.backLobbyBtn);
 
       refs.isMountedToDrawer = true;
     } else if (!mobileActive && refs.isMountedToDrawer) {
       refs.panelEl.classList.remove('is-drawer-open');
+
+      [refs.backLobbyBtn, refs.rulesBtn, refs.modeBtn, refs.rematchBtn].forEach((btn) => {
+        if (btn) delete btn.dataset.drawerOrder;
+      });
 
       if (refs.headerEl && refs.headerParent) {
         refs.headerParent.insertBefore(refs.headerEl, refs.headerNextSibling);
