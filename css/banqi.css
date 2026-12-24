@@ -726,7 +726,7 @@
   }
 }
 
-/* 旋轉 90° 容器：以米色框為基準，左側棋盤撐滿、右側資訊欄置中 */
+/* 旋轉 90° 容器：左側棋盤撐滿、右側資訊欄置中 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator {
   position: absolute;
   left: 50%;
@@ -736,7 +736,7 @@
   transform: translate(-50%, -50%) rotate(90deg);
   padding: 12px 14px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 160px;
+  grid-template-columns: minmax(0, 1fr) 124px;
   grid-template-rows: minmax(0, 1fr);
   align-items: center;
   gap: 12px;
@@ -744,7 +744,6 @@
   box-sizing: border-box;
 }
 
-/* 左側棋盤：貼齊剩餘空間放大，避免被壓扁成 4x8 直條 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-stage-row {
   position: relative;
   display: flex;
@@ -786,16 +785,16 @@
   max-height: none;
 }
 
-/* 右側資訊欄：行動標與計數器同一列置中；標題不換行置中 */
+/* 右側資訊欄：標題不換行置中；行動標與計數器同一列置中 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-top-header {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   height: 100%;
   margin: 0;
-  padding: 0 4px 58px;
+  padding: 0 4px 56px;
   min-width: 0;
   overflow: hidden;
 }
@@ -828,7 +827,7 @@
   writing-mode: horizontal-tb !important;
   text-orientation: mixed !important;
   white-space: nowrap !important;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.2;
   text-align: center;
   margin: 0;
