@@ -304,3 +304,17 @@ body {
 .modal-btn-muted:hover {
   background: #334155;
 }
+
+/* 暗棋手機模式彈窗跟著橫向 90° 轉向 */
+.modal-backdrop.is-bq-mobile-rotated .modal-box {
+  transform: rotate(90deg);
+  transform-origin: center center;
+  max-width: min(76dvh, 460px);
+  max-height: min(88vw, 640px);
+  overflow-y: auto;
+}
+
+.modal-backdrop.is-bq-mobile-rotated .cc-help-modal-box {
+  max-width: min(82dvh, 540px);
+  max-height: min(88vw, 680px);
+}
