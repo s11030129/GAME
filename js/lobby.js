@@ -3,6 +3,8 @@
     activeGame: null,
     banqiInGame: false,
     banqiRematchSetup: false,
+    checkersInGame: false,
+    checkersRematchSetup: false,
     skipRematchPrompt: {
       checkers: false,
       banqi: false,
@@ -73,6 +75,8 @@
     state.activeGame = null;
     state.banqiInGame = false;
     state.banqiRematchSetup = false;
+    state.checkersInGame = false;
+    state.checkersRematchSetup = false;
     hideModal('game-over-modal');
     hideModal('rematch-rule-modal');
     hideModal('cc-setup-modal');
@@ -81,26 +85,67 @@
     showView('lobby-view');
   }
 
-  function openCheckersSetup() {
-    const count = state.rules.checkers.playerCount;
-    document.querySelectorAll('input[name="cc-player-count"]').forEach(radio => {
-      radio.checked = Number(radio.value) === count;
-    });
-    const rankCheckbox = document.getElementById('cc-continue-ranks-input');
-    if (rankCheckbox) {
-      rankCheckbox.checked = state.rules.checkers.continueForRanks;
-    }
-    syncCheckersRankVisibility();
-    showModal('cc-setup-modal');
-  }
-
-  function syncCheckersRankVisibility() {
+  function syncCheckersRankVisibility(forcePlayerCount = null) {
     const selected = document.querySelector('input[name="cc-player-count"]:checked');
-    const isThree = selected && Number(selected.value) === 3;
+    const count = forcePlayerCount !== null
+      ? Number(forcePlayerCount)
+      : (selected ? Number(selected.value) : state.rules.checkers.playerCount);
+    const isThree = count === 3;
     const wrap = document.getElementById('cc-rank-option-wrap');
     if (wrap) {
       wrap.classList.toggle('hidden', !isThree);
     }
+  }
+
+  function openCheckersSetup(isInGame = false, isRematch = false) {
+    const inGame = Boolean(isInGame);
+    state.checkersRematchSetup = Boolean(isRematch);
+
+    const activeConfig = inGame && window.CheckersGame?.getConfig
+      ? window.CheckersGame.getConfig()
+      : state.rules.checkers;
+
+    const count = activeConfig.playerCount === 3 ? 3 : 2;
+    const lockPlayerCount = inGame && !state.checkersRematchSetup;
+
+    const titleEl = document.querySelector('#cc-setup-modal h3');
+    const confirmBtn = document.getElementById('cc-setup-confirm');
+    const groupEl = document.querySelector('#cc-setup-modal .modal-form-group');
+
+    document.querySelectorAll('input[name="cc-player-count"]').forEach((radio) => {
+      const val = Number(radio.value);
+      radio.checked = val === count;
+      radio.disabled = lockPlayerCount;
+      radio.setAttribute('aria-disabled', String(lockPlayerCount));
+      radio.closest('.radio-row')?.classList.toggle('is-locked', lockPlayerCount);
+    });
+
+    if (groupEl) {
+      groupEl.classList.toggle('is-locked-group', lockPlayerCount);
+    }
+
+    const rankCheckbox = document.getElementById('cc-continue-ranks-input');
+    if (rankCheckbox) {
+      rankCheckbox.checked = count === 3 ? Boolean(activeConfig.continueForRanks) : false;
+      rankCheckbox.disabled = false;
+      rankCheckbox.setAttribute('aria-disabled', 'false');
+      rankCheckbox.closest('.check-row')?.classList.remove('is-locked');
+    }
+
+    syncCheckersRankVisibility(count);
+
+    if (titleEl) {
+      if (inGame && !isRematch) titleEl.textContent = '跳棋 — 規則設定';
+      else if (isRematch) titleEl.textContent = '跳棋 — 更改規則並重開';
+      else titleEl.textContent = '跳棋 — 開局設定';
+    }
+    if (confirmBtn) {
+      if (inGame && !isRematch) confirmBtn.textContent = '確認';
+      else if (isRematch) confirmBtn.textContent = '確定並重開';
+      else confirmBtn.textContent = '開始對局';
+    }
+
+    showModal('cc-setup-modal');
   }
 
   function openBanqiSetup(isInGame = false, isRematch = false) {
@@ -163,7 +208,6 @@
 
   function launchGameWithCurrentRules(gameKey) {
     state.activeGame = gameKey;
-    state.banqiRematchSetup = false;
     hideModal('game-over-modal');
     hideModal('rematch-rule-modal');
     if (window.CheckersGame) {
@@ -171,11 +215,17 @@
     }
 
     if (gameKey === 'checkers') {
+      state.checkersInGame = true;
+      state.checkersRematchSetup = false;
       state.banqiInGame = false;
+      state.banqiRematchSetup = false;
       showView('checkers-view');
       window.CheckersGame?.startNewGame(state.rules.checkers);
     } else if (gameKey === 'banqi') {
       state.banqiInGame = true;
+      state.banqiRematchSetup = false;
+      state.checkersInGame = false;
+      state.checkersRematchSetup = false;
       showView('banqi-view');
       window.BanqiGame?.startNewGame(state.rules.banqi);
     }
@@ -208,50 +258,69 @@
   }
 
   // 大廳入口
-  document.querySelectorAll('.game-entry-btn').forEach(btn => {
+  document.querySelectorAll('.game-entry-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const game = btn.dataset.game;
       state.activeGame = game;
       if (game === 'checkers') {
+        state.checkersInGame = false;
+        state.checkersRematchSetup = false;
         state.banqiInGame = false;
         state.banqiRematchSetup = false;
-        openCheckersSetup();
+        openCheckersSetup(false, false);
       }
       if (game === 'banqi') {
         state.banqiInGame = false;
         state.banqiRematchSetup = false;
+        state.checkersInGame = false;
+        state.checkersRematchSetup = false;
         openBanqiSetup(false, false);
       }
     });
   });
 
   // 回主畫面按鈕
-  document.querySelectorAll('.cc-back-lobby-btn, .bq-back-lobby-btn').forEach(btn => {
+  document.querySelectorAll('.cc-back-lobby-btn, .bq-back-lobby-btn').forEach((btn) => {
     btn.addEventListener('click', goToLobby);
   });
 
-  // 遊戲內重新開局設定鈕
-  document.querySelector('.cc-reopen-setup-btn')?.addEventListener('click', openCheckersSetup);
+  // 遊戲內規則設定鈕
+  document.querySelector('.cc-reopen-setup-btn')?.addEventListener('click', () => openCheckersSetup(true, false));
   document.querySelector('.bq-reopen-setup-btn')?.addEventListener('click', () => openBanqiSetup(true, false));
 
   // 跳棋設定視窗事件
-  document.querySelectorAll('input[name="cc-player-count"]').forEach(radio => {
-    radio.addEventListener('change', syncCheckersRankVisibility);
+  document.querySelectorAll('input[name="cc-player-count"]').forEach((radio) => {
+    radio.addEventListener('change', () => syncCheckersRankVisibility());
   });
 
   document.getElementById('cc-setup-cancel')?.addEventListener('click', () => {
+    state.checkersRematchSetup = false;
     hideModal('cc-setup-modal');
     if (!state.activeGame) goToLobby();
   });
 
   document.getElementById('cc-setup-confirm')?.addEventListener('click', () => {
+    const isInGameUpdate = state.checkersInGame && !state.checkersRematchSetup;
+    const activeConfig = isInGameUpdate && window.CheckersGame?.getConfig
+      ? window.CheckersGame.getConfig()
+      : null;
+
     const selected = document.querySelector('input[name="cc-player-count"]:checked');
-    const playerCount = selected ? Number(selected.value) : 2;
+    const playerCount = isInGameUpdate
+      ? (activeConfig?.playerCount === 3 ? 3 : 2)
+      : (selected && Number(selected.value) === 3 ? 3 : 2);
+
     const rankCheckbox = document.getElementById('cc-continue-ranks-input');
     const continueForRanks = playerCount === 3 && rankCheckbox ? rankCheckbox.checked : false;
 
     state.rules.checkers = { playerCount, continueForRanks };
     hideModal('cc-setup-modal');
+
+    if (isInGameUpdate) {
+      window.CheckersGame?.updateInGameRules?.({ continueForRanks });
+      return;
+    }
+
     launchGameWithCurrentRules('checkers');
   });
 
@@ -328,7 +397,7 @@
   document.getElementById('rematch-change-rule-btn')?.addEventListener('click', () => {
     const gameKey = state.activeGame;
     hideModal('rematch-rule-modal');
-    if (gameKey === 'checkers') openCheckersSetup();
+    if (gameKey === 'checkers') openCheckersSetup(false, true);
     if (gameKey === 'banqi') openBanqiSetup(false, true);
   });
 
