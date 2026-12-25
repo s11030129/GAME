@@ -499,8 +499,8 @@
   #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) {
     box-sizing: border-box;
     --bq-stage-h: clamp(320px, calc(100dvh - 148px), 680px);
-    --bq-cap-gap: 8px;
-    --bq-cap-size: clamp(30px, calc((var(--bq-stage-h) - 52px - var(--bq-cap-gap) * 7) / 8), 44px);
+    --bq-cap-gap: 6px;
+    --bq-cap-size: clamp(24px, calc((var(--bq-stage-h) - 68px - var(--bq-cap-gap) * 7) / 8), 42px);
     position: relative;
     width: 100vw;
     height: 100dvh;
@@ -552,7 +552,8 @@
     flex-direction: column;
     align-items: center;
     padding: 10px 12px;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) .bq-graveyard-title {
@@ -568,6 +569,7 @@
     grid-template-columns: repeat(2, var(--bq-cap-size));
     grid-template-rows: repeat(8, var(--bq-cap-size));
     gap: var(--bq-cap-gap);
+    align-content: start;
     align-items: center;
     justify-items: center;
   }
