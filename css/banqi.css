@@ -498,7 +498,7 @@
 
   #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) {
     box-sizing: border-box;
-    --bq-stage-h: clamp(260px, min(62dvh, calc(100dvh - 185px)), 580px);
+    --bq-stage-h: clamp(320px, calc(100dvh - 148px), 680px);
     --bq-cap-gap: 8px;
     --bq-cap-size: clamp(30px, calc((var(--bq-stage-h) - 52px - var(--bq-cap-gap) * 7) / 8), 44px);
     position: relative;
@@ -507,10 +507,10 @@
     max-width: none;
     border-radius: 0;
     box-shadow: none;
-    padding: 14px 24px 22px;
+    padding: 16px 24px 18px;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    align-items: center;
+    grid-template-rows: auto var(--bq-stage-h) auto;
+    align-content: space-between;
     gap: 12px;
   }
 
