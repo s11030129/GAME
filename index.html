@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>桌遊對戰大廳 — 跳棋 & 暗棋</title>
+  <title>單機棋類對戰 — 跳棋 & 暗棋</title>
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/checkers.css" />
   <link rel="stylesheet" href="css/banqi.css" />
@@ -12,16 +12,16 @@
   <!-- 大廳 -->
   <main id="lobby-view" class="lobby-view active">
     <div class="lobby-card">
-      <h1 class="lobby-title">桌遊對戰大廳</h1>
+      <h1 class="lobby-title">棋類對戰大廳</h1>
       <p class="lobby-subtitle">選擇想遊玩的棋類，設定規則後即可開始對局</p>
       <div id="lobby-game-list" class="lobby-game-grid">
         <button type="button" class="game-entry-btn" data-game="checkers">
-          <span class="game-entry-name">六芒星跳棋</span>
-          <span class="game-entry-desc">支援 2 人紅黃對戰、3 人對戰與名次爭奪</span>
+          <span class="game-entry-name">跳棋</span>
+          <span class="game-entry-desc">支援 2 人、3 人對戰</span>
         </button>
         <button type="button" class="game-entry-btn" data-game="banqi">
           <span class="game-entry-name">中國象棋暗棋</span>
-          <span class="game-entry-desc">支援連吃、暗吃、砲隔子盲狙與吃子顯示</span>
+          <span class="game-entry-desc">支援特殊規則:連吃、暗吃</span>
         </button>
       </div>
     </div>
@@ -71,7 +71,7 @@
   <section id="banqi-view" class="game-view">
     <div class="bq-panel">
       <div class="bq-top-header">
-        <h2 class="section-title">中國象棋暗棋（同機對戰）</h2>
+        <h2 class="section-title">中國象棋暗棋</h2>
         <div id="bq-status-bar" class="bq-status">
           <span class="bq-turn-badge is-none">
             <span class="bq-turn-dot is-none"></span>
@@ -112,7 +112,7 @@
   <div id="cc-setup-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-box cc-setup-modal-box">
       <button type="button" id="cc-open-help-btn" class="cc-help-circle-btn" aria-label="跳棋規則說明" title="跳棋規則說明">?</button>
-      <h3>六芒星跳棋 — 開局設定</h3>
+      <h3>跳棋 — 開局設定</h3>
       <div class="modal-form-group">
         <span class="form-label">遊玩人數</span>
         <label class="radio-row">
@@ -128,7 +128,7 @@
       <div id="cc-rank-option-wrap" class="modal-form-group hidden">
         <label class="check-row">
           <input type="checkbox" id="cc-continue-ranks-input" />
-          <span>玩到排出第二、三名</span>
+          <span>玩到分出所有人名次</span>
         </label>
       </div>
 
@@ -200,7 +200,7 @@
                 </span>
                 並落在後方空格
                 <span class="cc-mini-hole is-empty" aria-hidden="true"></span>
-                ；可連續跳躍至不想跳或無法跳為止，但不得跳回本回合起點。
+                ；可連續跳躍至不想跳(再點一次棋子當前位置)或無法跳為止，但不得跳回本回合起點。
               </span>
             </li>
           </ol>
@@ -217,19 +217,19 @@
       <div class="modal-form-group">
         <label class="check-row" id="bq-rule-consecutive-row">
           <input type="checkbox" id="bq-rule-consecutive-input" />
-          <span>開啟連吃（成功吃子後可繼續吃）</span>
+          <span>開啟連吃</span>
         </label>
         <label class="check-row" id="bq-rule-dark-capture-row">
           <input type="checkbox" id="bq-rule-dark-capture-input" />
-          <span>開啟暗吃（可盲狙未翻開的棋子／砲隔子盲狙）</span>
+          <span>開啟暗吃</span>
         </label>
         <label class="check-row hidden" id="bq-rule-show-captured-row">
           <input type="checkbox" id="bq-rule-show-captured-input" checked />
-          <span>顯示雙方吃子（顯示黑／紅方吃子區）</span>
+          <span>顯示雙方吃子</span>
         </label>
         <label class="check-row hidden" id="bq-rule-show-draw-counter-row">
           <input type="checkbox" id="bq-rule-show-draw-counter-input" checked />
-          <span>顯示和局計數器（顯示連續平移步數）</span>
+          <span>顯示和局計數器</span>
         </label>
       </div>
 
@@ -301,7 +301,7 @@
         <div class="cc-rule-block">
           <div class="cc-rule-label">特殊規則：</div>
           <ul class="bq-rule-list">
-            <li><strong>連吃：</strong>依吃子規則成功吃掉對方棋子後，該棋子本回合可繼續吃子，直到無法再吃為止</li>
+            <li><strong>連吃：</strong>依吃子規則成功吃掉對方棋子後，該棋子本回合可繼續吃子，直到不想吃(再點一次棋子當前位置)或無法再吃為止</li>
             <li><strong>暗吃：</strong>可直接對未翻開的棋子發動吃子，若為對方棋子且符合吃子規則，視為成功吃掉；若為己方棋子，或為不符合吃子規則的對方棋子，則將該棋子翻開、攻擊方退回原位，並結束本回合</li>
             <li><strong>連吃＆暗吃：</strong>可依吃子規則對已翻開或未翻開的棋子進行吃子，判定方式同「暗吃」；若吃子成功，可依「連吃」規則繼續行動</li>
           </ul>
@@ -335,8 +335,8 @@
         </label>
       </div>
       <div class="modal-actions">
-        <button type="button" id="rematch-change-rule-btn" class="modal-btn modal-btn-secondary">要改規則</button>
-        <button type="button" id="rematch-keep-rule-btn" class="modal-btn modal-btn-primary">否（直接開局）</button>
+        <button type="button" id="rematch-change-rule-btn" class="modal-btn modal-btn-secondary">更改規則</button>
+        <button type="button" id="rematch-keep-rule-btn" class="modal-btn modal-btn-primary">直接開局</button>
       </div>
     </div>
   </div>
