@@ -106,7 +106,8 @@
       : state.rules.checkers;
 
     const count = activeConfig.playerCount === 3 ? 3 : 2;
-    const lockPlayerCount = inGame && !state.checkersRematchSetup;
+    const hasMoved = inGame ? Boolean(window.CheckersGame?.hasAnyMove?.()) : false;
+    const lockPlayerCount = inGame && !state.checkersRematchSetup && hasMoved;
 
     const titleEl = document.querySelector('#cc-setup-modal h3');
     const confirmBtn = document.getElementById('cc-setup-confirm');
@@ -304,11 +305,13 @@
     const activeConfig = isInGameUpdate && window.CheckersGame?.getConfig
       ? window.CheckersGame.getConfig()
       : null;
+    const hasMoved = isInGameUpdate ? Boolean(window.CheckersGame?.hasAnyMove?.()) : false;
 
     const selected = document.querySelector('input[name="cc-player-count"]:checked');
-    const playerCount = isInGameUpdate
+    const chosenCount = selected && Number(selected.value) === 3 ? 3 : 2;
+    const playerCount = (isInGameUpdate && hasMoved)
       ? (activeConfig?.playerCount === 3 ? 3 : 2)
-      : (selected && Number(selected.value) === 3 ? 3 : 2);
+      : chosenCount;
 
     const rankCheckbox = document.getElementById('cc-continue-ranks-input');
     const continueForRanks = playerCount === 3 && rankCheckbox ? rankCheckbox.checked : false;
@@ -317,6 +320,10 @@
     hideModal('cc-setup-modal');
 
     if (isInGameUpdate) {
+      if (!hasMoved && activeConfig && activeConfig.playerCount !== playerCount) {
+        launchGameWithCurrentRules('checkers');
+        return;
+      }
       window.CheckersGame?.updateInGameRules?.({ continueForRanks });
       return;
     }
