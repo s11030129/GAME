@@ -853,10 +853,10 @@
   border-radius: 2px;
 }
 
-/* 抽屜：內部沿按鈕連線軸平行滑動 */
+/* 抽屜：左右滑動，內部把吃子區放在「再來一局」左邊 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   position: absolute;
   top: 0;
   right: 0;
@@ -870,18 +870,19 @@
   transform: translateX(105%);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   overflow-x: auto;
-  overflow-y: auto;
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   align-items: stretch;
-  gap: 12px;
+  gap: 10px;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"].is-drawer-open .bq-mobile-drawer {
   transform: translateX(0);
 }
 
-/* 四顆按鈕：維持水平連線（回主畫面、規則設定、模式、再來一局） */
+/* 四顆按鈕（在旋轉 90° 座標系中維持同一列，並排在吃子區右側） */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions {
+  order: 2;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -915,19 +916,21 @@
   text-orientation: mixed !important;
 }
 
-/* 吃子區群組：短邊緊鄰「再來一局」，長邊與按鈕連線平行，支援 2×8 格線與超出捲動 */
+/* 吃子區群組：放在「再來一局」左邊；長邊水平、短邊垂直（旋轉 90° 座標系下 width/height 對調） */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards {
   --bq-drawer-cap: 22px;
   --bq-drawer-gap: 4px;
+  order: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 10px;
   flex-shrink: 0;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard {
-  width: min(100%, calc(var(--bq-drawer-cap) * 8 + var(--bq-drawer-gap) * 7 + 28px));
-  height: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 38px);
+  /* 旋轉 90° 後：CSS height = 畫面寬度（長邊水平）；CSS width = 畫面高度（短邊垂直，約 2 排棋子） */
+  width: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
+  height: calc(var(--bq-drawer-cap) * 8 + var(--bq-drawer-gap) * 7 + 28px);
   min-width: 0;
   padding: 6px 10px;
   background: #eadbc0;
@@ -948,7 +951,7 @@
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-captured-pieces {
   display: grid;
-  grid-template-columns: repeat(8, var(--bq-drawer-cap));
+  grid-template-columns: repeat(2, var(--bq-drawer-cap));
   grid-auto-rows: var(--bq-drawer-cap);
   gap: var(--bq-drawer-gap);
   align-content: start;
