@@ -676,6 +676,33 @@
   }
 }
 
+@media (min-width: 641px) {
+  #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) {
+    box-sizing: border-box;
+    --bq-header-reserve: 96px;
+    --bq-actions-reserve: 56px;
+    --bq-stage-h: clamp(
+      260px,
+      min(64dvh, calc(100dvh - var(--bq-header-reserve) - var(--bq-actions-reserve) - 56px)),
+      580px
+    );
+    padding: 14px 24px 22px;
+    grid-template-rows: auto minmax(0, var(--bq-stage-h)) auto;
+    align-content: space-between;
+    gap: 12px;
+  }
+
+  #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) .bq-actions {
+    position: relative;
+    z-index: 20;
+    margin-top: 4px;
+    padding-bottom: 2px;
+    min-height: 40px;
+    flex-shrink: 0;
+  }
+}
+
+
 /* ========== 手機版橫向 90° 旋轉與抽屜（僅影響 data-mobile-focus="true"） ========== */
 .bq-mobile-drawer-toggle,
 .bq-mobile-drawer {
