@@ -129,7 +129,6 @@
   }
 
   function bindRedArrowSwipeScroll(drawer, panelEl) {
-    // 紅箭頭向量（螢幕正視角）：往右上方斜划 (vx > 0, vy < 0)
     const dirX = 0.88;
     const dirY = -0.47;
     const invLen = 1 / Math.hypot(dirX, dirY);
@@ -170,7 +169,6 @@
 
       if (!isDragging) return;
 
-      // 投影到紅箭頭方向：手指順著紅箭頭划動時，反向推動內容讓吃子區/按鈕跟著滑動
       const projected = dx * ux + dy * uy;
       const canScrollX = drawer.scrollWidth > drawer.clientWidth;
       const canScrollY = drawer.scrollHeight > drawer.clientHeight;
@@ -231,10 +229,15 @@
       const rotator = document.createElement('div');
       rotator.className = 'bq-mobile-rotator';
 
+      const backdrop = document.createElement('div');
+      backdrop.className = 'bq-mobile-drawer-backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = 'bq-mobile-drawer-toggle';
       toggleBtn.setAttribute('aria-label', '開啟選單與吃子區');
+      toggleBtn.setAttribute('aria-expanded', 'false');
       toggleBtn.innerHTML = '<span></span><span></span><span></span>';
 
       const drawer = document.createElement('div');
@@ -251,11 +254,47 @@
 
       bindRedArrowSwipeScroll(drawer, panelEl);
 
-      toggleBtn.addEventListener('click', (e) => {
+      const closeDrawer = () => {
+        panelEl.classList.remove('is-drawer-open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      };
+
+      const interceptOutsideDrawer = (e) => {
+        if (!panelEl.classList.contains('is-drawer-open')) return;
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target) return;
+        if (target.closest('.bq-mobile-drawer') || target.closest('.bq-mobile-drawer-toggle')) {
+          return;
+        }
+        e.preventDefault();
         e.stopPropagation();
-        panelEl.classList.toggle('is-drawer-open');
+        if (typeof e.stopImmediatePropagation === 'function') {
+          e.stopImmediatePropagation();
+        }
+        if (e.type === 'click') {
+          closeDrawer();
+        }
+      };
+
+      rotator.addEventListener('pointerdown', interceptOutsideDrawer, true);
+      rotator.addEventListener('click', interceptOutsideDrawer, true);
+      rotator.addEventListener('touchend', interceptOutsideDrawer, true);
+
+      backdrop.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeDrawer();
       });
 
+      toggleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const willOpen = !panelEl.classList.contains('is-drawer-open');
+        panelEl.classList.toggle('is-drawer-open', willOpen);
+        toggleBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      rotator.appendChild(backdrop);
       rotator.appendChild(toggleBtn);
       rotator.appendChild(drawer);
       panelEl.appendChild(rotator);
@@ -263,6 +302,7 @@
       drawerRefs = {
         panelEl,
         rotator,
+        backdrop,
         headerEl,
         headerParent: headerEl ? headerEl.parentElement : panelEl,
         headerNextSibling: headerEl ? headerEl.nextElementSibling : null,
@@ -281,6 +321,7 @@
         rulesBtn: panelEl.querySelector('.bq-reopen-setup-btn'),
         modeBtn: document.getElementById('bq-toggle-view-mode-btn'),
         rematchBtn: panelEl.querySelector('.bq-rematch-btn'),
+        closeDrawer,
         isMountedToDrawer: false
       };
     }
@@ -295,10 +336,9 @@
     const mobileActive = isMobileFocusActive();
 
     if (mobileActive && !refs.isMountedToDrawer) {
-      if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.toggleBtn);
-      if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.toggleBtn);
+      if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.backdrop);
+      if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.backdrop);
 
-      // 正著看字由上到下：回主畫面、規則設定、模式、再來一局
       if (refs.backLobbyBtn) {
         refs.backLobbyBtn.dataset.drawerOrder = '1';
         refs.drawerActions.appendChild(refs.backLobbyBtn);
@@ -316,13 +356,12 @@
         refs.drawerActions.appendChild(refs.rematchBtn);
       }
 
-      // 兩個吃子區並排
       if (refs.blackEl) refs.drawerGraveyards.appendChild(refs.blackEl);
       if (refs.redEl) refs.drawerGraveyards.appendChild(refs.redEl);
 
       refs.isMountedToDrawer = true;
     } else if (!mobileActive && refs.isMountedToDrawer) {
-      refs.panelEl.classList.remove('is-drawer-open');
+      refs.closeDrawer();
 
       [refs.backLobbyBtn, refs.rulesBtn, refs.modeBtn, refs.rematchBtn].forEach((btn) => {
         if (btn) delete btn.dataset.drawerOrder;
@@ -765,6 +804,10 @@
 
   function handleCellClick(index) {
     if (gameOver || isResolvingDarkCapture) return;
+    if (drawerRefs?.panelEl?.classList.contains('is-drawer-open')) {
+      drawerRefs.closeDrawer();
+      return;
+    }
 
     const now = Date.now();
     if (now - lastClickTime < 180) return;
@@ -858,7 +901,7 @@
     }
   }
 
-    function syncBoardAspectGeometry() {
+  function syncBoardAspectGeometry() {
     const panelEl = document.querySelector('#banqi-view .bq-panel');
     const stageRowEl = document.getElementById('bq-stage-row');
     const boardEl = document.getElementById('bq-board');
@@ -872,7 +915,6 @@
       const availH = Math.max(80, stageRect.height || stageRowEl.clientHeight || 0);
       if (!availW || !availH) return;
 
-      // 8:4 => ratio = 2
       let boardW = availW;
       let boardH = boardW / 2;
       if (boardH > availH) {
@@ -886,12 +928,10 @@
       return;
     }
 
-    // 桌機 / 緊湊版：清除內聯寬高，交由 CSS --bq-stage-h 與 aspect-ratio: 8 / 4 控制
     boardEl.style.removeProperty('width');
     boardEl.style.removeProperty('height');
     boardEl.style.removeProperty('flex');
   }
-
 
   function updateDisplayRules(partial = {}) {
     if (typeof partial.showCaptured === 'boolean') {
@@ -932,7 +972,7 @@
     capturedByRed = [];
     capturedByBlack = [];
 
-    document.querySelector('#banqi-view .bq-panel')?.classList.remove('is-drawer-open');
+    drawerRefs?.closeDrawer?.();
     syncViewMode();
     renderActiveRulesBadge();
     applyCapturedVisibility();
