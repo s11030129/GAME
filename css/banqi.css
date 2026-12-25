@@ -134,6 +134,8 @@
   color: #5c4023;
   display: block;
   margin-bottom: 6px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .bq-captured-pieces {
@@ -538,7 +540,7 @@
 
   #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) .bq-stage-row {
     display: grid;
-    grid-template-columns: max-content minmax(0, calc(var(--bq-stage-h) * 2)) max-content;
+    grid-template-columns: minmax(148px, max-content) minmax(0, calc(var(--bq-stage-h) * 2)) minmax(148px, max-content);
     align-items: center;
     justify-content: center;
     gap: 18px;
@@ -547,10 +549,11 @@
 
   #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) .bq-graveyard {
     height: var(--bq-stage-h);
-    width: calc(var(--bq-cap-size) * 2 + var(--bq-cap-gap) + 24px);
+    min-width: 148px;
+    width: max(148px, calc(var(--bq-cap-size) * 2 + var(--bq-cap-gap) + 24px));
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     padding: 10px 12px;
     overflow-x: hidden;
     overflow-y: auto;
@@ -561,7 +564,8 @@
     align-self: flex-start;
     text-align: left;
     margin-bottom: 8px;
-    white-space: nowrap;
+    font-size: 0.82rem;
+    white-space: normal;
   }
 
   #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) .bq-captured-pieces {
