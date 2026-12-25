@@ -1190,6 +1190,12 @@
     renderBoard();
   }
 
+    function hasAnyMove() {
+    if (Array.isArray(moveHistory) && moveHistory.length > 0) return true;
+    return false;
+  }
+
+
   window.CheckersGame = {
     startNewGame,
     getConfig,
