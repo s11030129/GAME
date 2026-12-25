@@ -1196,9 +1196,10 @@
   }
 
 
-  window.CheckersGame = {
+    window.CheckersGame = {
     startNewGame,
     getConfig,
+    hasAnyMove,
     updateInGameRules,
     setOnGameEnd(fn) {
       onGameEndCallback = fn;
@@ -1207,5 +1208,6 @@
       awaitingSecondRoundModal = Boolean(flag);
     },
   };
+
 
 })();
