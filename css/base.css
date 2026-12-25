@@ -318,3 +318,15 @@ body {
   max-width: min(82dvh, 540px);
   max-height: min(88vw, 680px);
 }
+
+.radio-row.is-locked {
+  opacity: 0.55;
+  color: #94A3B8;
+  font-style: italic;
+  cursor: not-allowed;
+}
+
+.radio-row.is-locked input {
+  cursor: not-allowed;
+}
+
