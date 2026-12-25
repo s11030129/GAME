@@ -678,7 +678,8 @@
 
 /* ========== 手機版橫向 90° 旋轉與抽屜（僅影響 data-mobile-focus="true"） ========== */
 .bq-mobile-drawer-toggle,
-.bq-mobile-drawer {
+.bq-mobile-drawer,
+.bq-mobile-drawer-scrollbar {
   display: none;
 }
 
@@ -853,32 +854,95 @@
   border-radius: 2px;
 }
 
-/* 抽屜：貼合內容高度（不留白太多），內部可左右滑動 */
+/* 抽屜：保留底部滑軌空間，內部可左右滑動看到吃子區最左方 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: nowrap;
   position: absolute;
-  top: 0;
+  left: 0;
   right: 0;
   bottom: 0;
   z-index: 70;
-  width: auto;
-  max-width: 88%;
-  padding: 58px 14px 14px;
+  height: auto;
+  max-height: 56%;
+  padding: 14px 16px 38px;
   background: rgba(245, 239, 226, 0.98);
-  border-left: 2px solid #8c5e2a;
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
-  transform: translateX(105%);
+  border-top: 2px solid #8c5e2a;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(105%);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   align-items: stretch;
-  gap: 10px;
+  gap: 12px;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"].is-drawer-open .bq-mobile-drawer {
-  transform: translateX(0);
+  transform: translateY(0);
+}
+
+/* 抽屜內部最下方：左右滑動滑軌 */
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-scrollbar {
+  position: absolute;
+  left: 12px;
+  right: 68px;
+  bottom: 8px;
+  z-index: 80;
+  height: 22px;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(94, 61, 30, 0.14);
+  border: 1px solid rgba(94, 61, 30, 0.35);
+  user-select: none;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"].is-drawer-open .bq-mobile-drawer-scrollbar:not(.is-hidden) {
+  display: flex;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-drawer-scroll-step {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #5e3d1e;
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-drawer-scroll-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(94, 61, 30, 0.22);
+  cursor: pointer;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-drawer-scroll-thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  min-width: 36px;
+  border-radius: 999px;
+  background: #5e3d1e;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: grab;
+  touch-action: none;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-drawer-scroll-thumb:active {
+  cursor: grabbing;
 }
 
 /* 由右至左順序：回主畫面(1) → 規則設定(2) → 模式(3) → 再來一局(4) → 吃子區 */
