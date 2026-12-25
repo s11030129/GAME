@@ -55,6 +55,21 @@
   let drawerRefs = null;
   let suppressNextDrawerClick = false;
 
+  function isDrawerOpen() {
+    const panelEl = document.querySelector('#banqi-view .bq-panel');
+    return Boolean(panelEl && panelEl.classList.contains('is-drawer-open'));
+  }
+
+  function closeMobileDrawer() {
+    const panelEl = document.querySelector('#banqi-view .bq-panel');
+    if (!panelEl || !panelEl.classList.contains('is-drawer-open')) return;
+    panelEl.classList.remove('is-drawer-open');
+    suppressNextDrawerClick = true;
+    setTimeout(() => {
+      suppressNextDrawerClick = false;
+    }, 180);
+  }
+
   function hasAnyRevealedPiece() {
     if (turn !== null) return true;
     return boardState.some((piece) => piece !== null && piece.revealed);
@@ -129,7 +144,6 @@
   }
 
   function bindRedArrowSwipeScroll(drawer, panelEl) {
-    // 紅箭頭向量（螢幕正視角）：往右上方斜划 (vx > 0, vy < 0)
     const dirX = 0.88;
     const dirY = -0.47;
     const invLen = 1 / Math.hypot(dirX, dirY);
@@ -146,6 +160,7 @@
     const onPointerDown = (e) => {
       if (!panelEl.classList.contains('is-drawer-open')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.stopPropagation();
       activePointerId = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
@@ -170,7 +185,6 @@
 
       if (!isDragging) return;
 
-      // 投影到紅箭頭方向：手指順著紅箭頭划動時，反向推動內容讓吃子區/按鈕跟著滑動
       const projected = dx * ux + dy * uy;
       const canScrollX = drawer.scrollWidth > drawer.clientWidth;
       const canScrollY = drawer.scrollHeight > drawer.clientHeight;
@@ -198,7 +212,7 @@
       isDragging = false;
     };
 
-    drawer.addEventListener('pointerdown', onPointerDown, { passive: true });
+    drawer.addEventListener('pointerdown', onPointerDown, { passive: false });
     drawer.addEventListener('pointermove', onPointerMove, { passive: false });
     drawer.addEventListener('pointerup', finishDrag);
     drawer.addEventListener('pointercancel', finishDrag);
@@ -210,7 +224,9 @@
           e.preventDefault();
           e.stopPropagation();
           suppressNextDrawerClick = false;
+          return;
         }
+        e.stopPropagation();
       },
       true
     );
@@ -230,6 +246,20 @@
 
       const rotator = document.createElement('div');
       rotator.className = 'bq-mobile-rotator';
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'bq-mobile-drawer-backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+      backdrop.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeMobileDrawer();
+      });
+      backdrop.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeMobileDrawer();
+      });
 
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
@@ -256,6 +286,7 @@
         panelEl.classList.toggle('is-drawer-open');
       });
 
+      rotator.appendChild(backdrop);
       rotator.appendChild(toggleBtn);
       rotator.appendChild(drawer);
       panelEl.appendChild(rotator);
@@ -263,6 +294,7 @@
       drawerRefs = {
         panelEl,
         rotator,
+        backdrop,
         headerEl,
         headerParent: headerEl ? headerEl.parentElement : panelEl,
         headerNextSibling: headerEl ? headerEl.nextElementSibling : null,
@@ -298,7 +330,6 @@
       if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.toggleBtn);
       if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.toggleBtn);
 
-      // 正著看字由上到下：回主畫面、規則設定、模式、再來一局
       if (refs.backLobbyBtn) {
         refs.backLobbyBtn.dataset.drawerOrder = '1';
         refs.drawerActions.appendChild(refs.backLobbyBtn);
@@ -316,7 +347,6 @@
         refs.drawerActions.appendChild(refs.rematchBtn);
       }
 
-      // 兩個吃子區並排
       if (refs.blackEl) refs.drawerGraveyards.appendChild(refs.blackEl);
       if (refs.redEl) refs.drawerGraveyards.appendChild(refs.redEl);
 
@@ -370,6 +400,7 @@
     updateViewModeButtonUI();
     syncMobileDrawerLayout();
     syncCompactStageLayout();
+    syncBoardAspectGeometry();
   }
 
   function cycleViewMode() {
@@ -764,6 +795,14 @@
   }
 
   function handleCellClick(index) {
+    if (suppressNextDrawerClick) {
+      suppressNextDrawerClick = false;
+      return;
+    }
+    if (isDrawerOpen()) {
+      closeMobileDrawer();
+      return;
+    }
     if (gameOver || isResolvingDarkCapture) return;
 
     const now = Date.now();
@@ -858,7 +897,7 @@
     }
   }
 
-    function syncBoardAspectGeometry() {
+  function syncBoardAspectGeometry() {
     const panelEl = document.querySelector('#banqi-view .bq-panel');
     const stageRowEl = document.getElementById('bq-stage-row');
     const boardEl = document.getElementById('bq-board');
@@ -872,7 +911,6 @@
       const availH = Math.max(80, stageRect.height || stageRowEl.clientHeight || 0);
       if (!availW || !availH) return;
 
-      // 8:4 => ratio = 2
       let boardW = availW;
       let boardH = boardW / 2;
       if (boardH > availH) {
@@ -886,12 +924,10 @@
       return;
     }
 
-    // 桌機 / 緊湊版：清除內聯寬高，交由 CSS --bq-stage-h 與 aspect-ratio: 8 / 4 控制
     boardEl.style.removeProperty('width');
     boardEl.style.removeProperty('height');
     boardEl.style.removeProperty('flex');
   }
-
 
   function updateDisplayRules(partial = {}) {
     if (typeof partial.showCaptured === 'boolean') {
