@@ -27,6 +27,11 @@
     { type: '兵', color: 'red', rank: 1 }
   ];
 
+  function t(key, params = null) {
+    if (window.AppI18n?.t) return window.AppI18n.t(key, params);
+    return key;
+  }
+
   let currentRules = {
     consecutive: false,
     darkCapture: false,
@@ -46,6 +51,7 @@
   let turn = null;
   let selectedCell = null;
   let gameOver = false;
+  let endStateKind = null;
   let isConsecutiveCapturing = false;
   let flippingCell = null;
   let isResolvingDarkCapture = false;
@@ -61,9 +67,7 @@
   }
 
   function isNarrowViewport() {
-    if (window.matchMedia && window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches) {
-      return true;
-    }
+    if (window.matchMedia && window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches) return true;
     return (window.innerWidth || document.documentElement.clientWidth || 1024) <= 768;
   }
 
@@ -77,13 +81,13 @@
     const btn = document.getElementById('bq-toggle-view-mode-btn');
     if (!btn) return;
     if (viewMode === 'mobile') {
-      btn.textContent = '模式：手機版';
+      btn.textContent = t('modeMobile');
       btn.classList.add('is-active-mode');
     } else if (viewMode === 'desktop') {
-      btn.textContent = '模式：電腦版';
+      btn.textContent = t('modeDesktop');
       btn.classList.remove('is-active-mode');
     } else {
-      btn.textContent = '模式：自動';
+      btn.textContent = t('modeAuto');
       btn.classList.remove('is-active-mode');
     }
   }
@@ -108,7 +112,6 @@
     const gap = 16;
     const blackW = document.getElementById('bq-black-captured')?.offsetWidth || 180;
     const redW = document.getElementById('bq-red-captured')?.offsetWidth || 180;
-
     const minBoardW = 520;
     const needsCompact = availableW < blackW + redW + gap * 2 + minBoardW;
 
@@ -135,12 +138,7 @@
     const ux = dirX * invLen;
     const uy = dirY * invLen;
 
-    let activePointerId = null;
-    let startX = 0;
-    let startY = 0;
-    let startScrollLeft = 0;
-    let startScrollTop = 0;
-    let isDragging = false;
+    let activePointerId = null, startX = 0, startY = 0, startScrollLeft = 0, startScrollTop = 0, isDragging = false;
 
     const onPointerDown = (e) => {
       if (!panelEl.classList.contains('is-drawer-open')) return;
@@ -157,40 +155,23 @@
       if (activePointerId !== e.pointerId) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      const dist = Math.hypot(dx, dy);
-
-      if (!isDragging && dist > 8) {
+      if (!isDragging && Math.hypot(dx, dy) > 8) {
         isDragging = true;
         suppressNextDrawerClick = true;
-        try {
-          drawer.setPointerCapture(e.pointerId);
-        } catch (_) {}
+        try { drawer.setPointerCapture(e.pointerId); } catch (_) {}
       }
-
       if (!isDragging) return;
-
       const projected = dx * ux + dy * uy;
-      const canScrollX = drawer.scrollWidth > drawer.clientWidth;
-      const canScrollY = drawer.scrollHeight > drawer.clientHeight;
-
-      if (canScrollX) {
-        drawer.scrollLeft = startScrollLeft + projected;
-      }
-      if (canScrollY) {
-        drawer.scrollTop = startScrollTop + projected;
-      }
+      if (drawer.scrollWidth > drawer.clientWidth) drawer.scrollLeft = startScrollLeft + projected;
+      if (drawer.scrollHeight > drawer.clientHeight) drawer.scrollTop = startScrollTop + projected;
       e.preventDefault();
     };
 
     const finishDrag = (e) => {
       if (activePointerId !== e.pointerId) return;
       if (isDragging) {
-        try {
-          drawer.releasePointerCapture(e.pointerId);
-        } catch (_) {}
-        setTimeout(() => {
-          suppressNextDrawerClick = false;
-        }, 60);
+        try { drawer.releasePointerCapture(e.pointerId); } catch (_) {}
+        setTimeout(() => { suppressNextDrawerClick = false; }, 60);
       }
       activePointerId = null;
       isDragging = false;
@@ -200,18 +181,13 @@
     drawer.addEventListener('pointermove', onPointerMove, { passive: false });
     drawer.addEventListener('pointerup', finishDrag);
     drawer.addEventListener('pointercancel', finishDrag);
-
-    drawer.addEventListener(
-      'click',
-      (e) => {
-        if (suppressNextDrawerClick) {
-          e.preventDefault();
-          e.stopPropagation();
-          suppressNextDrawerClick = false;
-        }
-      },
-      true
-    );
+    drawer.addEventListener('click', (e) => {
+      if (suppressNextDrawerClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressNextDrawerClick = false;
+      }
+    }, true);
   }
 
   function ensureMobileDrawer() {
@@ -236,7 +212,7 @@
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = 'bq-mobile-drawer-toggle';
-      toggleBtn.setAttribute('aria-label', '開啟選單與吃子區');
+      toggleBtn.setAttribute('aria-label', t('bqDrawerAria'));
       toggleBtn.setAttribute('aria-expanded', 'false');
       toggleBtn.innerHTML = '<span></span><span></span><span></span>';
 
@@ -251,7 +227,6 @@
 
       drawer.appendChild(drawerActions);
       drawer.appendChild(drawerGraveyards);
-
       bindRedArrowSwipeScroll(drawer, panelEl);
 
       const closeDrawer = () => {
@@ -262,18 +237,11 @@
       const interceptOutsideDrawer = (e) => {
         if (!panelEl.classList.contains('is-drawer-open')) return;
         const target = e.target instanceof Element ? e.target : null;
-        if (!target) return;
-        if (target.closest('.bq-mobile-drawer') || target.closest('.bq-mobile-drawer-toggle')) {
-          return;
-        }
+        if (!target || target.closest('.bq-mobile-drawer') || target.closest('.bq-mobile-drawer-toggle')) return;
         e.preventDefault();
         e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === 'function') {
-          e.stopImmediatePropagation();
-        }
-        if (e.type === 'click') {
-          closeDrawer();
-        }
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        if (e.type === 'click') closeDrawer();
       };
 
       rotator.addEventListener('pointerdown', interceptOutsideDrawer, true);
@@ -300,23 +268,13 @@
       panelEl.appendChild(rotator);
 
       drawerRefs = {
-        panelEl,
-        rotator,
-        backdrop,
-        headerEl,
+        panelEl, rotator, backdrop, headerEl,
         headerParent: headerEl ? headerEl.parentElement : panelEl,
         headerNextSibling: headerEl ? headerEl.nextElementSibling : null,
         stageRowEl,
         stageParent: stageRowEl ? stageRowEl.parentElement : panelEl,
         stageNextSibling: stageRowEl ? stageRowEl.nextElementSibling : null,
-        toggleBtn,
-        drawer,
-        drawerGraveyards,
-        drawerActions,
-        blackEl,
-        redEl,
-        topActionsEl,
-        bottomActionsEl,
+        toggleBtn, drawer, drawerGraveyards, drawerActions, blackEl, redEl, topActionsEl, bottomActionsEl,
         backLobbyBtn: panelEl.querySelector('.bq-back-lobby-btn'),
         rulesBtn: panelEl.querySelector('.bq-reopen-setup-btn'),
         modeBtn: document.getElementById('bq-toggle-view-mode-btn'),
@@ -326,6 +284,7 @@
       };
     }
 
+    drawerRefs.toggleBtn.setAttribute('aria-label', t('bqDrawerAria'));
     return drawerRefs;
   }
 
@@ -334,52 +293,31 @@
     if (!refs) return;
 
     const mobileActive = isMobileFocusActive();
-
     if (mobileActive && !refs.isMountedToDrawer) {
       if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.backdrop);
       if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.backdrop);
 
-      if (refs.backLobbyBtn) {
-        refs.backLobbyBtn.dataset.drawerOrder = '1';
-        refs.drawerActions.appendChild(refs.backLobbyBtn);
-      }
-      if (refs.rulesBtn) {
-        refs.rulesBtn.dataset.drawerOrder = '2';
-        refs.drawerActions.appendChild(refs.rulesBtn);
-      }
-      if (refs.modeBtn) {
-        refs.modeBtn.dataset.drawerOrder = '3';
-        refs.drawerActions.appendChild(refs.modeBtn);
-      }
-      if (refs.rematchBtn) {
-        refs.rematchBtn.dataset.drawerOrder = '4';
-        refs.drawerActions.appendChild(refs.rematchBtn);
-      }
+      if (refs.backLobbyBtn) { refs.backLobbyBtn.dataset.drawerOrder = '1'; refs.drawerActions.appendChild(refs.backLobbyBtn); }
+      if (refs.rulesBtn) { refs.rulesBtn.dataset.drawerOrder = '2'; refs.drawerActions.appendChild(refs.rulesBtn); }
+      if (refs.modeBtn) { refs.modeBtn.dataset.drawerOrder = '3'; refs.drawerActions.appendChild(refs.modeBtn); }
+      if (refs.rematchBtn) { refs.rematchBtn.dataset.drawerOrder = '4'; refs.drawerActions.appendChild(refs.rematchBtn); }
 
       if (refs.blackEl) refs.drawerGraveyards.appendChild(refs.blackEl);
       if (refs.redEl) refs.drawerGraveyards.appendChild(refs.redEl);
-
       refs.isMountedToDrawer = true;
     } else if (!mobileActive && refs.isMountedToDrawer) {
       refs.closeDrawer();
-
       [refs.backLobbyBtn, refs.rulesBtn, refs.modeBtn, refs.rematchBtn].forEach((btn) => {
         if (btn) delete btn.dataset.drawerOrder;
       });
-
-      if (refs.headerEl && refs.headerParent) {
-        refs.headerParent.insertBefore(refs.headerEl, refs.headerNextSibling);
-      }
-      if (refs.stageRowEl && refs.stageParent) {
-        refs.stageParent.insertBefore(refs.stageRowEl, refs.stageNextSibling);
-      }
+      if (refs.headerEl && refs.headerParent) refs.headerParent.insertBefore(refs.headerEl, refs.headerNextSibling);
+      if (refs.stageRowEl && refs.stageParent) refs.stageParent.insertBefore(refs.stageRowEl, refs.stageNextSibling);
 
       const boardEl = document.getElementById('bq-board');
       if (refs.stageRowEl && boardEl) {
         if (refs.blackEl) refs.stageRowEl.insertBefore(refs.blackEl, boardEl);
         if (refs.redEl) refs.stageRowEl.appendChild(refs.redEl);
       }
-
       if (refs.topActionsEl) {
         if (refs.backLobbyBtn) refs.topActionsEl.appendChild(refs.backLobbyBtn);
         if (refs.rulesBtn) refs.topActionsEl.appendChild(refs.rulesBtn);
@@ -388,7 +326,6 @@
         if (refs.modeBtn) refs.bottomActionsEl.appendChild(refs.modeBtn);
         if (refs.rematchBtn) refs.bottomActionsEl.appendChild(refs.rematchBtn);
       }
-
       refs.isMountedToDrawer = false;
     }
   }
@@ -463,26 +400,37 @@
 
   function renderDrawCounter() {
     if (!currentRules.showDrawCounter) return '';
-    return `<span class="bq-draw-counter">和局計數：${drawMoveCount} / ${MAX_DRAW_MOVES}</span>`;
+    return `<span class="bq-draw-counter">${t('bqDrawCounter', { count: drawMoveCount, max: MAX_DRAW_MOVES })}</span>`;
   }
 
   function updateStatusUI() {
     const statusEl = document.getElementById('bq-status-bar');
-    if (!statusEl || gameOver) return;
+    if (!statusEl) return;
+
+    if (gameOver) {
+      if (endStateKind === 'draw') {
+        statusEl.innerHTML = `${renderTurnBadge('none', t('bqDrawBadge'))}${renderDrawCounter()}`;
+      } else if (endStateKind === 'win_black') {
+        statusEl.innerHTML = `${renderTurnBadge('black', t('bqBlackWinBadge'))}${renderDrawCounter()}`;
+      } else if (endStateKind === 'win_red') {
+        statusEl.innerHTML = `${renderTurnBadge('red', t('bqRedWinBadge'))}${renderDrawCounter()}`;
+      }
+      return;
+    }
 
     if (isResolvingDarkCapture) {
-      const base = turn === 'red' ? '紅色行動' : turn === 'black' ? '黑色行動' : '待翻開決定陣營';
+      const base = turn === 'red' ? t('bqRedTurn') : turn === 'black' ? t('bqBlackTurn') : t('bqWaitReveal');
       statusEl.innerHTML = `${renderTurnBadge(turn || 'none', base)}${renderDrawCounter()}`;
       return;
     }
 
     if (turn === null) {
-      statusEl.innerHTML = `${renderTurnBadge('none', '待翻開決定陣營')}${renderDrawCounter()}`;
+      statusEl.innerHTML = `${renderTurnBadge('none', t('bqWaitReveal'))}${renderDrawCounter()}`;
     } else if (turn === 'red') {
-      const label = isConsecutiveCapturing ? '紅色行動:連吃中' : '紅色行動';
+      const label = isConsecutiveCapturing ? `${t('bqRedTurn')}${t('bqChainSuffix')}` : t('bqRedTurn');
       statusEl.innerHTML = `${renderTurnBadge('red', label)}${renderDrawCounter()}`;
     } else {
-      const label = isConsecutiveCapturing ? '黑色行動:連吃中' : '黑色行動';
+      const label = isConsecutiveCapturing ? `${t('bqBlackTurn')}${t('bqChainSuffix')}` : t('bqBlackTurn');
       statusEl.innerHTML = `${renderTurnBadge('black', label)}${renderDrawCounter()}`;
     }
   }
@@ -494,7 +442,6 @@
 
     redCapturedEl.innerHTML = '';
     blackCapturedEl.innerHTML = '';
-
     if (!currentRules.showCaptured) return;
 
     capturedByRed.forEach((piece) => {
@@ -527,30 +474,23 @@
 
       if (piece === null) {
         cell.classList.add('empty');
-        cell.setAttribute('aria-label', '空格');
+        cell.setAttribute('aria-label', t('bqEmptyCell'));
       } else if (!piece.revealed) {
         cell.classList.add('covered');
-        cell.setAttribute('aria-label', '未翻開的棋子');
+        cell.setAttribute('aria-label', t('bqCoveredPiece'));
       } else {
         cell.classList.add('revealed', piece.color);
         const label = document.createElement('span');
         label.className = 'bq-piece-text';
         label.textContent = piece.type;
         cell.appendChild(label);
-        cell.setAttribute('aria-label', `${piece.color === 'red' ? '紅方' : '黑方'}${piece.type}`);
+        const sideLabel = piece.color === 'red' ? t('bqRedSide') : t('bqBlackSide');
+        cell.setAttribute('aria-label', `${sideLabel}${piece.type}`);
       }
 
-      if (selectedCell === index) {
-        cell.classList.add('selected');
-      }
-
-      if (flippingCell === index) {
-        cell.classList.add('dark-flipping');
-      }
-
-      if (gameOver) {
-        cell.disabled = true;
-      }
+      if (selectedCell === index) cell.classList.add('selected');
+      if (flippingCell === index) cell.classList.add('dark-flipping');
+      if (gameOver) cell.disabled = true;
 
       cell.addEventListener('click', () => handleCellClick(index));
       boardEl.appendChild(cell);
@@ -568,15 +508,11 @@
 
     let count = 0;
     if (r1 === r2) {
-      const minC = Math.min(c1, c2);
-      const maxC = Math.max(c1, c2);
-      for (let c = minC + 1; c < maxC; c++) {
+      for (let c = Math.min(c1, c2) + 1; c < Math.max(c1, c2); c++) {
         if (boardState[r1 * BOARD_COLS + c] !== null) count++;
       }
     } else {
-      const minR = Math.min(r1, r2);
-      const maxR = Math.max(r1, r2);
-      for (let r = minR + 1; r < maxR; r++) {
+      for (let r = Math.min(r1, r2) + 1; r < Math.max(r1, r2); r++) {
         if (boardState[r * BOARD_COLS + c1] !== null) count++;
       }
     }
@@ -591,24 +527,15 @@
     const attacker = boardState[fromIndex];
     const defender = boardState[toIndex];
     if (!attacker || !defender || defender.revealed) return false;
-
-    const r1 = Math.floor(fromIndex / BOARD_COLS);
-    const c1 = fromIndex % BOARD_COLS;
-    const r2 = Math.floor(toIndex / BOARD_COLS);
-    const c2 = toIndex % BOARD_COLS;
-    const dist = Math.abs(r1 - r2) + Math.abs(c1 - c2);
-
-    if (isCannonPiece(attacker)) {
-      return countObstaclesBetween(fromIndex, toIndex) === 1;
-    }
+    const dist = Math.abs(Math.floor(fromIndex / BOARD_COLS) - Math.floor(toIndex / BOARD_COLS))
+      + Math.abs((fromIndex % BOARD_COLS) - (toIndex % BOARD_COLS));
+    if (isCannonPiece(attacker)) return countObstaclesBetween(fromIndex, toIndex) === 1;
     return dist === 1;
   }
 
   function canAnyDarkCaptureFrom(index) {
     for (let i = 0; i < boardState.length; i++) {
-      if (i !== index && canDarkCapture(index, i)) {
-        return true;
-      }
+      if (i !== index && canDarkCapture(index, i)) return true;
     }
     return false;
   }
@@ -617,30 +544,18 @@
     const attacker = boardState[fromIndex];
     const defender = boardState[toIndex];
     if (!attacker) return false;
-
-    const r1 = Math.floor(fromIndex / BOARD_COLS);
-    const c1 = fromIndex % BOARD_COLS;
-    const r2 = Math.floor(toIndex / BOARD_COLS);
-    const c2 = toIndex % BOARD_COLS;
-    const dist = Math.abs(r1 - r2) + Math.abs(c1 - c2);
+    const dist = Math.abs(Math.floor(fromIndex / BOARD_COLS) - Math.floor(toIndex / BOARD_COLS))
+      + Math.abs((fromIndex % BOARD_COLS) - (toIndex % BOARD_COLS));
 
     if (defender === null) {
       if (isConsecutiveCapturing) return false;
       return dist === 1;
     }
-
-    if (!defender.revealed || attacker.color === defender.color) {
-      return false;
-    }
-
-    if (isCannonPiece(attacker)) {
-      return countObstaclesBetween(fromIndex, toIndex) === 1;
-    }
-
+    if (!defender.revealed || attacker.color === defender.color) return false;
+    if (isCannonPiece(attacker)) return countObstaclesBetween(fromIndex, toIndex) === 1;
     if (dist !== 1) return false;
     if (attacker.rank === 1 && defender.rank === 7) return true;
     if (attacker.rank === 7 && defender.rank === 1) return false;
-
     return attacker.rank >= defender.rank;
   }
 
@@ -648,9 +563,7 @@
     for (let i = 0; i < boardState.length; i++) {
       if (i !== index && canMoveOrCapture(index, i)) {
         const defender = boardState[i];
-        if (defender !== null && defender.revealed && defender.color !== boardState[index].color) {
-          return true;
-        }
+        if (defender !== null && defender.revealed && defender.color !== boardState[index].color) return true;
       }
     }
     return false;
@@ -663,24 +576,22 @@
   function checkDrawCondition() {
     if (drawMoveCount < MAX_DRAW_MOVES) return false;
     gameOver = true;
-    const statusEl = document.getElementById('bq-status-bar');
-    if (statusEl) {
-      statusEl.innerHTML = `${renderTurnBadge('none', '雙方和局')}${renderDrawCounter()}`;
-    }
+    endStateKind = 'draw';
+    updateStatusUI();
     if (typeof onGameEndCallback === 'function') {
       onGameEndCallback({
         game: 'banqi',
-        title: '雙方和局！',
-        summary: `連續只有平移 ${MAX_DRAW_MOVES} 步（未翻棋、未吃子），判定為和局。`
+        kind: 'draw',
+        maxDrawMoves: MAX_DRAW_MOVES,
+        title: t('bqDrawTitle'),
+        summary: t('bqDrawSummary', { max: MAX_DRAW_MOVES })
       });
     }
     return true;
   }
 
   function checkWinCondition() {
-    let redCount = 0;
-    let blackCount = 0;
-
+    let redCount = 0, blackCount = 0;
     boardState.forEach((p) => {
       if (p !== null) {
         if (p.color === 'red') redCount++;
@@ -688,31 +599,30 @@
       }
     });
 
-    const statusEl = document.getElementById('bq-status-bar');
     if (redCount === 0) {
       gameOver = true;
-      if (statusEl) {
-        statusEl.innerHTML = `${renderTurnBadge('black', '黑色獲勝')}${renderDrawCounter()}`;
-      }
+      endStateKind = 'win_black';
+      updateStatusUI();
       if (typeof onGameEndCallback === 'function') {
         onGameEndCallback({
           game: 'banqi',
-          title: '黑方獲勝！',
-          summary: '紅方棋子已全數被吃光，黑方取得勝利。'
+          kind: 'win_black',
+          title: t('bqBlackWinTitle'),
+          summary: t('bqBlackWinSummary')
         });
       }
       return true;
     }
     if (blackCount === 0) {
       gameOver = true;
-      if (statusEl) {
-        statusEl.innerHTML = `${renderTurnBadge('red', '紅色獲勝')}${renderDrawCounter()}`;
-      }
+      endStateKind = 'win_red';
+      updateStatusUI();
       if (typeof onGameEndCallback === 'function') {
         onGameEndCallback({
           game: 'banqi',
-          title: '紅方獲勝！',
-          summary: '黑方棋子已全數被吃光，紅方取得勝利。'
+          kind: 'win_red',
+          title: t('bqRedWinTitle'),
+          summary: t('bqRedWinSummary')
         });
       }
       return true;
@@ -724,10 +634,7 @@
     const attacker = boardState[fromIndex];
     const target = boardState[toIndex];
     if (!attacker || !target || target.revealed) return;
-
-    if (isCannonPiece(attacker) && countObstaclesBetween(fromIndex, toIndex) !== 1) {
-      return;
-    }
+    if (isCannonPiece(attacker) && countObstaclesBetween(fromIndex, toIndex) !== 1) return;
 
     drawMoveCount = 0;
     isResolvingDarkCapture = true;
@@ -752,11 +659,8 @@
       let canBeat = false;
       if (attacker.rank === 1 && target.rank === 7) canBeat = true;
       else if (attacker.rank === 7 && target.rank === 1) canBeat = false;
-      else if (isCannonPiece(attacker)) {
-        canBeat = countObstaclesBetween(fromIndex, toIndex) === 1;
-      } else {
-        canBeat = attacker.rank >= target.rank;
-      }
+      else if (isCannonPiece(attacker)) canBeat = countObstaclesBetween(fromIndex, toIndex) === 1;
+      else canBeat = attacker.rank >= target.rank;
 
       if (canBeat) {
         if (attacker.color === 'red') capturedByRed.push(target);
@@ -772,10 +676,7 @@
           return;
         }
 
-        if (
-          currentRules.consecutive &&
-          (canAnyCaptureFrom(toIndex) || (currentRules.darkCapture && canAnyDarkCaptureFrom(toIndex)))
-        ) {
+        if (currentRules.consecutive && (canAnyCaptureFrom(toIndex) || (currentRules.darkCapture && canAnyDarkCaptureFrom(toIndex)))) {
           isConsecutiveCapturing = true;
           selectedCell = toIndex;
           updateStatusUI();
@@ -791,13 +692,11 @@
         selectedCell = null;
         isConsecutiveCapturing = false;
         isResolvingDarkCapture = false;
-
         if (!checkWinCondition()) {
           switchTurn();
           updateStatusUI();
         }
       }
-
       renderBoard();
     }, 450);
   }
@@ -824,11 +723,8 @@
 
       drawMoveCount = 0;
       targetPiece.revealed = true;
-      if (turn === null) {
-        turn = targetPiece.color === 'red' ? 'black' : 'red';
-      } else {
-        switchTurn();
-      }
+      if (turn === null) turn = targetPiece.color === 'red' ? 'black' : 'red';
+      else switchTurn();
       selectedCell = null;
       updateStatusUI();
       renderBoard();
@@ -871,13 +767,7 @@
       boardState[index] = attacker;
       boardState[selectedCell] = null;
 
-      if (checkWinCondition()) {
-        selectedCell = null;
-        renderBoard();
-        return;
-      }
-
-      if (checkDrawCondition()) {
+      if (checkWinCondition() || checkDrawCondition()) {
         selectedCell = null;
         renderBoard();
         return;
@@ -901,52 +791,12 @@
     }
   }
 
-  function syncBoardAspectGeometry() {
-    const panelEl = document.querySelector('#banqi-view .bq-panel');
-    const stageRowEl = document.getElementById('bq-stage-row');
-    const boardEl = document.getElementById('bq-board');
-    if (!panelEl || !stageRowEl || !boardEl) return;
-
-    const mobileActive = isMobileFocusActive();
-
-    if (mobileActive) {
-      const stageRect = stageRowEl.getBoundingClientRect();
-      const availW = Math.max(160, stageRect.width || stageRowEl.clientWidth || 0);
-      const availH = Math.max(80, stageRect.height || stageRowEl.clientHeight || 0);
-      if (!availW || !availH) return;
-
-      let boardW = availW;
-      let boardH = boardW / 2;
-      if (boardH > availH) {
-        boardH = availH;
-        boardW = boardH * 2;
-      }
-
-      boardEl.style.width = `${Math.floor(boardW)}px`;
-      boardEl.style.height = `${Math.floor(boardH)}px`;
-      boardEl.style.flex = '0 0 auto';
-      return;
-    }
-
-    boardEl.style.removeProperty('width');
-    boardEl.style.removeProperty('height');
-    boardEl.style.removeProperty('flex');
-  }
-
   function updateDisplayRules(partial = {}) {
-    if (typeof partial.showCaptured === 'boolean') {
-      currentRules.showCaptured = partial.showCaptured;
-    }
-    if (typeof partial.showDrawCounter === 'boolean') {
-      currentRules.showDrawCounter = partial.showDrawCounter;
-    }
+    if (typeof partial.showCaptured === 'boolean') currentRules.showCaptured = partial.showCaptured;
+    if (typeof partial.showDrawCounter === 'boolean') currentRules.showDrawCounter = partial.showDrawCounter;
     if (!hasAnyRevealedPiece()) {
-      if (typeof partial.consecutive === 'boolean') {
-        currentRules.consecutive = partial.consecutive;
-      }
-      if (typeof partial.darkCapture === 'boolean') {
-        currentRules.darkCapture = partial.darkCapture;
-      }
+      if (typeof partial.consecutive === 'boolean') currentRules.consecutive = partial.consecutive;
+      if (typeof partial.darkCapture === 'boolean') currentRules.darkCapture = partial.darkCapture;
     }
     applyCapturedVisibility();
     updateStatusUI();
@@ -965,6 +815,7 @@
     turn = null;
     selectedCell = null;
     gameOver = false;
+    endStateKind = null;
     isConsecutiveCapturing = false;
     flippingCell = null;
     isResolvingDarkCapture = false;
@@ -983,10 +834,12 @@
   syncViewMode();
   applyCapturedVisibility();
 
-  const viewModeBtn = document.getElementById('bq-toggle-view-mode-btn');
-  if (viewModeBtn) {
-    viewModeBtn.addEventListener('click', cycleViewMode);
-  }
+  document.getElementById('bq-toggle-view-mode-btn')?.addEventListener('click', cycleViewMode);
+
+  window.addEventListener('app:langchange', () => {
+    updateStatusUI();
+    renderBoard();
+  });
 
   window.addEventListener('resize', () => {
     syncViewMode();
@@ -995,15 +848,10 @@
   if (window.matchMedia) {
     const mq = window.matchMedia(MOBILE_BREAKPOINT_QUERY);
     const onMediaChange = () => {
-      if (viewMode === 'auto') {
-        syncViewMode();
-      }
+      if (viewMode === 'auto') syncViewMode();
     };
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', onMediaChange);
-    } else if (typeof mq.addListener === 'function') {
-      mq.addListener(onMediaChange);
-    }
+    if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onMediaChange);
+    else if (typeof mq.addListener === 'function') mq.addListener(onMediaChange);
   }
 
   window.BanqiGame = {
