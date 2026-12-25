@@ -696,7 +696,7 @@
     }
     btn.style.display = '';
     if (overviewMapActive) {
-      btn.textContent = '返回菱形';
+      btn.textContent = '返回棋盤';
       btn.classList.add('is-active-mode');
     } else {
       btn.textContent = '觀看全局';
@@ -846,12 +846,12 @@
 
     const isRankingMode = activePlayers.length === 3 && currentConfig.continueForRanks;
     const title = isRankingMode
-      ? '六芒星跳棋 — 名次結算'
+      ? '跳棋 — 名次結算'
       : `${PLAYER_NAMES[ordered[0]]} 獲勝！`;
 
     const summary = isRankingMode
       ? ordered.map((p, i) => `第 ${i + 1} 名：${PLAYER_NAMES[p]}`).join('、')
-      : `${PLAYER_NAMES[ordered[0]]}率先將所有棋子送達對角目標區！`;
+      : `${PLAYER_NAMES[ordered[0]]}率先將所有棋子送達目標區！`;
 
     if (typeof onGameEndCallback === 'function') {
       onGameEndCallback({ game: 'checkers', title, summary });
