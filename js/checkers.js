@@ -606,6 +606,7 @@
   let originKey = null;
   let chainPos = null;
   let chainVisited = {};
+  let hasMoved = false;
 
   function parseKey(key) {
     const [q, r] = key.split(',').map(Number);
@@ -1016,6 +1017,7 @@
         const from = chainPos;
         boardState[key] = currentTurn;
         boardState[from] = 0;
+        hasMoved = true;
 
         if (checkWinner(currentTurn)) {
           handlePlayerGoalReached(currentTurn);
@@ -1060,6 +1062,7 @@
 
       boardState[key] = currentTurn;
       boardState[from] = 0;
+      hasMoved = true;
 
       if (checkWinner(currentTurn)) {
         handlePlayerGoalReached(currentTurn);
@@ -1099,6 +1102,7 @@
     originKey = null;
     chainPos = null;
     chainVisited = {};
+    hasMoved = false;
 
     if (Object.keys(getPlayerAllMoves(currentTurn)).length === 0) {
       currentTurn = getNextActivePlayer(currentTurn);
@@ -1156,7 +1160,7 @@
     if (wrapper) wrapper.classList.add('show-coords');
   }
 
-    function getConfig() {
+  function getConfig() {
     return {
       playerCount: currentConfig.playerCount === 3 ? 3 : 2,
       continueForRanks: Boolean(currentConfig.continueForRanks),
@@ -1190,13 +1194,11 @@
     renderBoard();
   }
 
-    function hasAnyMove() {
-    if (Array.isArray(moveHistory) && moveHistory.length > 0) return true;
-    return false;
+  function hasAnyMove() {
+    return hasMoved;
   }
 
-
-    window.CheckersGame = {
+  window.CheckersGame = {
     startNewGame,
     getConfig,
     hasAnyMove,
@@ -1208,6 +1210,4 @@
       awaitingSecondRoundModal = Boolean(flag);
     },
   };
-
-
 })();
