@@ -53,6 +53,7 @@
   let lastClickTime = 0;
 
   let drawerRefs = null;
+  let suppressNextDrawerClick = false;
 
   function hasAnyRevealedPiece() {
     if (turn !== null) return true;
@@ -127,6 +128,94 @@
     }
   }
 
+  function bindRedArrowSwipeScroll(drawer, panelEl) {
+    // 紅箭頭向量（螢幕正視角）：往右上方斜划 (vx > 0, vy < 0)
+    const dirX = 0.88;
+    const dirY = -0.47;
+    const invLen = 1 / Math.hypot(dirX, dirY);
+    const ux = dirX * invLen;
+    const uy = dirY * invLen;
+
+    let activePointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startScrollLeft = 0;
+    let startScrollTop = 0;
+    let isDragging = false;
+
+    const onPointerDown = (e) => {
+      if (!panelEl.classList.contains('is-drawer-open')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      activePointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      startScrollLeft = drawer.scrollLeft;
+      startScrollTop = drawer.scrollTop;
+      isDragging = false;
+    };
+
+    const onPointerMove = (e) => {
+      if (activePointerId !== e.pointerId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const dist = Math.hypot(dx, dy);
+
+      if (!isDragging && dist > 8) {
+        isDragging = true;
+        suppressNextDrawerClick = true;
+        try {
+          drawer.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+
+      if (!isDragging) return;
+
+      // 投影到紅箭頭方向：手指順著紅箭頭划動時，反向推動內容讓吃子區/按鈕跟著滑動
+      const projected = dx * ux + dy * uy;
+      const canScrollX = drawer.scrollWidth > drawer.clientWidth;
+      const canScrollY = drawer.scrollHeight > drawer.clientHeight;
+
+      if (canScrollX) {
+        drawer.scrollLeft = startScrollLeft - projected;
+      }
+      if (canScrollY) {
+        drawer.scrollTop = startScrollTop - projected;
+      }
+      e.preventDefault();
+    };
+
+    const finishDrag = (e) => {
+      if (activePointerId !== e.pointerId) return;
+      if (isDragging) {
+        try {
+          drawer.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        setTimeout(() => {
+          suppressNextDrawerClick = false;
+        }, 60);
+      }
+      activePointerId = null;
+      isDragging = false;
+    };
+
+    drawer.addEventListener('pointerdown', onPointerDown, { passive: true });
+    drawer.addEventListener('pointermove', onPointerMove, { passive: false });
+    drawer.addEventListener('pointerup', finishDrag);
+    drawer.addEventListener('pointercancel', finishDrag);
+
+    drawer.addEventListener(
+      'click',
+      (e) => {
+        if (suppressNextDrawerClick) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressNextDrawerClick = false;
+        }
+      },
+      true
+    );
+  }
+
   function ensureMobileDrawer() {
     const panelEl = document.querySelector('#banqi-view .bq-panel');
     if (!panelEl) return null;
@@ -159,6 +248,8 @@
 
       drawer.appendChild(drawerActions);
       drawer.appendChild(drawerGraveyards);
+
+      bindRedArrowSwipeScroll(drawer, panelEl);
 
       toggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
