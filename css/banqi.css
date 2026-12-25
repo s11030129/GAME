@@ -853,7 +853,7 @@
   border-radius: 2px;
 }
 
-/* 抽屜：保留開的方向，內部改為上下滑動 */
+/* 抽屜：由整個抽屜內部負責滑動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   flex-direction: column;
@@ -870,7 +870,7 @@
   transform: translateX(105%);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   align-items: stretch;
   gap: 10px;
@@ -915,28 +915,29 @@
   text-orientation: mixed !important;
 }
 
-/* 兩個吃子區並排，每邊固定容納 2 × 8 顆棋子，超出可滾動 */
+/* 兩個吃子區：長寬互換（在旋轉 90° 座標系中以 8 列 × 2 排呈現，交由外層抽屜捲動） */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards {
   --bq-drawer-cap: 24px;
   --bq-drawer-gap: 4px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+  width: max-content;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard {
-  min-width: 0;
-  height: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
-  max-height: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
-  padding: 6px 8px;
+  width: calc(var(--bq-drawer-cap) * 8 + var(--bq-drawer-gap) * 7 + 20px);
+  height: auto;
+  min-height: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
+  padding: 6px 10px;
   background: #eadbc0;
   border: 1px dashed #9c7244;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
+  flex-shrink: 0;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard-title {
