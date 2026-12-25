@@ -853,7 +853,7 @@
   border-radius: 2px;
 }
 
-/* 抽屜：固定寬度以觸發左右滑動，內部不留白太多 */
+/* 抽屜：貼合內容高度（不留白太多），內部可左右滑動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   flex-direction: column;
@@ -862,7 +862,8 @@
   right: 0;
   bottom: 0;
   z-index: 70;
-  width: min(88%, 560px);
+  width: auto;
+  max-width: 88%;
   padding: 58px 14px 14px;
   background: rgba(245, 239, 226, 0.98);
   border-left: 2px solid #8c5e2a;
@@ -916,7 +917,7 @@
   text-orientation: mixed !important;
 }
 
-/* 吃子區群組：排在「再來一局」左方，超出視窗時由抽屜左右滑動 */
+/* 吃子區群組：排在「再來一局」左方，超過視窗時由抽屜左右滑動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards {
   --bq-drawer-cap: 22px;
   --bq-drawer-gap: 4px;
@@ -937,7 +938,8 @@
   border-radius: 10px;
   display: flex;
   flex-direction: column;
-  overflow: visible;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
   flex-shrink: 0;
 }
 
