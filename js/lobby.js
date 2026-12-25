@@ -295,8 +295,13 @@
   });
 
   document.getElementById('cc-setup-cancel')?.addEventListener('click', () => {
+    const wasRematch = state.checkersRematchSetup;
     state.checkersRematchSetup = false;
     hideModal('cc-setup-modal');
+    if (wasRematch && state.activeGame === 'checkers') {
+      showModal('rematch-rule-modal');
+      return;
+    }
     if (!state.activeGame) goToLobby();
   });
 
@@ -333,8 +338,13 @@
 
   // 暗棋設定視窗事件
   document.getElementById('bq-setup-cancel')?.addEventListener('click', () => {
+    const wasRematch = state.banqiRematchSetup;
     state.banqiRematchSetup = false;
     hideModal('bq-setup-modal');
+    if (wasRematch && state.activeGame === 'banqi') {
+      showModal('rematch-rule-modal');
+      return;
+    }
     if (!state.activeGame) goToLobby();
   });
 
@@ -391,6 +401,13 @@
   document.getElementById('gameover-lobby-btn')?.addEventListener('click', goToLobby);
 
   // 「是否更改規則」視窗
+  document.getElementById('rematch-close-btn')?.addEventListener('click', () => {
+    hideModal('rematch-rule-modal');
+    if (state.activeGame === 'checkers' && window.CheckersGame) {
+      window.CheckersGame.setAwaitingModal(false);
+    }
+  });
+
   document.getElementById('rematch-keep-rule-btn')?.addEventListener('click', () => {
     const gameKey = state.activeGame;
     if (!gameKey) return;
