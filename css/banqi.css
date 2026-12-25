@@ -497,7 +497,8 @@
   }
 
   #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) {
-    --bq-stage-h: clamp(360px, 68dvh, 620px);
+    box-sizing: border-box;
+    --bq-stage-h: clamp(260px, min(62dvh, calc(100dvh - 185px)), 580px);
     --bq-cap-gap: 8px;
     --bq-cap-size: clamp(30px, calc((var(--bq-stage-h) - 52px - var(--bq-cap-gap) * 7) / 8), 44px);
     position: relative;
@@ -506,10 +507,10 @@
     max-width: none;
     border-radius: 0;
     box-shadow: none;
-    padding: 16px 24px 18px;
+    padding: 14px 24px 22px;
     display: grid;
-    grid-template-rows: auto var(--bq-stage-h) auto;
-    align-content: space-between;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: center;
     gap: 12px;
   }
 
@@ -609,9 +610,13 @@
   }
 
   #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) .bq-actions {
+    position: relative;
+    z-index: 20;
     margin-top: 0;
+    padding-bottom: 2px;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0;
   }
 
   #banqi-view.game-view.active[data-bq-compact-stage="true"]:not(:has(.bq-panel[data-bq-view-mode="mobile"])):not(:has(.bq-panel[data-mobile-focus="true"])) {
@@ -675,33 +680,6 @@
     font-size: 1.05rem;
   }
 }
-
-@media (min-width: 641px) {
-  #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) {
-    box-sizing: border-box;
-    --bq-header-reserve: 96px;
-    --bq-actions-reserve: 56px;
-    --bq-stage-h: clamp(
-      260px,
-      min(64dvh, calc(100dvh - var(--bq-header-reserve) - var(--bq-actions-reserve) - 56px)),
-      580px
-    );
-    padding: 14px 24px 22px;
-    grid-template-rows: auto minmax(0, var(--bq-stage-h)) auto;
-    align-content: space-between;
-    gap: 12px;
-  }
-
-  #banqi-view .bq-panel:not([data-bq-view-mode="mobile"]):not([data-mobile-focus="true"]) .bq-actions {
-    position: relative;
-    z-index: 20;
-    margin-top: 4px;
-    padding-bottom: 2px;
-    min-height: 40px;
-    flex-shrink: 0;
-  }
-}
-
 
 /* ========== 手機版橫向 90° 旋轉與抽屜（僅影響 data-mobile-focus="true"） ========== */
 .bq-mobile-drawer-toggle,
@@ -813,13 +791,14 @@
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-stage-row {
   order: 2;
   flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   width: 100%;
   min-width: 0;
   min-height: 0;
   margin: 0;
+  overflow: hidden;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] #bq-board {
@@ -827,6 +806,7 @@
   height: 100%;
   max-width: 100%;
   max-height: 100%;
+  margin: 0 auto;
   aspect-ratio: 8 / 4;
   border-width: 3px;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -1006,6 +986,7 @@
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator > .bq-actions {
   display: none;
 }
+
 /* ========== 全模式 8:4 棋盤與圓形棋子置中鎖定 ========== */
 #banqi-view #bq-board {
   aspect-ratio: 8 / 4 !important;
@@ -1048,16 +1029,4 @@
   top: 50% !important;
   transform: translate(-50%, -50%) !important;
   transform-origin: center center !important;
-}
-
-/* 手機橫向旋轉模式：確保舞台置中且棋盤不超出旋轉框 */
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-stage-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  overflow: hidden;
-}
-
-#banqi-view .bq-panel[data-mobile-focus="true"] #bq-board {
-  margin: 0 auto;
 }
