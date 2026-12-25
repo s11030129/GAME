@@ -853,7 +853,7 @@
   border-radius: 2px;
 }
 
-/* 抽屜：由整個抽屜內部負責滑動 */
+/* 抽屜：保留原有滑動方向，由整個抽屜內部滑動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   flex-direction: column;
@@ -915,21 +915,20 @@
   text-orientation: mixed !important;
 }
 
-/* 兩個吃子區：長寬互換（在旋轉 90° 座標系中以 8 列 × 2 排呈現，交由外層抽屜捲動） */
+/* 兩個吃子區：仍在左右並排，但各自長寬互換（寬容納 8 顆、高約 2 排） */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards {
-  --bq-drawer-cap: 24px;
+  --bq-drawer-cap: 22px;
   --bq-drawer-gap: 4px;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  gap: 10px;
   flex-shrink: 0;
   width: max-content;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard {
   width: calc(var(--bq-drawer-cap) * 8 + var(--bq-drawer-gap) * 7 + 20px);
-  height: auto;
-  min-height: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
+  height: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
   padding: 6px 10px;
   background: #eadbc0;
   border: 1px dashed #9c7244;
@@ -957,7 +956,7 @@
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-captured-piece {
   width: var(--bq-drawer-cap);
   height: var(--bq-drawer-cap);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] > .bq-top-actions,
@@ -966,3 +965,4 @@
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator > .bq-actions {
   display: none;
 }
+```[cite: 1, 4, 14]
