@@ -883,18 +883,17 @@
   transform: translateY(0);
 }
 
-/* 抽屜內部最下方：左右滑動滑軌 */
+/* 抽屜內部最下方：純視覺＋可拖曳/點擊滑軌（無任何按鈕） */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-scrollbar {
   position: absolute;
   left: 12px;
   right: 68px;
   bottom: 8px;
   z-index: 80;
-  height: 22px;
+  height: 18px;
   display: none;
   align-items: center;
-  gap: 6px;
-  padding: 2px 6px;
+  padding: 3px 6px;
   border-radius: 999px;
   background: rgba(94, 61, 30, 0.14);
   border: 1px solid rgba(94, 61, 30, 0.35);
@@ -903,20 +902,6 @@
 
 #banqi-view .bq-panel[data-mobile-focus="true"].is-drawer-open .bq-mobile-drawer-scrollbar:not(.is-hidden) {
   display: flex;
-}
-
-#banqi-view .bq-panel[data-mobile-focus="true"] .bq-drawer-scroll-step {
-  width: 20px;
-  height: 18px;
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  background: #5e3d1e;
-  color: #fff;
-  font-size: 0.9rem;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-drawer-scroll-track {
