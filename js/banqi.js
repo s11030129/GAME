@@ -146,14 +146,14 @@
     }
 
     wrap.classList.remove('is-hidden');
-    const trackLength = Math.max(40, track.clientWidth);
-    const thumbLength = Math.max(36, Math.round((drawer.clientWidth / drawer.scrollWidth) * trackLength));
-    const maxThumbPos = Math.max(0, trackLength - thumbLength);
+    const trackWidth = Math.max(40, track.clientWidth);
+    const thumbWidth = Math.max(36, Math.round((drawer.clientWidth / drawer.scrollWidth) * trackWidth));
+    const maxThumbX = Math.max(0, trackWidth - thumbWidth);
     const ratio = drawer.scrollLeft / maxScroll;
-    const thumbPos = Math.round(ratio * maxThumbPos);
+    const thumbX = Math.round(ratio * maxThumbX);
 
-    thumb.style.width = `${thumbLength}px`;
-    thumb.style.transform = `translateX(${thumbPos}px)`;
+    thumb.style.width = `${thumbWidth}px`;
+    thumb.style.transform = `translateX(${thumbX}px)`;
   }
 
   function ensureMobileDrawer() {
@@ -189,9 +189,14 @@
       drawer.appendChild(drawerActions);
       drawer.appendChild(drawerGraveyards);
 
-      // 純視覺＋可拖曳/點擊的滑軌（無任何按鈕）
       const scrollWrap = document.createElement('div');
       scrollWrap.className = 'bq-mobile-drawer-scrollbar';
+
+      const scrollLeftBtn = document.createElement('button');
+      scrollLeftBtn.type = 'button';
+      scrollLeftBtn.className = 'bq-drawer-scroll-step';
+      scrollLeftBtn.setAttribute('aria-label', '向左滑動看吃子區最左方');
+      scrollLeftBtn.textContent = '‹';
 
       const scrollTrack = document.createElement('div');
       scrollTrack.className = 'bq-drawer-scroll-track';
@@ -199,35 +204,36 @@
       const scrollThumb = document.createElement('div');
       scrollThumb.className = 'bq-drawer-scroll-thumb';
       scrollTrack.appendChild(scrollThumb);
+
+      const scrollRightBtn = document.createElement('button');
+      scrollRightBtn.type = 'button';
+      scrollRightBtn.className = 'bq-drawer-scroll-step';
+      scrollRightBtn.setAttribute('aria-label', '向右滑動');
+      scrollRightBtn.textContent = '›';
+
+      scrollWrap.appendChild(scrollLeftBtn);
       scrollWrap.appendChild(scrollTrack);
+      scrollWrap.appendChild(scrollRightBtn);
 
       let isDraggingThumb = false;
-      let dragStartPos = 0;
+      let dragStartX = 0;
       let dragStartScrollLeft = 0;
 
-      // .bq-mobile-rotator 有 rotate(90deg)，因此滑軌在螢幕上是沿 Y 軸延伸
-      const getAxisPos = (e, rect) => (rect.height > rect.width ? e.clientY : e.clientX);
-      const getAxisLength = (rect) => Math.max(1, rect.height > rect.width ? rect.height : rect.width);
-      const getAxisStart = (rect) => (rect.height > rect.width ? rect.top : rect.left);
-
-      const setScrollByTrackPointer = (e) => {
+      const setScrollByTrackX = (clientX) => {
         const rect = scrollTrack.getBoundingClientRect();
-        const trackLength = getAxisLength(rect);
-        const thumbLength = scrollThumb.offsetWidth || 36;
-        const maxThumbPos = Math.max(1, trackLength - thumbLength);
-        const pointerOffset = getAxisPos(e, rect) - getAxisStart(rect);
-        const targetThumbPos = Math.min(maxThumbPos, Math.max(0, pointerOffset - thumbLength / 2));
+        const thumbWidth = scrollThumb.offsetWidth || 36;
+        const maxThumbX = Math.max(1, rect.width - thumbWidth);
+        const targetThumbX = Math.min(maxThumbX, Math.max(0, clientX - rect.left - thumbWidth / 2));
         const maxScroll = Math.max(0, drawer.scrollWidth - drawer.clientWidth);
-        drawer.scrollLeft = (targetThumbPos / maxThumbPos) * maxScroll;
+        drawer.scrollLeft = (targetThumbX / maxThumbX) * maxScroll;
         syncDrawerScrollbar();
       };
 
       scrollThumb.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const rect = scrollTrack.getBoundingClientRect();
         isDraggingThumb = true;
-        dragStartPos = getAxisPos(e, rect);
+        dragStartX = e.clientX;
         dragStartScrollLeft = drawer.scrollLeft;
         scrollThumb.setPointerCapture(e.pointerId);
       });
@@ -235,14 +241,13 @@
       scrollThumb.addEventListener('pointermove', (e) => {
         if (!isDraggingThumb) return;
         const rect = scrollTrack.getBoundingClientRect();
-        const trackLength = getAxisLength(rect);
-        const thumbLength = scrollThumb.offsetWidth || 36;
-        const maxThumbPos = Math.max(1, trackLength - thumbLength);
+        const thumbWidth = scrollThumb.offsetWidth || 36;
+        const maxThumbX = Math.max(1, rect.width - thumbWidth);
         const maxScroll = Math.max(0, drawer.scrollWidth - drawer.clientWidth);
-        const delta = getAxisPos(e, rect) - dragStartPos;
+        const dx = e.clientX - dragStartX;
         drawer.scrollLeft = Math.min(
           maxScroll,
-          Math.max(0, dragStartScrollLeft + (delta / maxThumbPos) * maxScroll)
+          Math.max(0, dragStartScrollLeft + (dx / maxThumbX) * maxScroll)
         );
         syncDrawerScrollbar();
       });
@@ -255,7 +260,17 @@
 
       scrollTrack.addEventListener('pointerdown', (e) => {
         if (e.target === scrollThumb) return;
-        setScrollByTrackPointer(e);
+        setScrollByTrackX(e.clientX);
+      });
+
+      scrollLeftBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        drawer.scrollBy({ left: -140, behavior: 'smooth' });
+      });
+
+      scrollRightBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        drawer.scrollBy({ left: 140, behavior: 'smooth' });
       });
 
       drawer.addEventListener('scroll', syncDrawerScrollbar, { passive: true });
