@@ -979,3 +979,58 @@
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-rotator > .bq-actions {
   display: none;
 }
+/* ========== 全模式 8:4 棋盤與圓形棋子置中鎖定 ========== */
+#banqi-view #bq-board {
+  aspect-ratio: 8 / 4 !important;
+  align-self: center;
+  justify-self: center;
+  box-sizing: border-box;
+}
+
+#banqi-view .bq-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+#banqi-view .bq-cell.covered::before,
+#banqi-view .bq-cell.revealed::before {
+  content: "";
+  position: absolute;
+  left: 50% !important;
+  top: 50% !important;
+  width: 76% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  max-width: 76% !important;
+  max-height: 76% !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center center !important;
+  border-radius: 50% !important;
+}
+
+#banqi-view .bq-cell.selected::before {
+  transform: translate(-50%, -50%) scale(1.06) !important;
+}
+
+#banqi-view .bq-piece-text {
+  position: absolute;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center center !important;
+}
+
+/* 手機橫向旋轉模式：確保舞台置中且棋盤不超出旋轉框 */
+#banqi-view .bq-panel[data-mobile-focus="true"] .bq-stage-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden;
+}
+
+#banqi-view .bq-panel[data-mobile-focus="true"] #bq-board {
+  margin: 0 auto;
+}
