@@ -853,7 +853,7 @@
   border-radius: 2px;
 }
 
-/* 抽屜：左右滑動，內部把吃子區放在「再來一局」左邊 */
+/* 抽屜：貼合內容高度（不留白太多），內部可左右滑動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer {
   display: flex;
   flex-direction: column;
@@ -862,8 +862,9 @@
   right: 0;
   bottom: 0;
   z-index: 70;
-  width: min(88%, 560px);
-  padding: 58px 16px 18px;
+  width: auto;
+  max-width: 88%;
+  padding: 58px 14px 14px;
   background: rgba(245, 239, 226, 0.98);
   border-left: 2px solid #8c5e2a;
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
@@ -880,9 +881,9 @@
   transform: translateX(0);
 }
 
-/* 四顆按鈕（在旋轉 90° 座標系中維持同一列，並排在吃子區右側） */
+/* 由右至左順序：回主畫面(1) → 規則設定(2) → 模式(3) → 再來一局(4) → 吃子區 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-actions {
-  order: 2;
+  order: 1;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -916,11 +917,11 @@
   text-orientation: mixed !important;
 }
 
-/* 吃子區群組：放在「再來一局」左邊；長邊水平、短邊垂直（旋轉 90° 座標系下 width/height 對調） */
+/* 吃子區群組：排在「再來一局」左方，超過視窗時由抽屜左右滑動 */
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards {
   --bq-drawer-cap: 22px;
   --bq-drawer-gap: 4px;
-  order: 1;
+  order: 2;
   display: flex;
   flex-direction: row;
   gap: 10px;
@@ -928,7 +929,6 @@
 }
 
 #banqi-view .bq-panel[data-mobile-focus="true"] .bq-mobile-drawer-graveyards .bq-graveyard {
-  /* 旋轉 90° 後：CSS height = 畫面寬度（長邊水平）；CSS width = 畫面高度（短邊垂直，約 2 排棋子） */
   width: calc(var(--bq-drawer-cap) * 2 + var(--bq-drawer-gap) + 34px);
   height: calc(var(--bq-drawer-cap) * 8 + var(--bq-drawer-gap) * 7 + 28px);
   min-width: 0;
