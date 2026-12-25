@@ -127,35 +127,6 @@
     }
   }
 
-  function syncDrawerScrollbar() {
-    if (!drawerRefs || !drawerRefs.drawer || !drawerRefs.scrollTrack || !drawerRefs.scrollThumb) {
-      return;
-    }
-
-    const drawer = drawerRefs.drawer;
-    const track = drawerRefs.scrollTrack;
-    const thumb = drawerRefs.scrollThumb;
-    const wrap = drawerRefs.scrollWrap;
-
-    const maxScroll = Math.max(0, drawer.scrollWidth - drawer.clientWidth);
-    if (maxScroll <= 1) {
-      wrap.classList.add('is-hidden');
-      thumb.style.width = '100%';
-      thumb.style.transform = 'translateX(0px)';
-      return;
-    }
-
-    wrap.classList.remove('is-hidden');
-    const trackWidth = Math.max(40, track.clientWidth);
-    const thumbWidth = Math.max(36, Math.round((drawer.clientWidth / drawer.scrollWidth) * trackWidth));
-    const maxThumbX = Math.max(0, trackWidth - thumbWidth);
-    const ratio = drawer.scrollLeft / maxScroll;
-    const thumbX = Math.round(ratio * maxThumbX);
-
-    thumb.style.width = `${thumbWidth}px`;
-    thumb.style.transform = `translateX(${thumbX}px)`;
-  }
-
   function ensureMobileDrawer() {
     const panelEl = document.querySelector('#banqi-view .bq-panel');
     if (!panelEl) return null;
@@ -189,105 +160,13 @@
       drawer.appendChild(drawerActions);
       drawer.appendChild(drawerGraveyards);
 
-      const scrollWrap = document.createElement('div');
-      scrollWrap.className = 'bq-mobile-drawer-scrollbar';
-
-      const scrollLeftBtn = document.createElement('button');
-      scrollLeftBtn.type = 'button';
-      scrollLeftBtn.className = 'bq-drawer-scroll-step';
-      scrollLeftBtn.setAttribute('aria-label', '向左滑動看吃子區最左方');
-      scrollLeftBtn.textContent = '‹';
-
-      const scrollTrack = document.createElement('div');
-      scrollTrack.className = 'bq-drawer-scroll-track';
-
-      const scrollThumb = document.createElement('div');
-      scrollThumb.className = 'bq-drawer-scroll-thumb';
-      scrollTrack.appendChild(scrollThumb);
-
-      const scrollRightBtn = document.createElement('button');
-      scrollRightBtn.type = 'button';
-      scrollRightBtn.className = 'bq-drawer-scroll-step';
-      scrollRightBtn.setAttribute('aria-label', '向右滑動');
-      scrollRightBtn.textContent = '›';
-
-      scrollWrap.appendChild(scrollLeftBtn);
-      scrollWrap.appendChild(scrollTrack);
-      scrollWrap.appendChild(scrollRightBtn);
-
-      let isDraggingThumb = false;
-      let dragStartX = 0;
-      let dragStartScrollLeft = 0;
-
-      const setScrollByTrackX = (clientX) => {
-        const rect = scrollTrack.getBoundingClientRect();
-        const thumbWidth = scrollThumb.offsetWidth || 36;
-        const maxThumbX = Math.max(1, rect.width - thumbWidth);
-        const targetThumbX = Math.min(maxThumbX, Math.max(0, clientX - rect.left - thumbWidth / 2));
-        const maxScroll = Math.max(0, drawer.scrollWidth - drawer.clientWidth);
-        drawer.scrollLeft = (targetThumbX / maxThumbX) * maxScroll;
-        syncDrawerScrollbar();
-      };
-
-      scrollThumb.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        isDraggingThumb = true;
-        dragStartX = e.clientX;
-        dragStartScrollLeft = drawer.scrollLeft;
-        scrollThumb.setPointerCapture(e.pointerId);
-      });
-
-      scrollThumb.addEventListener('pointermove', (e) => {
-        if (!isDraggingThumb) return;
-        const rect = scrollTrack.getBoundingClientRect();
-        const thumbWidth = scrollThumb.offsetWidth || 36;
-        const maxThumbX = Math.max(1, rect.width - thumbWidth);
-        const maxScroll = Math.max(0, drawer.scrollWidth - drawer.clientWidth);
-        const dx = e.clientX - dragStartX;
-        drawer.scrollLeft = Math.min(
-          maxScroll,
-          Math.max(0, dragStartScrollLeft + (dx / maxThumbX) * maxScroll)
-        );
-        syncDrawerScrollbar();
-      });
-
-      const stopDragging = () => {
-        isDraggingThumb = false;
-      };
-      scrollThumb.addEventListener('pointerup', stopDragging);
-      scrollThumb.addEventListener('pointercancel', stopDragging);
-
-      scrollTrack.addEventListener('pointerdown', (e) => {
-        if (e.target === scrollThumb) return;
-        setScrollByTrackX(e.clientX);
-      });
-
-      scrollLeftBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        drawer.scrollBy({ left: -140, behavior: 'smooth' });
-      });
-
-      scrollRightBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        drawer.scrollBy({ left: 140, behavior: 'smooth' });
-      });
-
-      drawer.addEventListener('scroll', syncDrawerScrollbar, { passive: true });
-
       toggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isNowOpen = panelEl.classList.toggle('is-drawer-open');
-        if (isNowOpen) {
-          requestAnimationFrame(() => {
-            syncDrawerScrollbar();
-          });
-        }
+        panelEl.classList.toggle('is-drawer-open');
       });
 
       rotator.appendChild(toggleBtn);
       rotator.appendChild(drawer);
-      rotator.appendChild(scrollWrap);
       panelEl.appendChild(rotator);
 
       drawerRefs = {
@@ -303,9 +182,6 @@
         drawer,
         drawerGraveyards,
         drawerActions,
-        scrollWrap,
-        scrollTrack,
-        scrollThumb,
         blackEl,
         redEl,
         topActionsEl,
@@ -331,6 +207,7 @@
       if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.toggleBtn);
       if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.toggleBtn);
 
+      // 正著看字由上到下：回主畫面、規則設定、模式、再來一局
       if (refs.backLobbyBtn) {
         refs.backLobbyBtn.dataset.drawerOrder = '1';
         refs.drawerActions.appendChild(refs.backLobbyBtn);
@@ -348,6 +225,7 @@
         refs.drawerActions.appendChild(refs.rematchBtn);
       }
 
+      // 兩個吃子區並排
       if (refs.blackEl) refs.drawerGraveyards.appendChild(refs.blackEl);
       if (refs.redEl) refs.drawerGraveyards.appendChild(refs.redEl);
 
@@ -383,10 +261,6 @@
 
       refs.isMountedToDrawer = false;
     }
-
-    requestAnimationFrame(() => {
-      syncDrawerScrollbar();
-    });
   }
 
   function syncViewMode() {
