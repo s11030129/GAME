@@ -344,16 +344,41 @@
   <script src="js/checkers.js"></script>
   <script src="js/banqi.js"></script>
   <script src="js/lobby.js"></script>
-  <script>
+    <script>
     (() => {
       if (window.__ccHelpModalBound) return;
       window.__ccHelpModalBound = true;
+
+      const BQ_MODAL_IDS = [
+        'game-over-modal',
+        'rematch-rule-modal',
+        'bq-setup-modal',
+        'bq-help-modal',
+      ];
+
+      function isBanqiMobileRotated() {
+        const banqiView = document.getElementById('banqi-view');
+        const panel = document.querySelector('#banqi-view .bq-panel');
+        if (!banqiView || !banqiView.classList.contains('active') || !panel) return false;
+        return panel.dataset.mobileFocus === 'true';
+      }
+
+      function syncBanqiModalRotation() {
+        const rotate = isBanqiMobileRotated();
+        BQ_MODAL_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const isShown = el.classList.contains('show');
+          el.classList.toggle('is-bq-mobile-rotated', rotate && isShown);
+        });
+      }
 
       function setModalVisible(id, show) {
         const modal = document.getElementById(id);
         if (!modal) return;
         modal.classList.toggle('show', show);
         modal.setAttribute('aria-hidden', show ? 'false' : 'true');
+        syncBanqiModalRotation();
       }
 
       function handleDelegatedAction(event) {
@@ -393,7 +418,26 @@
 
       document.addEventListener('pointerdown', handleDelegatedAction, true);
       document.addEventListener('click', handleDelegatedAction, true);
+      window.addEventListener('resize', syncBanqiModalRotation);
+
+      // 監聽 lobby.js 開關彈窗時的 class 變化，確保一定同步轉向
+      const observer = new MutationObserver(syncBanqiModalRotation);
+      BQ_MODAL_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+        }
+      });
+      const bqPanel = document.querySelector('#banqi-view .bq-panel');
+      if (bqPanel) {
+        observer.observe(bqPanel, { attributes: true, attributeFilter: ['data-mobile-focus', 'data-bq-view-mode'] });
+      }
+      const bqView = document.getElementById('banqi-view');
+      if (bqView) {
+        observer.observe(bqView, { attributes: true, attributeFilter: ['class'] });
+      }
     })();
   </script>
+
 </body>
 </html>
