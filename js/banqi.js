@@ -176,10 +176,10 @@
       const canScrollY = drawer.scrollHeight > drawer.clientHeight;
 
       if (canScrollX) {
-        drawer.scrollLeft = startScrollLeft - projected;
+        drawer.scrollLeft = startScrollLeft + projected;
       }
       if (canScrollY) {
-        drawer.scrollTop = startScrollTop - projected;
+        drawer.scrollTop = startScrollTop + projected;
       }
       e.preventDefault();
     };
