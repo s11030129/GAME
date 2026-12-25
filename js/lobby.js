@@ -21,18 +21,43 @@
     },
   };
 
+  const BQ_MODAL_IDS = [
+    'game-over-modal',
+    'rematch-rule-modal',
+    'bq-setup-modal',
+    'bq-help-modal',
+  ];
+
+  function isBanqiMobileRotated() {
+    const banqiView = document.getElementById('banqi-view');
+    const panel = document.querySelector('#banqi-view .bq-panel');
+    if (!banqiView || !banqiView.classList.contains('active') || !panel) return false;
+    return panel.dataset.mobileFocus === 'true';
+  }
+
+  function syncBanqiModalRotation() {
+    const rotate = isBanqiMobileRotated();
+    BQ_MODAL_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('is-bq-mobile-rotated', rotate && el.classList.contains('show'));
+    });
+  }
+
   function showModal(id) {
     const el = document.getElementById(id);
     if (el) {
       el.classList.add('show');
       el.setAttribute('aria-hidden', 'false');
     }
+    syncBanqiModalRotation();
   }
 
   function hideModal(id) {
     const el = document.getElementById(id);
     if (el) {
       el.classList.remove('show');
+      el.classList.remove('is-bq-mobile-rotated');
       el.setAttribute('aria-hidden', 'true');
     }
   }
@@ -41,6 +66,7 @@
     document.getElementById('lobby-view')?.classList.toggle('active', viewId === 'lobby-view');
     document.getElementById('checkers-view')?.classList.toggle('active', viewId === 'checkers-view');
     document.getElementById('banqi-view')?.classList.toggle('active', viewId === 'banqi-view');
+    syncBanqiModalRotation();
   }
 
   function goToLobby() {
@@ -51,6 +77,7 @@
     hideModal('rematch-rule-modal');
     hideModal('cc-setup-modal');
     hideModal('bq-setup-modal');
+    hideModal('bq-help-modal');
     showView('lobby-view');
   }
 
@@ -304,6 +331,15 @@
     if (gameKey === 'checkers') openCheckersSetup();
     if (gameKey === 'banqi') openBanqiSetup(false, true);
   });
+
+  // 同步暗棋規則說明彈窗（由 index.html 內嵌腳本開啟/關閉）與視窗縮放
+  document.getElementById('bq-open-help-btn')?.addEventListener('click', () => {
+    setTimeout(syncBanqiModalRotation, 0);
+  });
+  document.getElementById('bq-close-help-btn')?.addEventListener('click', () => {
+    setTimeout(syncBanqiModalRotation, 0);
+  });
+  window.addEventListener('resize', syncBanqiModalRotation);
 
   // 註冊結束回呼
   window.CheckersGame?.setOnGameEnd(handleGameEnd);
