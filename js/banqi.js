@@ -858,6 +858,41 @@
     }
   }
 
+    function syncBoardAspectGeometry() {
+    const panelEl = document.querySelector('#banqi-view .bq-panel');
+    const stageRowEl = document.getElementById('bq-stage-row');
+    const boardEl = document.getElementById('bq-board');
+    if (!panelEl || !stageRowEl || !boardEl) return;
+
+    const mobileActive = isMobileFocusActive();
+
+    if (mobileActive) {
+      const stageRect = stageRowEl.getBoundingClientRect();
+      const availW = Math.max(160, stageRect.width || stageRowEl.clientWidth || 0);
+      const availH = Math.max(80, stageRect.height || stageRowEl.clientHeight || 0);
+      if (!availW || !availH) return;
+
+      // 8:4 => ratio = 2
+      let boardW = availW;
+      let boardH = boardW / 2;
+      if (boardH > availH) {
+        boardH = availH;
+        boardW = boardH * 2;
+      }
+
+      boardEl.style.width = `${Math.floor(boardW)}px`;
+      boardEl.style.height = `${Math.floor(boardH)}px`;
+      boardEl.style.flex = '0 0 auto';
+      return;
+    }
+
+    // 桌機 / 緊湊版：清除內聯寬高，交由 CSS --bq-stage-h 與 aspect-ratio: 8 / 4 控制
+    boardEl.style.removeProperty('width');
+    boardEl.style.removeProperty('height');
+    boardEl.style.removeProperty('flex');
+  }
+
+
   function updateDisplayRules(partial = {}) {
     if (typeof partial.showCaptured === 'boolean') {
       currentRules.showCaptured = partial.showCaptured;
