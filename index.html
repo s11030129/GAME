@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>單機棋類對戰 — 跳棋 & 暗棋</title>
+  <title data-i18n="docTitle">單機棋類對戰 — 跳棋 & 暗棋</title>
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/checkers.css" />
   <link rel="stylesheet" href="css/banqi.css" />
@@ -12,16 +12,17 @@
   <!-- 大廳 -->
   <main id="lobby-view" class="lobby-view active">
     <div class="lobby-card">
-      <h1 class="lobby-title">棋類對戰大廳</h1>
-      <p class="lobby-subtitle">選擇想遊玩的棋類，設定規則後即可開始對局</p>
+      <button type="button" id="lobby-lang-btn" class="ghost-btn lobby-lang-btn" aria-label="Switch language">EN</button>
+      <h1 class="lobby-title" data-i18n="lobbyTitle">棋類對戰大廳</h1>
+      <p class="lobby-subtitle" data-i18n="lobbySubtitle">選擇想遊玩的棋類，設定規則後即可開始對局</p>
       <div id="lobby-game-list" class="lobby-game-grid">
         <button type="button" class="game-entry-btn" data-game="checkers">
-          <span class="game-entry-name">跳棋</span>
-          <span class="game-entry-desc">支援 2 人、3 人對戰</span>
+          <span class="game-entry-name" data-i18n="checkersName">跳棋</span>
+          <span class="game-entry-desc" data-i18n="checkersDesc">支援 2 人、3 人對戰</span>
         </button>
         <button type="button" class="game-entry-btn" data-game="banqi">
-          <span class="game-entry-name">中國象棋暗棋</span>
-          <span class="game-entry-desc">支援特殊規則:連吃、暗吃</span>
+          <span class="game-entry-name" data-i18n="banqiName">中國象棋暗棋</span>
+          <span class="game-entry-desc" data-i18n="banqiDesc">支援特殊規則:連吃、暗吃</span>
         </button>
       </div>
     </div>
@@ -33,12 +34,12 @@
       <div class="cc-board-chrome cc-board-chrome-top">
         <div class="top-bar">
           <div>
-            <h2 class="section-title cc-title-desktop">跳棋</h2>
-            <h2 class="section-title cc-title-mobile">跳棋</h2>
+            <h2 class="section-title cc-title-desktop" data-i18n="checkersName">跳棋</h2>
+            <h2 class="section-title cc-title-mobile" data-i18n="checkersName">跳棋</h2>
           </div>
           <div class="cc-top-right-actions">
-            <button type="button" class="ghost-btn cc-reopen-setup-btn">規則設定</button>
-            <button type="button" class="ghost-btn cc-back-lobby-btn">回主畫面</button>
+            <button type="button" class="ghost-btn cc-reopen-setup-btn" data-i18n="rulesBtn">規則設定</button>
+            <button type="button" class="ghost-btn cc-back-lobby-btn" data-i18n="backLobbyBtn">回主畫面</button>
           </div>
         </div>
 
@@ -59,9 +60,9 @@
 
       <div class="cc-board-chrome cc-board-chrome-bottom">
         <div class="cc-controls">
-          <button type="button" id="cc-toggle-overview-btn" class="cc-action-btn cc-btn-secondary">觀看全局</button>
+          <button type="button" id="cc-toggle-overview-btn" class="cc-action-btn cc-btn-secondary" data-i18n="overviewBtn">觀看全局</button>
           <button type="button" id="cc-toggle-view-mode-btn" class="cc-action-btn">模式：自動</button>
-          <button type="button" class="cc-action-btn cc-btn-reset cc-rematch-btn">再來一局</button>
+          <button type="button" class="cc-action-btn cc-btn-reset cc-rematch-btn" data-i18n="rematchBtn">再來一局</button>
         </div>
       </div>
     </div>
@@ -71,39 +72,39 @@
   <section id="banqi-view" class="game-view">
     <div class="bq-panel">
       <div class="bq-top-header">
-        <h2 class="section-title">中國象棋暗棋</h2>
+        <h2 class="section-title" data-i18n="banqiName">中國象棋暗棋</h2>
         <div id="bq-status-bar" class="bq-status">
           <span class="bq-turn-badge is-none">
             <span class="bq-turn-dot is-none"></span>
-            <span class="bq-turn-label">待翻開決定陣營</span>
+            <span class="bq-turn-label" data-i18n="bqWaitReveal">待翻開決定陣營</span>
           </span>
         </div>
       </div>
 
       <div class="bq-top-actions">
-        <button type="button" class="ghost-btn bq-back-lobby-btn">回主畫面</button>
-        <button type="button" class="ghost-btn bq-reopen-setup-btn">規則設定</button>
+        <button type="button" class="ghost-btn bq-back-lobby-btn" data-i18n="backLobbyBtn">回主畫面</button>
+        <button type="button" class="ghost-btn bq-reopen-setup-btn" data-i18n="rulesBtn">規則設定</button>
       </div>
 
       <div id="bq-active-rules" class="bq-active-rules hidden"></div>
 
       <div id="bq-stage-row" class="bq-stage-row">
         <div class="bq-graveyard" id="bq-black-captured">
-          <span class="bq-graveyard-title">黑方吃掉</span>
+          <span class="bq-graveyard-title" data-i18n="bqCapturedByBlack">黑方吃掉</span>
           <div class="bq-captured-pieces"></div>
         </div>
 
         <div id="bq-board" class="bq-board"></div>
 
         <div class="bq-graveyard" id="bq-red-captured">
-          <span class="bq-graveyard-title">紅方吃掉</span>
+          <span class="bq-graveyard-title" data-i18n="bqCapturedByRed">紅方吃掉</span>
           <div class="bq-captured-pieces"></div>
         </div>
       </div>
 
       <div class="bq-actions">
         <button type="button" id="bq-toggle-view-mode-btn" class="bq-btn">模式：自動</button>
-        <button type="button" class="bq-btn bq-rematch-btn">再來一局</button>
+        <button type="button" class="bq-btn bq-rematch-btn" data-i18n="rematchBtn">再來一局</button>
       </div>
     </div>
   </section>
@@ -114,26 +115,26 @@
       <button type="button" id="cc-open-help-btn" class="cc-help-circle-btn" aria-label="跳棋規則說明" title="跳棋規則說明">?</button>
       <h3>跳棋 — 開局設定</h3>
       <div class="modal-form-group">
-        <span class="form-label">遊玩人數</span>
+        <span class="form-label" data-i18n="ccPlayerCountLabel">遊玩人數</span>
         <label class="radio-row">
           <input type="radio" name="cc-player-count" value="2" checked />
-          <span>兩人遊玩（紅棋、黃棋）</span>
+          <span data-i18n="cc2Players">兩人遊玩（紅棋、黃棋）</span>
         </label>
         <label class="radio-row">
           <input type="radio" name="cc-player-count" value="3" />
-          <span>三人遊玩（紅棋、黃棋、藍棋）</span>
+          <span data-i18n="cc3Players">三人遊玩（紅棋、黃棋、藍棋）</span>
         </label>
       </div>
 
       <div id="cc-rank-option-wrap" class="modal-form-group hidden">
         <label class="check-row">
           <input type="checkbox" id="cc-continue-ranks-input" />
-          <span>玩到分出所有人名次</span>
+          <span data-i18n="ccContinueRanks">玩到分出所有人名次</span>
         </label>
       </div>
 
       <div class="modal-actions">
-        <button type="button" id="cc-setup-cancel" class="modal-btn modal-btn-muted">取消</button>
+        <button type="button" id="cc-setup-cancel" class="modal-btn modal-btn-muted" data-i18n="cancelBtn">取消</button>
         <button type="button" id="cc-setup-confirm" class="modal-btn modal-btn-primary">開始對局</button>
       </div>
     </div>
@@ -143,64 +144,64 @@
   <div id="cc-help-modal" class="modal-backdrop cc-help-backdrop" aria-hidden="true">
     <div class="modal-box cc-help-modal-box" role="dialog" aria-modal="true" aria-labelledby="cc-help-title">
       <button type="button" id="cc-close-help-btn" class="cc-close-cross-btn" aria-label="關閉規則說明" title="返回開局設定">✕</button>
-      <h4 id="cc-help-title" class="cc-rule-heading">跳棋規則</h4>
+      <h4 id="cc-help-title" class="cc-rule-heading" data-i18n="ccHelpTitle">跳棋規則</h4>
 
       <div class="cc-rule-body">
         <div class="cc-rule-block">
-          <span class="cc-rule-label">獲勝條件：</span>
+          <span class="cc-rule-label" data-i18n="ccWinCondLabel">獲勝條件：</span>
           <span class="cc-rule-text">
-            最先將所有己方
+            <span data-i18n="ccWinCondBefore">最先將所有己方</span>
             <span class="cc-rule-num">15</span>
-            顆棋子
+            <span data-i18n="ccWinCondMid">顆棋子</span>
             <span class="cc-mini-piece-group" aria-hidden="true">
               <span class="cc-mini-piece is-red"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-yellow"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-blue"></span>
             </span>
-            抵達對面同色陣地者獲勝
+            <span data-i18n="ccWinCondAfter">抵達對面同色陣地者獲勝</span>
           </span>
         </div>
 
         <div class="cc-rule-block">
-          <span class="cc-rule-label">可通行範圍：</span>
+          <span class="cc-rule-label" data-i18n="ccAreaLabel">可通行範圍：</span>
           <span class="cc-rule-text">
-            棋子
+            <span data-i18n="ccAreaBefore">棋子</span>
             <span class="cc-mini-piece-group" aria-hidden="true">
               <span class="cc-mini-piece is-red"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-yellow"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-blue"></span>
             </span>
-            只能在己方顏色區域與中央白
+            <span data-i18n="ccAreaMid1">只能在己方顏色區域與中央白</span>
             <span class="cc-mini-hole is-white" aria-hidden="true"></span>
-            、黑（深色）
+            <span data-i18n="ccAreaMid2">、黑（深色）</span>
             <span class="cc-mini-hole is-dark" aria-hidden="true"></span>
-            區域移動
+            <span data-i18n="ccAreaAfter">區域移動</span>
           </span>
         </div>
 
         <div class="cc-rule-block">
-          <div class="cc-rule-label">移動規則：</div>
+          <div class="cc-rule-label" data-i18n="ccMoveRuleLabel">移動規則：</div>
           <div class="cc-rule-text cc-rule-move-intro">
-            每回合移動一顆己方棋子
+            <span data-i18n="ccMoveIntroBefore">每回合移動一顆己方棋子</span>
             <span class="cc-mini-piece-group" aria-hidden="true">
               <span class="cc-mini-piece is-red"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-yellow"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-blue"></span>
             </span>
-            ，二選一：
+            <span data-i18n="ccMoveIntroAfter">，二選一：</span>
           </div>
           <ol class="cc-rule-list">
             <li>
               <span class="cc-rule-step-num">1</span>
               <span>
-                移至相鄰空格
+                <span data-i18n="ccStep1">移至相鄰空格</span>
                 <span class="cc-mini-hole is-empty" aria-hidden="true"></span>
               </span>
             </li>
             <li>
               <span class="cc-rule-step-num">2</span>
               <span>
-                在同一直線上跳過任一相鄰棋子
+                <span data-i18n="ccStep2Before">在同一直線上跳過任一相鄰棋子</span>
                 <span class="cc-mini-piece-group" aria-hidden="true">
                   <span class="cc-mini-piece is-red"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-yellow"></span><span class="cc-rule-slash">/</span><span class="cc-mini-piece is-blue"></span>
                 </span>
-                並落在後方空格
+                <span data-i18n="ccStep2Mid">並落在後方空格</span>
                 <span class="cc-mini-hole is-empty" aria-hidden="true"></span>
-                ；可連續跳躍至不想跳(再點一次該棋子)或無法跳為止，但不得跳回本回合起點。
+                <span data-i18n="ccStep2After">；可連續跳躍至不想跳(再點一次該棋子)或無法跳為止，但不得跳回本回合起點。</span>
               </span>
             </li>
           </ol>
@@ -217,24 +218,24 @@
       <div class="modal-form-group">
         <label class="check-row" id="bq-rule-consecutive-row">
           <input type="checkbox" id="bq-rule-consecutive-input" />
-          <span>開啟連吃</span>
+          <span data-i18n="bqRuleConsecutive">開啟連吃</span>
         </label>
         <label class="check-row" id="bq-rule-dark-capture-row">
           <input type="checkbox" id="bq-rule-dark-capture-input" />
-          <span>開啟暗吃</span>
+          <span data-i18n="bqRuleDarkCapture">開啟暗吃</span>
         </label>
         <label class="check-row hidden" id="bq-rule-show-captured-row">
           <input type="checkbox" id="bq-rule-show-captured-input" checked />
-          <span>顯示雙方吃子</span>
+          <span data-i18n="bqRuleShowCaptured">顯示雙方吃子</span>
         </label>
         <label class="check-row hidden" id="bq-rule-show-draw-counter-row">
           <input type="checkbox" id="bq-rule-show-draw-counter-input" checked />
-          <span>顯示和局計數器</span>
+          <span data-i18n="bqRuleShowDraw">顯示和局計數器</span>
         </label>
       </div>
 
       <div class="modal-actions">
-        <button type="button" id="bq-setup-cancel" class="modal-btn modal-btn-muted">取消</button>
+        <button type="button" id="bq-setup-cancel" class="modal-btn modal-btn-muted" data-i18n="cancelBtn">取消</button>
         <button type="button" id="bq-setup-confirm" class="modal-btn modal-btn-primary">開始對局</button>
       </div>
     </div>
@@ -244,19 +245,19 @@
   <div id="bq-help-modal" class="modal-backdrop cc-help-backdrop" aria-hidden="true">
     <div class="modal-box cc-help-modal-box" role="dialog" aria-modal="true" aria-labelledby="bq-help-title">
       <button type="button" id="bq-close-help-btn" class="cc-close-cross-btn" aria-label="關閉規則說明" title="返回開局設定">✕</button>
-      <h4 id="bq-help-title" class="cc-rule-heading">暗棋規則</h4>
+      <h4 id="bq-help-title" class="cc-rule-heading" data-i18n="bqHelpTitle">暗棋規則</h4>
 
       <div class="cc-rule-body">
         <div class="cc-rule-block">
-          <span class="cc-rule-label">獲勝條件：</span>
-          <span class="cc-rule-text">先將對方所有棋子吃光者獲勝</span>
-          <div class="cc-rule-text"><strong>和局：</strong>連續只有平移 60 步（期間未翻棋、未吃子）即判定為和局</div>
+          <span class="cc-rule-label" data-i18n="ccWinCondLabel">獲勝條件：</span>
+          <span class="cc-rule-text" data-i18n="bqWinCond">先將對方所有棋子吃光者獲勝</span>
+          <div class="cc-rule-text"><strong data-i18n="bqDrawLabel">和局：</strong><span data-i18n="bqDrawDesc">連續只有平移 60 步（期間未翻棋、未吃子）即判定為和局</span></div>
         </div>
 
         <div class="cc-rule-block">
-          <div class="cc-rule-label">吃子規則：</div>
+          <div class="cc-rule-label" data-i18n="bqCaptureRuleLabel">吃子規則：</div>
           <div class="cc-rule-text bq-rule-rank-row">
-            <span>大小順序：</span>
+            <span data-i18n="bqRankOrder">大小順序：</span>
             <span class="bq-mini-pair"><span class="bq-mini-piece black">將</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">帥</span></span>
             <span class="bq-rule-gt">＞</span>
             <span class="bq-mini-pair"><span class="bq-mini-piece black">士</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">仕</span></span>
@@ -273,37 +274,37 @@
             <span>。</span>
           </div>
 
-          <div class="cc-rule-text bq-rule-subhead">特例：</div>
+          <div class="cc-rule-text bq-rule-subhead" data-i18n="bqExceptions">特例：</div>
           <ul class="bq-rule-list">
             <li>
               <span class="bq-mini-pair"><span class="bq-mini-piece black">卒</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">兵</span></span>
-              只可吃
+              <span data-i18n="bqExSoldier1">只可吃</span>
               <span class="bq-mini-pair"><span class="bq-mini-piece black">將</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">帥</span></span>；
               <span class="bq-mini-pair"><span class="bq-mini-piece black">將</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">帥</span></span>
-              不可吃
+              <span data-i18n="bqExSoldier2">不可吃</span>
               <span class="bq-mini-pair"><span class="bq-mini-piece black">卒</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">兵</span></span>
             </li>
-            <li>
-              <span class="bq-mini-pair"><span class="bq-mini-piece black">包</span><span class="cc-rule-slash">/</span><span class="bq-mini-piece red">炮</span></span>：在同一直線上隔一顆棋子即可不依照大小順序吃掉任意棋子，但無法吃相鄰的棋子
+            <li data-i18n="bqExCannon">
+              包／炮：在同一直線上隔一顆棋子即可不依照大小順序吃掉任意棋子，但無法吃相鄰的棋子
             </li>
           </ul>
         </div>
 
         <div class="cc-rule-block">
-          <div class="cc-rule-label">移動規則：</div>
-          <div class="cc-rule-text">每回合選擇一顆己方棋子，進行以下一種操作：</div>
+          <div class="cc-rule-label" data-i18n="ccMoveRuleLabel">移動規則：</div>
+          <div class="cc-rule-text" data-i18n="bqMoveIntro">每回合選擇一顆己方棋子，進行以下一種操作：</div>
           <ul class="bq-rule-list">
-            <li><strong>平移：</strong>往相鄰的四格空格移動</li>
-            <li><strong>吃子：</strong>依吃子規則吃掉一顆已翻開對方棋子</li>
+            <li><strong data-i18n="bqSlideLabel">平移：</strong><span data-i18n="bqSlideDesc">往相鄰的四格空格移動</span></li>
+            <li><strong data-i18n="bqCaptureLabel">吃子：</strong><span data-i18n="bqCaptureDesc">依吃子規則吃掉一顆已翻開對方棋子</span></li>
           </ul>
         </div>
 
         <div class="cc-rule-block">
-          <div class="cc-rule-label">特殊規則：</div>
+          <div class="cc-rule-label" data-i18n="bqSpecialRulesLabel">特殊規則：</div>
           <ul class="bq-rule-list">
-            <li><strong>連吃：</strong>依吃子規則成功吃掉對方棋子後，該棋子本回合可繼續吃子，直到不想吃(再點一次該棋子)或無法再吃為止</li>
-            <li><strong>暗吃：</strong>可直接對未翻開的棋子發動吃子，若為對方棋子且符合吃子規則，視為成功吃掉；若為己方棋子，或為不符合吃子規則的對方棋子，則將該棋子翻開、攻擊方退回原位，並結束本回合</li>
-            <li><strong>連吃＆暗吃：</strong>可依吃子規則對已翻開或未翻開的棋子進行吃子，判定方式同「暗吃」；若吃子成功，可依「連吃」規則繼續行動</li>
+            <li><strong data-i18n="bqConsecLabel">連吃：</strong><span data-i18n="bqConsecDesc">依吃子規則成功吃掉對方棋子後，該棋子本回合可繼續吃子，直到不想吃(再點一次該棋子)或無法再吃為止</span></li>
+            <li><strong data-i18n="bqDarkLabel">暗吃：</strong><span data-i18n="bqDarkDesc">可直接對未翻開的棋子發動吃子，若為對方棋子且符合吃子規則，視為成功吃掉；若為己方棋子，或為不符合吃子規則的對方棋子，則將該棋子翻開、攻擊方退回原位，並結束本回合</span></li>
+            <li><strong data-i18n="bqComboLabel">連吃＆暗吃：</strong><span data-i18n="bqComboDesc">可依吃子規則對已翻開或未翻開的棋子進行吃子，判定方式同「暗吃」；若吃子成功，可依「連吃」規則繼續行動</span></li>
           </ul>
         </div>
       </div>
@@ -313,30 +314,30 @@
   <!-- 結束對局結算視窗 -->
   <div id="game-over-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-box">
-      <h3 id="game-over-title">對局結束</h3>
+      <h3 id="game-over-title" data-i18n="gameOverTitle">對局結束</h3>
       <p id="game-over-summary" class="modal-desc"></p>
       <div class="modal-actions modal-actions-stack">
-        <button type="button" id="gameover-rematch-btn" class="modal-btn modal-btn-primary">再來一局</button>
-        <button type="button" id="gameover-watch-btn" class="modal-btn modal-btn-secondary">繼續觀看殘局</button>
-        <button type="button" id="gameover-lobby-btn" class="modal-btn modal-btn-muted">回主畫面</button>
+        <button type="button" id="gameover-rematch-btn" class="modal-btn modal-btn-primary" data-i18n="rematchBtn">再來一局</button>
+        <button type="button" id="gameover-watch-btn" class="modal-btn modal-btn-secondary" data-i18n="watchEndgameBtn">繼續觀看殘局</button>
+        <button type="button" id="gameover-lobby-btn" class="modal-btn modal-btn-muted" data-i18n="backLobbyBtn">回主畫面</button>
       </div>
     </div>
   </div>
 
-    <div id="rematch-rule-modal" class="modal-backdrop" aria-hidden="true">
+  <div id="rematch-rule-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-box cc-setup-modal-box">
       <button type="button" id="rematch-close-btn" class="cc-close-cross-btn" aria-label="關閉並繼續本局" title="關閉並繼續本局">✕</button>
-      <h3>是否更改規則？</h3>
-      <p class="modal-desc">要沿用目前的規則再來一局，還是重新設定規則？</p>
+      <h3 data-i18n="rematchAskTitle">是否更改規則？</h3>
+      <p class="modal-desc" data-i18n="rematchAskDesc">要沿用目前的規則再來一局，還是重新設定規則？</p>
       <div class="modal-form-group">
         <label class="check-row">
           <input type="checkbox" id="rematch-skip-ask-input" />
-          <span>之後不再詢問，直接以目前規則再來一局</span>
+          <span data-i18n="rematchSkipAsk">之後不再詢問，直接以目前規則再來一局</span>
         </label>
       </div>
       <div class="modal-actions">
-        <button type="button" id="rematch-change-rule-btn" class="modal-btn modal-btn-secondary">更改規則</button>
-        <button type="button" id="rematch-keep-rule-btn" class="modal-btn modal-btn-primary">直接開局</button>
+        <button type="button" id="rematch-change-rule-btn" class="modal-btn modal-btn-secondary" data-i18n="changeRuleBtn">更改規則</button>
+        <button type="button" id="rematch-keep-rule-btn" class="modal-btn modal-btn-primary" data-i18n="startDirectlyBtn">直接開局</button>
       </div>
     </div>
   </div>
@@ -344,7 +345,7 @@
   <script src="js/checkers.js"></script>
   <script src="js/banqi.js"></script>
   <script src="js/lobby.js"></script>
-    <script>
+  <script>
     (() => {
       if (window.__ccHelpModalBound) return;
       window.__ccHelpModalBound = true;
@@ -420,7 +421,6 @@
       document.addEventListener('click', handleDelegatedAction, true);
       window.addEventListener('resize', syncBanqiModalRotation);
 
-      // 監聽 lobby.js 開關彈窗時的 class 變化，確保一定同步轉向
       const observer = new MutationObserver(syncBanqiModalRotation);
       BQ_MODAL_IDS.forEach((id) => {
         const el = document.getElementById(id);
@@ -438,6 +438,5 @@
       }
     })();
   </script>
-
 </body>
 </html>
