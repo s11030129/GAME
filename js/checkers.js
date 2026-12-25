@@ -1156,8 +1156,44 @@
     if (wrapper) wrapper.classList.add('show-coords');
   }
 
+    function getConfig() {
+    return {
+      playerCount: currentConfig.playerCount === 3 ? 3 : 2,
+      continueForRanks: Boolean(currentConfig.continueForRanks),
+    };
+  }
+
+  function updateInGameRules(partial = {}) {
+    if (currentConfig.playerCount !== 3) {
+      renderBoard();
+      return;
+    }
+
+    const nextContinueForRanks = Boolean(partial.continueForRanks);
+    currentConfig.continueForRanks = nextContinueForRanks;
+    continueForRanks = nextContinueForRanks;
+
+    if (!gameEnded && rankings.length > 0) {
+      if (!nextContinueForRanks) {
+        finalizeGame(rankings);
+        return;
+      }
+
+      const remaining = activePlayers.filter((p) => !rankings.includes(p));
+      if (remaining.length <= 1) {
+        if (remaining.length === 1) rankings.push(remaining[0]);
+        finalizeGame(rankings);
+        return;
+      }
+    }
+
+    renderBoard();
+  }
+
   window.CheckersGame = {
     startNewGame,
+    getConfig,
+    updateInGameRules,
     setOnGameEnd(fn) {
       onGameEndCallback = fn;
     },
@@ -1165,4 +1201,5 @@
       awaitingSecondRoundModal = Boolean(flag);
     },
   };
+
 })();
