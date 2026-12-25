@@ -127,6 +127,45 @@
     }
   }
 
+  function syncDrawerRail() {
+    if (!drawerRefs || !drawerRefs.drawer || !drawerRefs.railTrack || !drawerRefs.railThumb) return;
+    const { drawer, railWrap, railTrack, railThumb } = drawerRefs;
+    const maxScroll = Math.max(0, drawer.scrollHeight - drawer.clientHeight);
+    const rect = railTrack.getBoundingClientRect();
+    const isVertical = rect.height > rect.width;
+    const trackLen = Math.max(36, isVertical ? rect.height : rect.width);
+
+    if (maxScroll <= 1) {
+      railWrap.classList.add('is-hidden');
+      if (isVertical) {
+        railThumb.style.height = `${trackLen}px`;
+        railThumb.style.width = '100%';
+        railThumb.style.transform = 'translateY(0px)';
+      } else {
+        railThumb.style.width = `${trackLen}px`;
+        railThumb.style.height = '100%';
+        railThumb.style.transform = 'translateX(0px)';
+      }
+      return;
+    }
+
+    railWrap.classList.remove('is-hidden');
+    const thumbLen = Math.max(28, Math.round((drawer.clientHeight / drawer.scrollHeight) * trackLen));
+    const maxThumbPos = Math.max(0, trackLen - thumbLen);
+    const ratio = drawer.scrollTop / maxScroll;
+    const thumbPos = Math.round(ratio * maxThumbPos);
+
+    if (isVertical) {
+      railThumb.style.height = `${thumbLen}px`;
+      railThumb.style.width = '100%';
+      railThumb.style.transform = `translateY(${thumbPos}px)`;
+    } else {
+      railThumb.style.width = `${thumbLen}px`;
+      railThumb.style.height = '100%';
+      railThumb.style.transform = `translateX(${thumbPos}px)`;
+    }
+  }
+
   function ensureMobileDrawer() {
     const panelEl = document.querySelector('#banqi-view .bq-panel');
     if (!panelEl) return null;
@@ -160,13 +199,82 @@
       drawer.appendChild(drawerActions);
       drawer.appendChild(drawerGraveyards);
 
+      const railWrap = document.createElement('div');
+      railWrap.className = 'bq-drawer-rail-wrap';
+      const railTrack = document.createElement('div');
+      railTrack.className = 'bq-drawer-rail-track';
+      const railThumb = document.createElement('div');
+      railThumb.className = 'bq-drawer-rail-thumb';
+      railTrack.appendChild(railThumb);
+      railWrap.appendChild(railTrack);
+
+      let dragging = false;
+      let startCoord = 0;
+      let startScrollTop = 0;
+
+      const getMetric = (e) => {
+        const rect = railTrack.getBoundingClientRect();
+        const isVertical = rect.height > rect.width;
+        return {
+          isVertical,
+          start: isVertical ? rect.top : rect.left,
+          trackLen: Math.max(1, isVertical ? rect.height : rect.width),
+          thumbLen: isVertical ? (railThumb.offsetHeight || 28) : (railThumb.offsetWidth || 28),
+          coord: isVertical ? e.clientY : e.clientX
+        };
+      };
+
+      railThumb.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const m = getMetric(e);
+        dragging = true;
+        startCoord = m.coord;
+        startScrollTop = drawer.scrollTop;
+        railThumb.setPointerCapture(e.pointerId);
+      });
+
+      railThumb.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const m = getMetric(e);
+        const maxThumbPos = Math.max(1, m.trackLen - m.thumbLen);
+        const maxScroll = Math.max(0, drawer.scrollHeight - drawer.clientHeight);
+        drawer.scrollTop = Math.min(
+          maxScroll,
+          Math.max(0, startScrollTop + ((m.coord - startCoord) / maxThumbPos) * maxScroll)
+        );
+        syncDrawerRail();
+      });
+
+      const stopDrag = () => {
+        dragging = false;
+      };
+      railThumb.addEventListener('pointerup', stopDrag);
+      railThumb.addEventListener('pointercancel', stopDrag);
+
+      railTrack.addEventListener('pointerdown', (e) => {
+        if (e.target === railThumb) return;
+        const m = getMetric(e);
+        const maxThumbPos = Math.max(1, m.trackLen - m.thumbLen);
+        const targetPos = Math.min(maxThumbPos, Math.max(0, m.coord - m.start - m.thumbLen / 2));
+        const maxScroll = Math.max(0, drawer.scrollHeight - drawer.clientHeight);
+        drawer.scrollTop = (targetPos / maxThumbPos) * maxScroll;
+        syncDrawerRail();
+      });
+
+      drawer.addEventListener('scroll', syncDrawerRail, { passive: true });
+
       toggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        panelEl.classList.toggle('is-drawer-open');
+        const opened = panelEl.classList.toggle('is-drawer-open');
+        if (opened) {
+          requestAnimationFrame(syncDrawerRail);
+        }
       });
 
       rotator.appendChild(toggleBtn);
       rotator.appendChild(drawer);
+      rotator.appendChild(railWrap);
       panelEl.appendChild(rotator);
 
       drawerRefs = {
@@ -182,6 +290,9 @@
         drawer,
         drawerGraveyards,
         drawerActions,
+        railWrap,
+        railTrack,
+        railThumb,
         blackEl,
         redEl,
         topActionsEl,
@@ -207,7 +318,6 @@
       if (refs.stageRowEl) refs.rotator.insertBefore(refs.stageRowEl, refs.toggleBtn);
       if (refs.headerEl) refs.rotator.insertBefore(refs.headerEl, refs.toggleBtn);
 
-      // 正著看字由上到下：回主畫面、規則設定、模式、再來一局
       if (refs.backLobbyBtn) {
         refs.backLobbyBtn.dataset.drawerOrder = '1';
         refs.drawerActions.appendChild(refs.backLobbyBtn);
@@ -225,7 +335,6 @@
         refs.drawerActions.appendChild(refs.rematchBtn);
       }
 
-      // 兩個吃子區並排
       if (refs.blackEl) refs.drawerGraveyards.appendChild(refs.blackEl);
       if (refs.redEl) refs.drawerGraveyards.appendChild(refs.redEl);
 
@@ -261,6 +370,8 @@
 
       refs.isMountedToDrawer = false;
     }
+
+    requestAnimationFrame(syncDrawerRail);
   }
 
   function syncViewMode() {
